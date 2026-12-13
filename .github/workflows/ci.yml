@@ -46,3 +46,16 @@ jobs:
         with:
           name: qnxport-vscode
           path: vscode/qnxport.vsix
+  action:
+    # Runs this repository's own GitHub Action against the Linux-only fixture.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - id: qnxport
+        uses: ./
+        with:
+          path: test/fixtures/linuxy
+          fail-on: never
+          upload-sarif: "false"
+      - name: The action reports the fixture's errors
+        run: test "${{ steps.qnxport.outputs.errors }}" -gt 0

@@ -1,0 +1,77 @@
+# Devpost submission: qnxport
+
+*Paste-ready text for the Devpost form. Each section matches a Devpost field. Numbers are from the README and docs/EVIDENCE.md and can be reproduced with the commands given there.*
+
+**Tagline (≤ 200 chars):** Port C/C++ to QNX 8.0 in an afternoon: find what breaks, auto-fix what's mechanical, build with qcc, and run it on QNX in QEMU, from the terminal, VS Code, CI or an AI agent.
+
+**Category:** Developer Tooling & Host Tools · also submitted for Best Codelab/Tutorial.
+
+---
+
+## Inspiration
+
+Bringing existing C/C++ code to QNX usually starts with a compiler error, then another, then a hundred more. Then come the problems that don't show up at compile time: `/proc/self/exe` isn't there, `sysconf(_SC_PHYS_PAGES)` returns -1, the socket API lives in `libsocket`, and `if(UNIX AND NOT APPLE)` in CMake is suddenly true. The knowledge needed to fix all this is scattered across QNX docs, forum posts and people's heads. We wanted one tool that knows all of it, proves every claim against the real SDP, and takes you from "does this build on QNX?" to "it's running on QNX" without leaving your editor.
+
+## What it does
+
+qnxport is a single C++ binary (also compiled to WebAssembly) that covers the whole porting loop:
+
+- **`scan`**: 60 rules covering what will not build or will behave differently on QNX 8.0. Each finding shows the source, the QNX replacement and a link to the QNX 8.0 docs. The scanner evaluates `#if` from QNX's point of view, so code under `#ifdef __linux__`, behind a failing `HAVE_*` feature check, or in `*_linux.c` files is reported as info, not error. A Linux `#if` chain that falls through to `#error` on QNX is an error. Build files are checked too: missing `-lsocket`/`-lfsnotify`, `if(UNIX AND NOT APPLE)`, an outdated `config.sub`, and options qcc rejects. There are also rules for older QNX code moving to 8.0: the QNX 6 PCI API, the QNX 4 API, and dropped 32-bit targets.
+- **`fix`**: mechanical fixes as a `git apply`-able diff, or applied in place. It never touches compiled-out code, and running it twice changes nothing.
+- **`report`**: a self-contained HTML page with a readiness score, highlighted source and fix previews, plus a Markdown checklist.
+- **`init` / `build`**: generates CMake toolchain files and Meson cross files, then cross-compiles with qcc in the QNX SDP. On a Mac, the SDP runs in Docker.
+- **`target up`**: builds a QNX 8.0 image with `mkqnximage` and boots it in QEMU on your laptop, SSH-ready in about 9 s. **`run`** builds, copies to the target and runs your program there.
+- **VS Code extension**: diagnostics as you type from the same engine compiled to WebAssembly (no language server, nothing to install), with quick fixes.
+- **GitHub Action**: SARIF into code scanning (including SARIF `fixes`) and a severity gate.
+- **MCP server (`qnxport mcp`)**: 11 tools, so an AI coding agent can scan, fix, build and run on QNX, and check its own work on the target.
+- **A codelab** that ports a Linux epoll/timerfd service to QNX, then rewrites it QNX-native with timer pulses, `ionotify()` and slog2.
+
+## How we built it
+
+- **Engine (C++17):** a hand-written lexer (comments, line splices, raw strings, header names) and a three-valued (true/false/unknown) `#if` evaluator seeded with QNX's predefined macros and `__has_include`. On top sit rule tables and inference for feature-check guards and platform-specific files. Columns are in UTF-16 so editor squiggles line up. Scanning is parallel; all of systemd (46 MiB) takes about 0.1 s on an M1.
+- **One engine, three binaries:** the same sources build the native CLI, a 130 KB WebAssembly module for VS Code (emscripten), and a QNX aarch64 binary built with qnxport's own `build` command. qnxport, including its MCP server, runs *on* QNX 8.0.
+- **Ground truth instead of memory:** `tools/verify` compiles and links a probe program with qcc for aarch64le and x86_64 for every API claim. It runs path and service checks, and small programs, on the live QNX target. That's 201 checks with 0 mismatches. The verifier repeatedly corrected us:
+  - inotify *does* exist on QNX 8.0 (in libfsnotify), and so do `<malloc.h>`, `/proc/self/cmdline` and `/dev/mqueue`;
+  - `syscall()` does not exist at all;
+  - qcc rejects `-static-libstdc++`;
+  - `sysconf(_SC_PHYS_PAGES)` compiles but returns -1. We had recommended it, and we found out by running the codelab on the target.
+- **Target:** `mkqnximage` in the SDP container builds the disk and IFS. QEMU runs on the host, and qnxport manages the key, port forwarding, boot detection and SSH.
+- **Measured on real code:** curl, redis, libuv, nginx and systemd. Feature-check and platform-file inference removed 40 false errors from libuv and redis; the errors that remain are true positives.
+
+## Challenges we ran into
+
+- **QNX on Apple Silicon.** HVF acceleration fails in QNX's startup. It reads `ID_AA64PFR0_EL1.GIC`, Apple cores report no GIC system-register interface, and startup then asks for a memory-mapped GIC CPU interface that QEMU's virt board doesn't have. We use TCG instead (boots in about 3 s) and documented why.
+- **Licence activation is bound to the machine.** In Docker, every container is a new machine. We pinned the container's hostname and MAC address everywhere qnxport runs the SDP.
+- **False positives on real projects.** Real code is full of `#ifdef HAVE_EPOLL`, `ae_epoll.c` and `<ngx_config.h>`-style project headers. Getting libuv from 9 errors to 0 without hiding real problems took the three-valued preprocessor plus feature-check and platform-file inference, each tested both ways (the `#else` branch of a feature check stays live).
+- **Being right about QNX.** Several "obvious" Linux-vs-QNX facts we started with were wrong. We stopped trusting memory and made the SDP and the target the source of truth.
+
+## Accomplishments that we're proud of
+
+- 201 compile, link and run-time checks against QNX SDP 8.0 and a live target, with 0 mismatches.
+- A Linux service ported, built and running on QNX 8.0 in QEMU on a laptop. Then the same service rewritten as an idiomatic QNX pulse-driven server, all captured in a codelab with real output.
+- The tool ports itself: qnxport cross-compiles qnxport, and it runs on QNX, MCP server included.
+- One engine that is identical in the terminal, the editor, CI and on QNX, checked file by file by the test suite (119 tests).
+
+## What we learned
+
+- QNX 8.0 is very POSIX. Most porting work is about Linux-isms that were never POSIX (epoll, timerfd, `syscall()`, `/proc`, `sysinfo()`) plus a few QNX packaging facts (`libsocket`, `libfsnotify`).
+- Some differences only exist at run time, so a porting tool has to end with a run on a real QNX kernel.
+- QNX's message-passing model (channels, pulses, `ionotify()`, resource managers) makes event loops simpler than their Linux equivalents once you use it.
+
+## What's next for qnxport
+
+- More `fix` coverage: epoll → poll rewrites for simple loops, and CMake/Meson conditions.
+- Type-aware checks through a clang plugin, for cases a token-level engine can't see.
+- An x86_64 QEMU target, and running test suites on the target (`qnxport test`).
+- Upstreaming QNX support patches found with qnxport to the projects we scanned.
+
+## Built with
+
+C++17 · WebAssembly (emscripten) · TypeScript · VS Code API · QNX SDP 8.0 (qcc/q++ 12.2, mkqnximage) · QNX 8.0 (io-sock, slog2, pulses, ionotify) · QEMU · Docker · CMake · Meson · SARIF · GitHub Actions · Model Context Protocol · Node.js test runner · Python
+
+## Links
+
+- Code: https://github.com/BrawlerXull/qnx
+- Codelab: docs/CODELAB.md
+- Evidence (generated from live runs): docs/EVIDENCE.md
+- Verification table: docs/VERIFIED.md

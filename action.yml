@@ -14,7 +14,7 @@ inputs:
     description: Fail the job when findings of this severity exist (error, warning, never)
     default: error
   upload-sarif:
-    description: Upload results to GitHub code scanning (needs `security-events: write`)
+    description: "Upload results to GitHub code scanning (needs `security-events: write`)"
     default: "true"
 outputs:
   errors:
@@ -23,27 +23,33 @@ outputs:
   warnings:
     description: Number of warning findings
     value: ${{ steps.scan.outputs.warnings }}
+  readiness:
+    description: QNX readiness, 0-100 (share of source files with no error finding)
+    value: ${{ steps.scan.outputs.readiness }}
 runs:
   using: composite
   steps:
     - name: Build qnxport
       shell: bash
-      run: make -C "${{ github.action_path }}/native" -s
+      run: make -C "$GITHUB_ACTION_PATH/native" -s
     - name: Scan
       id: scan
       shell: bash
+      # inputs go through the environment, never into the script text
+      env:
+        SCAN_PATH: ${{ inputs.path }}
+        MIN: ${{ inputs.min-severity }}
       run: |
-        Q="${{ github.action_path }}/native/build/qnxport"
-        "$Q" scan "${{ inputs.path }}" --min=${{ inputs.min-severity }} --no-color || true
-        "$Q" scan "${{ inputs.path }}" --min=${{ inputs.min-severity }} --format=sarif > qnxport.sarif || true
-        "$Q" scan "${{ inputs.path }}" --min=${{ inputs.min-severity }} --format=json > qnxport.json || true
-        E=$(python3 -c "import json;print(json.load(open('qnxport.json'))['summary']['error'])")
-        W=$(python3 -c "import json;print(json.load(open('qnxport.json'))['summary']['warning'])")
-        echo "errors=$E" >> "$GITHUB_OUTPUT"; echo "warnings=$W" >> "$GITHUB_OUTPUT"
+        Q="$GITHUB_ACTION_PATH/native/build/qnxport"
+        "$Q" scan "$SCAN_PATH" --min="$MIN" --no-color || true
+        "$Q" scan "$SCAN_PATH" --min="$MIN" --format=sarif > qnxport.sarif || true
+        "$Q" scan "$SCAN_PATH" --min="$MIN" --format=json > qnxport.json || true
+        read -r E W R < <(python3 -c "import json;d=json.load(open('qnxport.json'));print(d['summary']['error'],d['summary']['warning'],d['readiness']['score'])")
+        { echo "errors=$E"; echo "warnings=$W"; echo "readiness=$R"; } >> "$GITHUB_OUTPUT"
         {
           echo "## QNX 8.0 portability"
-          echo "| Errors | Warnings |"; echo "|---|---|"; echo "| $E | $W |"
-          echo; "$Q" scan "${{ inputs.path }}" --format=markdown | sed -n '/## Checklist/,$p' | head -200
+          echo "| QNX readiness | Errors | Warnings |"; echo "|---|---|---|"; echo "| $R% | $E | $W |"
+          echo; "$Q" scan "$SCAN_PATH" --min="$MIN" --format=markdown | sed -n '/## Checklist/,$p' | head -200
         } >> "$GITHUB_STEP_SUMMARY"
     - name: Upload to code scanning
       if: inputs.upload-sarif == 'true'
@@ -53,8 +59,12 @@ runs:
         category: qnxport
     - name: Gate
       shell: bash
+      env:
+        FAIL_ON: ${{ inputs.fail-on }}
+        E: ${{ steps.scan.outputs.errors }}
+        W: ${{ steps.scan.outputs.warnings }}
       run: |
-        case "${{ inputs.fail-on }}" in
-          error)   [ "${{ steps.scan.outputs.errors }}" = 0 ] || { echo "::error::qnxport found ${{ steps.scan.outputs.errors }} QNX portability errors"; exit 1; } ;;
-          warning) [ "$(( ${{ steps.scan.outputs.errors }} + ${{ steps.scan.outputs.warnings }} ))" = 0 ] || { echo "::error::qnxport found portability issues"; exit 1; } ;;
+        case "$FAIL_ON" in
+          error)   [ "$E" = 0 ] || { echo "::error::qnxport found $E QNX portability errors"; exit 1; } ;;
+          warning) [ "$((E + W))" = 0 ] || { echo "::error::qnxport found QNX portability issues"; exit 1; } ;;
         esac
