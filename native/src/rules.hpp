@@ -134,7 +134,8 @@ inline constexpr Rule RULES[] = {
   {"QP042", Kind::Path, Severity::Info, "Hard-coded /dev/shm path",
    "Use shm_open()/mq_open() with a name instead of a filesystem path (QNX keeps shared memory under /dev/shmem).", "", false},
   {"QP049", Kind::Path, Severity::Warning, "QNX 7 network stack name (io-pkt)",
-   "QNX 8.0 replaced io-pkt with io-sock. Update service names, mount points and scripts.", "", false},
+   "QNX 8.0 replaced io-pkt with io-sock: update service names and scripts. io-pkt drivers (devnp-*.so, devn-*.so) become io-sock drivers "
+   "(devs-*.so).", "", false},
   // ---------------------------------------------------------------- preprocessor
   {"QP050", Kind::Preprocessor, Severity::Info, "Linux-only branch without a QNX branch",
    "This file has a __linux__ branch but never mentions __QNX__. Check that the fallback path builds on QNX, or add an explicit `#elif defined(__QNX__)` branch.", "", false},
@@ -155,6 +156,20 @@ inline constexpr Rule RULES[] = {
    "qcc/q++ is not the gcc driver: it fails with `unknown option` on -static-libstdc++ and -static-libgcc. Guard the flag with `if(NOT CMAKE_SYSTEM_NAME STREQUAL \"QNX\")`.", "", false},
   {"QP065", Kind::Build, Severity::Error, "inotify used but libfsnotify not linked",
    "QNX 8.0 has inotify, but it lives in libfsnotify (and needs the fsevmgr service). Link -lfsnotify on QNX.", "", true},
+  {"QP066", Kind::Build, Severity::Error, "Target or C++ variant that QNX 8.0 dropped",
+   "QNX 8.0 builds for aarch64le and x86_64 only (qcc -Vgcc_ntoaarch64le / -Vgcc_ntox86_64): the 32-bit targets (armv7, x86) are gone, "
+   "and so is the Dinkum C++ library (_cpp variants). Use _cxx (LLVM libc++) or _gpp (GNU libstdc++).", "", false},
+  // ---------------------------------------------------------------- older QNX code moving to 8.0
+  {"QP080", Kind::Call, Severity::Error, "QNX 6 PCI server API was removed",
+   "<hw/pci.h>, pci_attach(), pci_attach_device() and pci_find_device() are gone. Use libpci: <pci/pci.h> with pci_device_find(), "
+   "pci_device_attach(), pci_device_read_ba() and pci_device_cfg_rd32(); link -lpci.", "", false},
+  {"QP081", Kind::Call, Severity::Error, "QNX 4 API",
+   "QNX 4 interfaces do not exist on QNX 8.0. qnx_spawn() → posix_spawn(); qnx_getclock() → clock_gettime(); getprio()/setprio() → "
+   "pthread_getschedparam()/pthread_setschedprio(); qnx_name_attach()/Send()/proxies → name_attach(), MsgSend() and pulses (MsgSendPulse()).",
+   "", false},
+  {"QP082", Kind::Call, Severity::Error, "MsgKeyData() was removed",
+   "MsgKeyData() does not exist on QNX 8.0. If you used it to check message integrity, carry a checksum in your message protocol instead.", "",
+   false},
 };
 // clang-format on
 

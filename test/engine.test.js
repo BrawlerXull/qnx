@@ -82,7 +82,10 @@ const CASES = [
   ['a macro naming the same feature guards it', '#if defined(JEMALLOC_MADVISE_DONTDUMP)\nmadvise(p, n, MADV_DONTDUMP);\n#endif\n', ['2:QP027:info']],
   ['an unrelated macro does not', '#ifdef FEATURE_FOO\nmadvise(p, n, MADV_DONTDUMP);\n#endif\n', ['2:QP027:error']],
   ['project headers in <> lower QP044 confidence (nginx style)', '#include <ngx_config.h>\nint s = socket(AF_INET, SOCK_STREAM, 0);\n', ['2:QP044:info']],
-  ['system headers alone do not', '#include <stdio.h>\n#include <netinet/in.h>\nint s = socket(AF_INET, SOCK_STREAM, 0);\n', ['3:QP044:warning']],
+  ['QNX 6 PCI API and QNX 4 calls are errors', '#include <hw/pci.h>\nint h = pci_attach(0);\nqnx_spawn(0);\nMsgKeyData(0, 0, 0, 0, 0);\n', ['1:QP080:error', '2:QP080:error', '3:QP081:error', '4:QP082:error']],
+  ['QNX 4 code under !__QNXNTO__ is compiled out', '#if defined(__QNX__) && !defined(__QNXNTO__)\n#include <sys/kernel.h>\n#endif\n', ['2:QP081:info']],
+  ['io-pkt drivers in strings', 'char *d = "devnp-e1000.so";\n', ['1:QP049:warning']],
+    ['system headers alone do not', '#include <stdio.h>\n#include <netinet/in.h>\nint s = socket(AF_INET, SOCK_STREAM, 0);\n', ['3:QP044:warning']],
 ];
 
 const SKIP_WASM = !!process.env.QNXPORT_SKIP_WASM;
@@ -247,4 +250,13 @@ test('mcp: handshake, tools, a scan and errors over JSON-RPC', () => {
   assert.match(res[3].result.content[0].text, /CLOCK_MONOTONIC/);
   assert.strictEqual(res[4].result.isError, true);
   assert.strictEqual(res[5].error.code, -32601);
+});
+
+test('project: QNX 8.0 dropped 32-bit targets and the _cpp variant', () => {
+  const fs = require('fs'), os = require('os');
+  const d = fs.mkdtempSync(path.join(os.tmpdir(), 'qp-'));
+  fs.writeFileSync(path.join(d, 'm.c'), 'int main(void){return 0;}\n');
+  fs.writeFileSync(path.join(d, 'Makefile'), 'A=qcc -Vgcc_ntoarmv7le\nB=q++ -Vgcc_ntox86_cpp\nC=qcc -Vgcc_ntox86_64\nD=q++ -Vgcc_ntoaarch64le_cxx\nE=q++ -Vgcc_ntoaarch64le_gpp\n');
+  assert.deepStrictEqual(nativeScanDir(d).findings.filter(f => f.ruleId === 'QP066').map(f => f.line + 1), [1, 2]);
+  fs.rmSync(d, { recursive: true });
 });

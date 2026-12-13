@@ -103,6 +103,25 @@ void cmakeLinkFix(const std::vector<BuildFile>& files, const char* lib, Finding&
   }
 }
 
+/** A QNX target, triple or compiler variant QNX 8.0 no longer ships: (position, length) or npos. */
+std::pair<size_t, size_t> droppedTarget(const std::string& line) {
+  for (const char* pat : {"gcc_ntoarmv7le", "ntoarmv7-", "armle-v7", "arm-unknown-nto-qnx", "i386-pc-nto-qnx", "i486-pc-nto-qnx",
+                          "i586-pc-nto-qnx", "ntox86-"}) {
+    size_t p = line.find(pat);
+    if (p != std::string::npos) return {p, std::char_traits<char>::length(pat)};
+  }
+  // gcc_ntox86 but not gcc_ntox86_64; and any gcc_nto…_cpp variant
+  for (size_t p = line.find("gcc_nto"); p != std::string::npos; p = line.find("gcc_nto", p + 1)) {
+    size_t e = p;
+    while (e < line.size() && (std::isalnum(static_cast<unsigned char>(line[e])) || line[e] == '_')) ++e;
+    const std::string v = line.substr(p, e - p);
+    const bool x86_32 = v == "gcc_ntox86" || v.rfind("gcc_ntox86_cpp", 0) == 0 || v.rfind("gcc_ntox86_gpp", 0) == 0;
+    const bool dinkum = v.size() > 4 && v.compare(v.size() - 4, 4, "_cpp") == 0;
+    if (x86_32 || dinkum) return {p, e - p};
+  }
+  return {std::string::npos, 0};
+}
+
 struct LibUse { const FileResult* user = nullptr; std::string file; int line = -1; };
 
 void buildRules(const std::vector<BuildFile>& files, const FileResult* socketUser, const std::string& socketFile, const LibUse& inotify,
@@ -153,6 +172,8 @@ void buildRules(const std::vector<BuildFile>& files, const FileResult* socketUse
           }
         }
       }
+      // QP066: 32-bit QNX targets and the Dinkum C++ variant are gone in 8.0
+      if (const auto [p, len] = droppedTarget(line); p != std::string::npos) out.push_back(buildFinding("QP066", b.rel, ln, int(p), int(len)));
       // QP064: gcc-driver options qcc rejects
       for (const char* opt : {"-static-libstdc++", "-static-libgcc"}) {
         size_t p = line.find(opt);

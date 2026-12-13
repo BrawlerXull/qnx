@@ -20,13 +20,15 @@ def inside():
     ver = subprocess.run(["bash", "-lc", "qcc -V 2>&1 | head -3"], capture_output=True, text=True).stdout.strip()
     out = []
     with tempfile.TemporaryDirectory() as d:
-        for i, (rule, expect, what, code) in enumerate(PROBES):
+        for i, (rule, expect, what, code, *rest) in enumerate(PROBES):
+            opts = rest[0] if rest else {}
             src = os.path.join(d, f"p{i}.c")
             open(src, "w").write(code)
             res = {}
             for arch in ARCHES:
-                cmd = ["qcc", f"-Vgcc_nto{arch}", "-std=gnu11", "-Werror=implicit-function-declaration", src, "-o", os.path.join(d, f"p{i}_{arch}")]
-                cmd += libs.get(what, [])
+                variant = opts.get("variant", "gcc_nto{arch}").format(arch=arch)
+                cmd = ["qcc", f"-V{variant}", "-std=gnu11", "-Werror=implicit-function-declaration", src, "-o", os.path.join(d, f"p{i}_{arch}")]
+                cmd += libs.get(what, []) + opts.get("libs", [])
                 r = subprocess.run(cmd, capture_output=True, text=True)
                 err = (r.stderr or r.stdout).strip().splitlines()
                 res[arch] = {"builds": r.returncode == 0, "why": next((l for l in err if "error" in l.lower()), err[-1] if err else "")[:200]}

@@ -140,6 +140,10 @@ std::string platformFileWord(std::string_view path) {
 const Rule* R(std::string_view id) { return ruleById(id); }
 
 const Rule* matchInclude(std::string_view h) {
+  if (h == "hw/pci.h") return R("QP080");
+  if (h == "sys/kernel.h" || h == "sys/proxy.h" || h == "sys/psinfo.h" || h == "sys/osinfo.h" || h == "sys/vc.h" || h == "i86.h" ||
+      h == "sys/sendmx.h")
+    return R("QP081");
   auto starts = [&](std::string_view p) { return h.substr(0, p.size()) == p; };
   // Every header listed here was verified absent from QNX SDP 8.0 (tools/verify).
   if (starts("linux/") || starts("asm/") || starts("asm-generic/")) return R("QP001");
@@ -205,6 +209,9 @@ const std::unordered_map<std::string_view, const Rule*>& callRules() {
     for (auto n : {"epoll_create", "epoll_create1", "epoll_ctl", "epoll_wait", "epoll_pwait", "epoll_pwait2"}) m[n] = R("QP021");
     for (auto n : {"eventfd", "eventfd_read", "eventfd_write", "timerfd_create", "timerfd_settime", "timerfd_gettime", "signalfd"}) m[n] = R("QP022");
     for (auto n : {"sched_setaffinity", "sched_getaffinity", "pthread_setaffinity_np", "pthread_getaffinity_np"}) m[n] = R("QP023");
+    for (auto n : {"pci_attach", "pci_attach_device", "pci_find_device"}) m[n] = R("QP080");
+    for (auto n : {"qnx_spawn", "qnx_getclock", "qnx_osinfo", "qnx_proxy_attach", "qnx_name_attach", "getprio", "setprio"}) m[n] = R("QP081");
+    m["MsgKeyData"] = R("QP082");
     for (auto n : {"getrandom", "getentropy", "arc4random", "arc4random_buf", "arc4random_uniform"}) m[n] = R("QP024");
     for (auto n : {"malloc_trim", "malloc_info", "malloc_stats"}) m[n] = R("QP025");
     for (auto n : {"clone", "clone3", "unshare", "setns", "pivot_root"}) m[n] = R("QP026");
@@ -620,7 +627,8 @@ class Analyzer {
         for (const auto& p : PATHS) {
           if (body.substr(0, p.prefix.size()) == p.prefix) { add(R(p.rule), t.pos + q, t.text.size() - q); hit = true; break; }
         }
-        if (!hit && body.find("io-pkt") != std::string_view::npos) add(R("QP049"), t.pos + q, t.text.size() - q);
+        if (!hit && (body.find("io-pkt") != std::string_view::npos || body.substr(0, 6) == "devnp-" || body.find("/devnp-") != std::string_view::npos))
+          add(R("QP049"), t.pos + q, t.text.size() - q);
       }
     }
   }

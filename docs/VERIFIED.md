@@ -8,7 +8,7 @@ cc: targets available in /root/qnx800/host/linux/x86_64/etc/qcc:
 	12.2.0,gcc_ntoaarch64le
 ```
 
-**131 / 131 probes match the rules.**
+**158 / 158 probes match the rules.**
 
 | Rule | Probe | Result on QNX 8.0 |
 |---|---|---|
@@ -143,3 +143,30 @@ cc: targets available in /root/qnx800/host/linux/x86_64/etc/qcc:
 | advice | `err()/warn()` | ✅ available |
 | advice | `getopt_long()` | ✅ available |
 | advice | `posix_fadvise()` | ✅ available |
+| QP080 | `<hw/pci.h> (QNX 6 PCI server API)` | ✅ absent on QNX |
+| QP080 | `pci_attach_device() in any library` | ✅ absent on QNX |
+| QP080 | `pci_find_device() in any library` | ✅ absent on QNX |
+| QP080 | `pci_attach() in any library` | ✅ absent on QNX |
+| QP080 | `pci_device_find() (libpci, <pci/pci.h>)` | ✅ available |
+| QP080 | `pci_device_attach() (libpci)` | ✅ available |
+| QP081 | `<sys/kernel.h> (QNX 4)` | ✅ absent on QNX |
+| QP081 | `<sys/proxy.h> (QNX 4)` | ✅ absent on QNX |
+| QP081 | `<sys/psinfo.h> (QNX 4)` | ✅ absent on QNX |
+| QP081 | `<sys/osinfo.h> (QNX 4)` | ✅ absent on QNX |
+| QP081 | `<sys/vc.h> (QNX 4)` | ✅ absent on QNX |
+| QP081 | `<i86.h> (QNX 4 / Watcom)` | ✅ absent on QNX |
+| QP081 | `qnx_spawn() in any library` | ✅ absent on QNX |
+| QP081 | `qnx_getclock() in any library` | ✅ absent on QNX |
+| QP081 | `qnx_osinfo() in any library` | ✅ absent on QNX |
+| QP081 | `qnx_proxy_attach() in any library` | ✅ absent on QNX |
+| QP081 | `qnx_name_attach() in any library` | ✅ absent on QNX |
+| QP081 | `getprio() in any library` | ✅ absent on QNX |
+| QP081 | `setprio() in any library` | ✅ absent on QNX |
+| QP082 | `MsgKeyData() in any library` | ✅ absent on QNX |
+| QP081 | `posix_spawn()` | ✅ available |
+| QP081 | `pthread_setschedprio()` | ✅ available |
+| QP066 | `qcc -Vgcc_ntoarmv7le (32-bit ARM)` | ✅ absent on QNX |
+| QP066 | `qcc -Vgcc_ntox86 (32-bit x86)` | ✅ absent on QNX |
+| QP066 | `qcc -V..._cpp (Dinkum C++ library)` | ✅ absent on QNX |
+| QP066 | `qcc -V..._cxx (LLVM libc++)` | ✅ available |
+| QP066 | `qcc -V..._gpp (GNU libstdc++)` | ℹ️ exists |

@@ -23,6 +23,10 @@ def call(headers, fn):
     # Taking the address forces both a declaration and a definition at link time.
     return sym(headers, f"void *volatile p = (void *)&{fn}; (void)p")
 
+def linked(fn):
+    # Declared by us, so only the libraries decide: does any QNX library define this symbol?
+    return f"extern int {fn}();\nint main(void){{ void *volatile p = (void *)&{fn}; (void)p; return 0; }}\n"
+
 PROBES = [
     # ---------------------------------------------------------------- headers (rules QP001–QP011)
     ("QP001", "missing", "<linux/limits.h>", inc("linux/limits.h")),
@@ -133,4 +137,32 @@ PROBES = [
     ("advice", "present", "err()/warn()", call(["err.h"], "warn")),
     ("advice", "present", "getopt_long()", call(["getopt.h"], "getopt_long")),
     ("advice", "present", "posix_fadvise()", call(["fcntl.h"], "posix_fadvise")),
+    # ---------------------------------------------------------------- older QNX code → QNX 8.0 (QP080–QP082, QP066)
+    ("QP080", "missing", "<hw/pci.h> (QNX 6 PCI server API)", inc("hw/pci.h")),
+    ("QP080", "missing", "pci_attach_device() in any library", linked("pci_attach_device")),
+    ("QP080", "missing", "pci_find_device() in any library", linked("pci_find_device")),
+    ("QP080", "missing", "pci_attach() in any library", linked("pci_attach")),
+    ("QP080", "present", "pci_device_find() (libpci, <pci/pci.h>)", call(["pci/pci.h"], "pci_device_find"), {"libs": ["-lpci"]}),
+    ("QP080", "present", "pci_device_attach() (libpci)", call(["pci/pci.h"], "pci_device_attach"), {"libs": ["-lpci"]}),
+    ("QP081", "missing", "<sys/kernel.h> (QNX 4)", inc("sys/kernel.h")),
+    ("QP081", "missing", "<sys/proxy.h> (QNX 4)", inc("sys/proxy.h")),
+    ("QP081", "missing", "<sys/psinfo.h> (QNX 4)", inc("sys/psinfo.h")),
+    ("QP081", "missing", "<sys/osinfo.h> (QNX 4)", inc("sys/osinfo.h")),
+    ("QP081", "missing", "<sys/vc.h> (QNX 4)", inc("sys/vc.h")),
+    ("QP081", "missing", "<i86.h> (QNX 4 / Watcom)", inc("i86.h")),
+    ("QP081", "missing", "qnx_spawn() in any library", linked("qnx_spawn")),
+    ("QP081", "missing", "qnx_getclock() in any library", linked("qnx_getclock")),
+    ("QP081", "missing", "qnx_osinfo() in any library", linked("qnx_osinfo")),
+    ("QP081", "missing", "qnx_proxy_attach() in any library", linked("qnx_proxy_attach")),
+    ("QP081", "missing", "qnx_name_attach() in any library", linked("qnx_name_attach")),
+    ("QP081", "missing", "getprio() in any library", linked("getprio")),
+    ("QP081", "missing", "setprio() in any library", linked("setprio")),
+    ("QP082", "missing", "MsgKeyData() in any library", linked("MsgKeyData")),
+    ("QP081", "present", "posix_spawn()", call(["spawn.h"], "posix_spawn")),
+    ("QP081", "present", "pthread_setschedprio()", call(["pthread.h"], "pthread_setschedprio")),
+    ("QP066", "missing", "qcc -Vgcc_ntoarmv7le (32-bit ARM)", inc("stdio.h"), {"variant": "gcc_ntoarmv7le"}),
+    ("QP066", "missing", "qcc -Vgcc_ntox86 (32-bit x86)", inc("stdio.h"), {"variant": "gcc_ntox86"}),
+    ("QP066", "missing", "qcc -V..._cpp (Dinkum C++ library)", inc("stdio.h"), {"variant": "gcc_nto{arch}_cpp"}),
+    ("QP066", "present", "qcc -V..._cxx (LLVM libc++)", inc("stdio.h"), {"variant": "gcc_nto{arch}_cxx"}),
+    ("QP066", "check", "qcc -V..._gpp (GNU libstdc++)", inc("stdio.h"), {"variant": "gcc_nto{arch}_gpp"}),
 ]
