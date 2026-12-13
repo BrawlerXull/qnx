@@ -43,7 +43,8 @@ inline constexpr Rule RULES[] = {
   {"QP001", Kind::Include, Severity::Error, "Linux kernel header (<linux/…>, <asm/…>)",
    "Kernel UAPI headers do not exist on QNX. Find the POSIX equivalent, or keep this code behind `#if defined(__linux__)` and add a `__QNX__` branch.", "", false},
   {"QP002", Kind::Include, Severity::Error, "epoll is Linux-only",
-   "QNX has no epoll. Use poll()/select() for portable code, or ionotify() with pulses delivered to a channel for an event-driven QNX-native design.", QDOCS "/i/ionotify.html", false},
+   "QNX has no epoll in libc. Use poll()/select() for portable code, or ionotify() with pulses delivered to a channel for an event-driven QNX-native design. "
+   "To keep an epoll backend unchanged, the qnx-ports epoll library (github.com/qnx-ports/epoll, link -lepoll) is what the QNX redis port uses.", QDOCS "/i/ionotify.html", false},
   {"QP003", Kind::Include, Severity::Error, "prctl() is Linux-only",
    "Thread names: pthread_setname_np(). Privileges: procmgr_ability().", QDOCS "/p/procmgr_ability.html", false},
   {"QP004", Kind::Include, Severity::Error, "sysinfo() / get_nprocs() are Linux-only",
@@ -80,7 +81,7 @@ inline constexpr Rule RULES[] = {
    "QNX is a microkernel with no Linux syscall table: no syscall() and no <sys/syscall.h>. Call the libc function instead (e.g. gettid() "
    "from <process.h> for SYS_gettid).", "", false},
   {"QP021", Kind::Call, Severity::Warning, "epoll call",
-   "Replace with poll()/select(), or ionotify() + MsgReceive() for a QNX-native event loop.", QDOCS "/i/ionotify.html", false},
+   "Replace with poll()/select(), or ionotify() + MsgReceive() for a QNX-native event loop, or link the qnx-ports epoll library (-lepoll).", QDOCS "/i/ionotify.html", false},
   {"QP022", Kind::Call, Severity::Warning, "eventfd / timerfd / signalfd call",
    "pipe() or MsgSendPulse() for wake-ups, timer_create() + SIGEV_PULSE for timers, sigwaitinfo() for signals.", QDOCS "/t/timer_create.html", false},
   {"QP023", Kind::Call, Severity::Warning, "Linux CPU-affinity API",

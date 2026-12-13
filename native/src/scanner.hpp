@@ -1,4 +1,5 @@
 #pragma once
+#include "ports.hpp"
 #include <string>
 #include <string_view>
 #include <vector>
@@ -48,6 +49,7 @@ struct ProjectScan {
   double millis = 0;
   std::string buildSystem;
   std::vector<Finding> findings;
+  std::vector<PortHit> qnxPorts;  // dependencies (or the project) already ported in qnx-ports/build-files
 };
 
 /** Analyse one C/C++ translation unit's text. */

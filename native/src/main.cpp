@@ -125,6 +125,26 @@ int exec(const std::vector<std::string>& argv, bool echo = true, bool quiet = fa
 }
 
 // ------------------------------------------------------------------ scan
+/** "Already ported to QNX" lines after a scan: dependencies with a recipe in qnx-ports/build-files. */
+void printPorts(const ProjectScan& scan, bool color) {
+  if (scan.qnxPorts.empty()) return;
+  const char* b = color ? "\x1b[1m" : "";
+  const char* g = color ? "\x1b[32m" : "";
+  const char* r = color ? "\x1b[0m" : "";
+  for (const auto& p : scan.qnxPorts)
+    if (p.self) std::cout << g << "★ " << r << b << p.port << r << " already has a QNX port: " << portUrl(p.port) << "\n";
+  int n = 0, total = 0;
+  for (const auto& p : scan.qnxPorts) total += !p.self;
+  if (!total) return;
+  std::cout << g << "★ " << r << "Already ported to QNX (qnx-ports/build-files), reuse instead of porting:\n";
+  for (const auto& p : scan.qnxPorts) {
+    if (p.self) continue;
+    if (++n > 8) { std::cout << "   … and " << total - 8 << " more (qnxport report lists them all)\n"; break; }
+    std::string where = p.file.empty() || p.line < 0 ? "" : "  " + p.file + ":" + std::to_string(p.line + 1);
+    std::printf("   %s%-14s%s %s%s\n", b, p.port.c_str(), r, p.via.c_str(), where.c_str());
+  }
+}
+
 int cmdScan(const Args& a) {
   const std::string format = a.get("format", a.has("json") ? "json" : a.has("sarif") ? "sarif" : "pretty");
   const std::string min = a.get("min", "info");
@@ -189,6 +209,7 @@ int cmdScan(const Args& a) {
       std::cout << "\n";
     }
     if (c.error + c.warning + c.info == 0) std::cout << "✓ nothing Linux-specific found — try `qnxport build`\n";
+    printPorts(scan, color);
   }
   if (a.has("stats")) {
     double mb = double(scan.bytesScanned) / (1024.0 * 1024.0);

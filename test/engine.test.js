@@ -176,6 +176,23 @@ test('fix: info findings only when their rule is named', () => {
   fs.rmSync(d, { recursive: true });
 });
 
+test('project: dependencies that qnx-ports already ported', () => {
+  const fs = require('fs'), os = require('os');
+  const d = fs.mkdtempSync(path.join(os.tmpdir(), 'qp-'));
+  fs.mkdirSync(path.join(d, 'deps/lua'), { recursive: true });
+  fs.mkdirSync(path.join(d, 'deps/memory'), { recursive: true });  // a common word: not trusted from a directory name
+  fs.writeFileSync(path.join(d, 'CMakeLists.txt'), 'project(myapp C)\nfind_package(ZLIB REQUIRED)\npkg_check_modules(UV REQUIRED libuv>=1.40)\n');
+  fs.writeFileSync(path.join(d, 'Makefile'), 'LDLIBS = -lm -lzstd -lpthread\n');
+  fs.writeFileSync(path.join(d, 'a.c'), 'int main(void){return 0;}\n');
+  const s = nativeScanDir(d);
+  assert.deepStrictEqual(s.qnxPorts.map(p => `${p.port}:${p.via}`).sort(),
+    ['libuv:pkg-config libuv', 'lua:deps/lua/', 'zlib:find_package(ZLIB)', 'zstd:-lzstd']);
+  assert.ok(s.qnxPorts.every(p => !p.self && p.url.startsWith('https://github.com/qnx-ports/build-files/tree/')));
+  fs.writeFileSync(path.join(d, 'CMakeLists.txt'), 'project(CURL C)\n');
+  assert.deepStrictEqual(nativeScanDir(d).qnxPorts.filter(p => p.self).map(p => p.port), ['curl']);
+  fs.rmSync(d, { recursive: true });
+});
+
 test('.qnxportignore excludes paths', () => {
   const fs = require('fs'), os = require('os');
   const d = fs.mkdtempSync(path.join(os.tmpdir(), 'qp-'));

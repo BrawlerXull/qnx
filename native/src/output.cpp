@@ -71,6 +71,16 @@ std::string findingsJson(const std::vector<Finding>& fs) {
   return o + "]";
 }
 
+static std::string portsJson(const ProjectScan& s) {
+  std::string o = "[";
+  for (const auto& p : s.qnxPorts) {
+    if (o.size() > 1) o += ",";
+    o += "{\"port\":" + q(p.port) + ",\"self\":" + (p.self ? "true" : "false") + ",\"via\":" + q(p.via) + ",\"file\":" + q(p.file) +
+         ",\"line\":" + std::to_string(p.line) + ",\"url\":" + q(portUrl(p.port)) + "}";
+  }
+  return o + "]";
+}
+
 static std::string readinessJson(const ProjectScan& s) {
   Readiness r = readiness(s);
   return "{\"score\":" + std::to_string(r.score) + ",\"filesWithErrors\":" + std::to_string(r.filesWithErrors) +
@@ -83,7 +93,7 @@ std::string scanJson(const ProjectScan& s) {
   std::snprintf(ms, sizeof ms, "%.2f", s.millis);
   return "{\"root\":" + q(s.root) + ",\"buildSystem\":" + q(s.buildSystem) + ",\"filesScanned\":" + std::to_string(s.filesScanned) +
          ",\"bytesScanned\":" + std::to_string(s.bytesScanned) + ",\"millis\":" + ms + ",\"summary\":{\"error\":" + std::to_string(c.error) +
-         ",\"warning\":" + std::to_string(c.warning) + ",\"info\":" + std::to_string(c.info) + "},\"readiness\":" + readinessJson(s) + ",\"findings\":" + findingsJson(s.findings) + "}";
+         ",\"warning\":" + std::to_string(c.warning) + ",\"info\":" + std::to_string(c.info) + "},\"readiness\":" + readinessJson(s) + ",\"qnxPorts\":" + portsJson(s) + ",\"findings\":" + findingsJson(s.findings) + "}";
 }
 
 std::string rulesJson() {
@@ -140,6 +150,14 @@ std::string markdown(const ProjectScan& s, const std::string& name) {
                    std::to_string(s.filesScanned) + " |\n| Errors | " + std::to_string(c.error) + " |\n| Warnings | " + std::to_string(c.warning) +
                    " |\n| Info | " + std::to_string(c.info) + " |\n| **QNX readiness** | **" + std::to_string(readiness(s).score) +
                    "%** of source files have no errors |\n| Fixable by `qnxport fix` | " + std::to_string(readiness(s).autoFixable) + " |\n\n";
+  if (!s.qnxPorts.empty()) {
+    md += "## Already ported to QNX\n\nThese have build recipes in [qnx-ports/build-files](https://github.com/qnx-ports/build-files): "
+          "use them instead of porting them again.\n\n| Port | Found via |\n|---|---|\n";
+    for (const auto& p : s.qnxPorts)
+      md += "| [" + p.port + "](" + portUrl(p.port) + ")" + (p.self ? " (this project)" : "") + " | `" + p.via + "`" +
+            (p.file.empty() || p.line < 0 ? "" : " in " + p.file + ":" + std::to_string(p.line + 1)) + " |\n";
+    md += "\n";
+  }
   if (s.findings.empty()) return md + "✅ No Linux-specific constructs found. Next: `qnxport build`.\n";
   // group by rule, most severe first
   std::map<std::string, std::vector<const Finding*>> by;
@@ -277,6 +295,13 @@ footer{margin-top:48px;color:var(--mute);font-size:12px}
 <div class="tile"><b>)~" + std::to_string(rd.autoFixable) + R"~(</b><span>fixable by <code>qnxport fix</code></span></div>
 </section>
 )~";
+  if (!s.qnxPorts.empty()) {
+    h += "<h2>Already ported to QNX</h2><p class=\"help\">These have build recipes in <a href=\"https://github.com/qnx-ports/build-files\">qnx-ports/build-files</a>: "
+         "use them instead of porting them again.</p><p>";
+    for (const auto& p : s.qnxPorts)
+      h += "<a class=\"port\" href=\"" + esc(portUrl(p.port)) + "\">" + esc(p.port) + (p.self ? " · this project" : "") + "</a> <span class=\"note\">" + esc(p.via) + "</span><br>";
+    h += "</p>\n";
+  }
   if (groups.empty()) h += "<p>✅ Nothing Linux-specific found. Next: <code>qnxport build</code>.</p>\n";
   else h += "<h2>Findings by rule</h2>\n";
   for (auto& [id, fs] : groups) {

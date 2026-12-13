@@ -260,6 +260,7 @@ ProjectScan scanProject(const std::string& root, unsigned threads) {
   // 1. Collect files (sorted, so output is deterministic).
   std::vector<std::pair<std::string, fs::path>> sources;  // (relative, absolute)
   std::vector<BuildFile> buildFiles;
+  std::vector<std::string> vendored;
   std::error_code ec;
   const fs::path base(root);
   const IgnoreList ignore(base);
@@ -276,6 +277,10 @@ ProjectScan scanProject(const std::string& root, unsigned threads) {
         if (ignore.ignored(r)) { if (dir) it.disable_recursion_pending(); continue; }
       }
       if (it->is_directory(ec)) {
+        static const std::unordered_set<std::string> vendorParents = {"deps", "third_party", "thirdparty", "3rdparty", "third-party",
+                                                                      "external", "extern", "vendor", "contrib", "subprojects", "dependencies"};
+        if (it.depth() <= 3 && vendorParents.count(p.parent_path().filename().string()))
+          vendored.push_back(p.lexically_relative(base).generic_string());
         if (skipDirs().count(name) || name.rfind("build-qnx", 0) == 0 || name.rfind("cmake-build-", 0) == 0) it.disable_recursion_pending();
         continue;
       }
@@ -356,6 +361,28 @@ ProjectScan scanProject(const std::string& root, unsigned threads) {
     }
   }
   sortFindings(scan.findings);
+
+  // 4. Dependencies that QNX has already ported (qnx-ports/build-files): use those instead of porting them again.
+  {
+    std::vector<NamedText> named;
+    for (const auto& b : buildFiles) named.push_back({b.rel, b.name, b.text});
+    std::string gm;
+    if (readFile(base / ".gitmodules", gm)) {
+      for (size_t p = gm.find("path"); p != std::string::npos; p = gm.find("path", p + 4)) {
+        size_t eq = gm.find('=', p), nl = gm.find('\n', p);
+        if (eq == std::string::npos || (nl != std::string::npos && eq > nl)) continue;
+        std::string v = gm.substr(eq + 1, (nl == std::string::npos ? gm.size() : nl) - eq - 1);
+        while (!v.empty() && (v.front() == ' ' || v.front() == '\t')) v.erase(0, 1);
+        while (!v.empty() && (v.back() == ' ' || v.back() == '\r' || v.back() == '\t')) v.pop_back();
+        if (!v.empty()) vendored.push_back(v);
+      }
+    }
+    std::sort(vendored.begin(), vendored.end());
+    const fs::path abs = fs::absolute(base, ec).lexically_normal();
+    std::string rootName = (abs.has_filename() ? abs.filename() : abs.parent_path().filename()).string();
+    if (!fs::is_directory(base, ec)) rootName.clear();
+    scan.qnxPorts = findQnxPorts(rootName, named, vendored);
+  }
 
   scan.filesScanned = int(sources.size());
   scan.bytesScanned = bytes.load();
