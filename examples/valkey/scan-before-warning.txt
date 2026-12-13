@@ -18,6 +18,11 @@ deps/jemalloc/include/jemalloc/internal/atomic.h:22:1: warning: #error reached w
     | ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
   = help: This platform check falls through to #error on QNX (__QNX__ is defined; __linux__, __APPLE__, _WIN32 are not). Add a `defined(__QNX__)` branch.
 
+deps/jemalloc/include/jemalloc/internal/jemalloc_internal_decls.h:23:15: error: syscall() does not exist on QNX [QP020]
+ 23 | #    include <sys/syscall.h>
+    |               ^~~~~~~~~~~~~
+  = help: QNX is a microkernel with no Linux syscall table: no syscall() and no <sys/syscall.h>. Call the libc function instead (e.g. gettid() from <process.h> for SYS_gettid).
+
 deps/jemalloc/src/background_thread.c:104:12: warning: Linux CPU-affinity API [QP023]
  104 |  int ret = pthread_setaffinity_np(pthread_self(), sizeof(cpuset_t),
      |            ^~~~~~~~~~~~~~~~~~~~~~
@@ -66,5 +71,5 @@ tests/rdma/rdma-test.c:13:1: error: #error reached when building for QNX [QP051]
     | ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
   = help: This platform check falls through to #error on QNX (__QNX__ is defined; __linux__, __APPLE__, _WIN32 are not). Add a `defined(__QNX__)` branch.
 
-916 files · build system: cmake · 3 errors · 10 warnings · 0 info
-QNX readiness 99% (913/916 files error-free)
+916 files · build system: cmake · 4 errors · 10 warnings · 0 info
+QNX readiness 99% (912/916 files error-free)

@@ -48,6 +48,11 @@ deps/jemalloc/include/jemalloc/internal/atomic.h:22:1: warning: #error reached w
     | ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
   = help: This platform check falls through to #error on QNX (__QNX__ is defined; __linux__, __APPLE__, _WIN32 are not). Add a `defined(__QNX__)` branch.
 
+deps/jemalloc/include/jemalloc/internal/jemalloc_internal_decls.h:23:15: error: syscall() does not exist on QNX [QP020]
+ 23 | #    include <sys/syscall.h>
+    |               ^~~~~~~~~~~~~
+  = help: QNX is a microkernel with no Linux syscall table: no syscall() and no <sys/syscall.h>. Call the libc function instead (e.g. gettid() from <process.h> for SYS_gettid).
+
 deps/jemalloc/include/jemalloc/internal/jemalloc_internal_inlines_a.h:16:25: info: sched_getcpu()/getcpu() do not exist (behind a feature check) [QP030]
  16 |  return (malloc_cpuid_t)sched_getcpu();
     |                         ^~~~~~~~~~~~
@@ -57,12 +62,12 @@ deps/jemalloc/include/jemalloc/internal/jemalloc_internal_inlines_a.h:16:25: inf
 deps/jemalloc/include/jemalloc/internal/malloc_io.h:80:16: info: syscall() does not exist on QNX (compiled out on QNX) [QP020]
  80 |  long result = syscall(SYS_write, fd, buf, count);
     |                ^~~~~~~
-  = help: QNX is a microkernel with no Linux syscall table, and has no syscall(). Call the libc function instead (e.g. gettid() from <process.h>).
+  = help: QNX is a microkernel with no Linux syscall table: no syscall() and no <sys/syscall.h>. Call the libc function instead (e.g. gettid() from <process.h> for SYS_gettid).
 
 deps/jemalloc/include/jemalloc/internal/malloc_io.h:94:16: info: syscall() does not exist on QNX (compiled out on QNX) [QP020]
  94 |  long result = syscall(SYS_read, fd, buf, count);
     |                ^~~~~~~
-  = help: QNX is a microkernel with no Linux syscall table, and has no syscall(). Call the libc function instead (e.g. gettid() from <process.h>).
+  = help: QNX is a microkernel with no Linux syscall table: no syscall() and no <sys/syscall.h>. Call the libc function instead (e.g. gettid() from <process.h> for SYS_gettid).
 
 deps/jemalloc/include/msvc_compat/C99/stdint.h:33:1: info: #error reached when building for QNX (platform-specific file) [QP051]
  33 | #error "Use this header only with Microsoft Visual C++ compilers!"
@@ -134,62 +139,62 @@ deps/jemalloc/src/pages.c:546:29: info: Linux-only flag or constant (behind a fe
 deps/jemalloc/src/pages.c:627:13: info: syscall() does not exist on QNX (compiled out on QNX) [QP020]
  627 |   fd = (int)syscall(SYS_open, "/proc/sys/vm/overcommit_memory", O_RDONLY |
      |             ^~~~~~~
-  = help: QNX is a microkernel with no Linux syscall table, and has no syscall(). Call the libc function instead (e.g. gettid() from <process.h>).
+  = help: QNX is a microkernel with no Linux syscall table: no syscall() and no <sys/syscall.h>. Call the libc function instead (e.g. gettid() from <process.h> for SYS_gettid).
 
 deps/jemalloc/src/pages.c:627:31: info: Linux /proc layout (compiled out on QNX) [QP040]
  627 |   fd = (int)syscall(SYS_open, "/proc/sys/vm/overcommit_memory", O_RDONLY |
      |                               ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-  = help: QNX has /proc, but its layout differs (/proc/<pid>/as, devctl(DCMD_PROC_*)). For the executable name use _cmdname(NULL) from <process.h>, or argv[0].
+  = help: QNX has /proc, but a process directory holds as, cmdline, ctl, exefile, mappings, pmap and vmstat: no exe, maps, status or fd, and there is no /proc/meminfo or /proc/cpuinfo. Executable path: read /proc/self/exefile (a text file) or call _cmdname(NULL) from <process.h>. System details: the system page (SYSPAGE_ENTRY) and devctl(DCMD_PROC_*).
 
 deps/jemalloc/src/pages.c:630:13: info: syscall() does not exist on QNX (compiled out on QNX) [QP020]
  630 |   fd = (int)syscall(SYS_open, "/proc/sys/vm/overcommit_memory", O_RDONLY);
      |             ^~~~~~~
-  = help: QNX is a microkernel with no Linux syscall table, and has no syscall(). Call the libc function instead (e.g. gettid() from <process.h>).
+  = help: QNX is a microkernel with no Linux syscall table: no syscall() and no <sys/syscall.h>. Call the libc function instead (e.g. gettid() from <process.h> for SYS_gettid).
 
 deps/jemalloc/src/pages.c:630:31: info: Linux /proc layout (compiled out on QNX) [QP040]
  630 |   fd = (int)syscall(SYS_open, "/proc/sys/vm/overcommit_memory", O_RDONLY);
      |                               ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-  = help: QNX has /proc, but its layout differs (/proc/<pid>/as, devctl(DCMD_PROC_*)). For the executable name use _cmdname(NULL) from <process.h>, or argv[0].
+  = help: QNX has /proc, but a process directory holds as, cmdline, ctl, exefile, mappings, pmap and vmstat: no exe, maps, status or fd, and there is no /proc/meminfo or /proc/cpuinfo. Executable path: read /proc/self/exefile (a text file) or call _cmdname(NULL) from <process.h>. System details: the system page (SYSPAGE_ENTRY) and devctl(DCMD_PROC_*).
 
 deps/jemalloc/src/pages.c:637:13: info: syscall() does not exist on QNX (compiled out on QNX) [QP020]
  637 |   fd = (int)syscall(SYS_openat,
      |             ^~~~~~~
-  = help: QNX is a microkernel with no Linux syscall table, and has no syscall(). Call the libc function instead (e.g. gettid() from <process.h>).
+  = help: QNX is a microkernel with no Linux syscall table: no syscall() and no <sys/syscall.h>. Call the libc function instead (e.g. gettid() from <process.h> for SYS_gettid).
 
 deps/jemalloc/src/pages.c:638:14: info: Linux /proc layout (compiled out on QNX) [QP040]
  638 |    AT_FDCWD, "/proc/sys/vm/overcommit_memory", O_RDONLY | O_CLOEXEC);
      |              ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-  = help: QNX has /proc, but its layout differs (/proc/<pid>/as, devctl(DCMD_PROC_*)). For the executable name use _cmdname(NULL) from <process.h>, or argv[0].
+  = help: QNX has /proc, but a process directory holds as, cmdline, ctl, exefile, mappings, pmap and vmstat: no exe, maps, status or fd, and there is no /proc/meminfo or /proc/cpuinfo. Executable path: read /proc/self/exefile (a text file) or call _cmdname(NULL) from <process.h>. System details: the system page (SYSPAGE_ENTRY) and devctl(DCMD_PROC_*).
 
 deps/jemalloc/src/pages.c:640:13: info: syscall() does not exist on QNX (compiled out on QNX) [QP020]
  640 |   fd = (int)syscall(SYS_openat,
      |             ^~~~~~~
-  = help: QNX is a microkernel with no Linux syscall table, and has no syscall(). Call the libc function instead (e.g. gettid() from <process.h>).
+  = help: QNX is a microkernel with no Linux syscall table: no syscall() and no <sys/syscall.h>. Call the libc function instead (e.g. gettid() from <process.h> for SYS_gettid).
 
 deps/jemalloc/src/pages.c:641:14: info: Linux /proc layout (compiled out on QNX) [QP040]
  641 |    AT_FDCWD, "/proc/sys/vm/overcommit_memory", O_RDONLY);
      |              ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-  = help: QNX has /proc, but its layout differs (/proc/<pid>/as, devctl(DCMD_PROC_*)). For the executable name use _cmdname(NULL) from <process.h>, or argv[0].
+  = help: QNX has /proc, but a process directory holds as, cmdline, ctl, exefile, mappings, pmap and vmstat: no exe, maps, status or fd, and there is no /proc/meminfo or /proc/cpuinfo. Executable path: read /proc/self/exefile (a text file) or call _cmdname(NULL) from <process.h>. System details: the system page (SYSPAGE_ENTRY) and devctl(DCMD_PROC_*).
 
 deps/jemalloc/src/pages.c:648:13: info: Linux /proc layout (behind a feature check) [QP040]
  648 |   fd = open("/proc/sys/vm/overcommit_memory", O_RDONLY | O_CLOEXEC);
      |             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-  = help: QNX has /proc, but its layout differs (/proc/<pid>/as, devctl(DCMD_PROC_*)). For the executable name use _cmdname(NULL) from <process.h>, or argv[0].
+  = help: QNX has /proc, but a process directory holds as, cmdline, ctl, exefile, mappings, pmap and vmstat: no exe, maps, status or fd, and there is no /proc/meminfo or /proc/cpuinfo. Executable path: read /proc/self/exefile (a text file) or call _cmdname(NULL) from <process.h>. System details: the system page (SYSPAGE_ENTRY) and devctl(DCMD_PROC_*).
 
 deps/jemalloc/src/pages.c:650:13: info: Linux /proc layout (behind a feature check) [QP040]
  650 |   fd = open("/proc/sys/vm/overcommit_memory", O_RDONLY);
      |             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-  = help: QNX has /proc, but its layout differs (/proc/<pid>/as, devctl(DCMD_PROC_*)). For the executable name use _cmdname(NULL) from <process.h>, or argv[0].
+  = help: QNX has /proc, but a process directory holds as, cmdline, ctl, exefile, mappings, pmap and vmstat: no exe, maps, status or fd, and there is no /proc/meminfo or /proc/cpuinfo. Executable path: read /proc/self/exefile (a text file) or call _cmdname(NULL) from <process.h>. System details: the system page (SYSPAGE_ENTRY) and devctl(DCMD_PROC_*).
 
 deps/jemalloc/src/pages.c:663:2: info: syscall() does not exist on QNX (compiled out on QNX) [QP020]
  663 |  syscall(SYS_close, fd);
      |  ^~~~~~~
-  = help: QNX is a microkernel with no Linux syscall table, and has no syscall(). Call the libc function instead (e.g. gettid() from <process.h>).
+  = help: QNX is a microkernel with no Linux syscall table: no syscall() and no <sys/syscall.h>. Call the libc function instead (e.g. gettid() from <process.h> for SYS_gettid).
 
 deps/jemalloc/src/pages.c:716:16: info: syscall() does not exist on QNX (compiled out on QNX) [QP020]
  716 |  int fd = (int)syscall(SYS_open,
      |                ^~~~~~~
-  = help: QNX is a microkernel with no Linux syscall table, and has no syscall(). Call the libc function instead (e.g. gettid() from <process.h>).
+  = help: QNX is a microkernel with no Linux syscall table: no syscall() and no <sys/syscall.h>. Call the libc function instead (e.g. gettid() from <process.h> for SYS_gettid).
 
 deps/jemalloc/src/pages.c:717:6: info: Linux sysfs path (compiled out on QNX) [QP041]
  717 |      "/sys/kernel/mm/transparent_hugepage/enabled", O_RDONLY);
@@ -199,7 +204,7 @@ deps/jemalloc/src/pages.c:717:6: info: Linux sysfs path (compiled out on QNX) [Q
 deps/jemalloc/src/pages.c:719:16: info: syscall() does not exist on QNX (compiled out on QNX) [QP020]
  719 |  int fd = (int)syscall(SYS_openat,
      |                ^~~~~~~
-  = help: QNX is a microkernel with no Linux syscall table, and has no syscall(). Call the libc function instead (e.g. gettid() from <process.h>).
+  = help: QNX is a microkernel with no Linux syscall table: no syscall() and no <sys/syscall.h>. Call the libc function instead (e.g. gettid() from <process.h> for SYS_gettid).
 
 deps/jemalloc/src/pages.c:720:17: info: Linux sysfs path (compiled out on QNX) [QP041]
  720 |       AT_FDCWD, "/sys/kernel/mm/transparent_hugepage/enabled", O_RDONLY);
@@ -214,7 +219,7 @@ deps/jemalloc/src/pages.c:722:16: info: Linux sysfs path (behind a feature check
 deps/jemalloc/src/pages.c:730:2: info: syscall() does not exist on QNX (compiled out on QNX) [QP020]
  730 |  syscall(SYS_close, fd);
      |  ^~~~~~~
-  = help: QNX is a microkernel with no Linux syscall table, and has no syscall(). Call the libc function instead (e.g. gettid() from <process.h>).
+  = help: QNX is a microkernel with no Linux syscall table: no syscall() and no <sys/syscall.h>. Call the libc function instead (e.g. gettid() from <process.h> for SYS_gettid).
 
 deps/jemalloc/src/pages.c:792:17: info: Linux-only flag or constant (compiled out on QNX) [QP027]
  792 |   mmap_flags |= MAP_NORESERVE;
@@ -308,9 +313,9 @@ deps/libvalkey/tests/CMakeLists.txt:103:61: info: Explicit pthread / dl / rt lib
      |                                                             ^~
   = help: On QNX threads, dlopen and realtime functions are in libc, so these libraries are unnecessary. Prefer CMake find_package(Threads) + Threads::Threads.
 
-deps/libvalkey/tests/ut_connect_fallback.c:64:5: info: Socket API used without <sys/socket.h> [QP044]
- 64 | int connect(int sockfd, const struct sockaddr *addr, socklen_t addrlen) {
-    |     ^~~~~~~
+deps/libvalkey/tests/ut_connect_fallback.c:104:14: info: Socket API used without <sys/socket.h> [QP044]
+ 104 |     int fd = socket(AF_INET, SOCK_STREAM, 0);
+     |              ^~~~~~
   = help: glibc pulls <sys/socket.h> in through other headers; QNX does not, so socket()/send()/recv() become implicit declarations. Include <sys/socket.h> directly.
 
 deps/lua/etc/Makefile:15:21: info: Explicit pthread / dl / rt library [QP061]
@@ -470,30 +475,35 @@ src/debug.c:2012:11: info: prctl() is Linux-only (compiled out on QNX) [QP003]
   = help: Thread names: pthread_setname_np(). Privileges: procmgr_ability().
   = docs: https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.lib_ref/topic/p/procmgr_ability.html
 
+src/debug.c:2014:11: info: syscall() does not exist on QNX (compiled out on QNX) [QP020]
+ 2014 | #include <sys/syscall.h>
+      |           ^~~~~~~~~~~~~
+  = help: QNX is a microkernel with no Linux syscall table: no syscall() and no <sys/syscall.h>. Call the libc function instead (e.g. gettid() from <process.h> for SYS_gettid).
+
 src/debug.c:2037:22: info: syscall() does not exist on QNX (compiled out on QNX) [QP020]
  2037 |     trace_data.tid = syscall(SYS_gettid);
       |                      ^~~~~~~
-  = help: QNX is a microkernel with no Linux syscall table, and has no syscall(). Call the libc function instead (e.g. gettid() from <process.h>).
+  = help: QNX is a microkernel with no Linux syscall table: no syscall() and no <sys/syscall.h>. Call the libc function instead (e.g. gettid() from <process.h> for SYS_gettid).
 
 src/debug.c:2062:25: info: syscall() does not exist on QNX (compiled out on QNX) [QP020]
  2062 |     pid_t calling_tid = syscall(SYS_gettid);
       |                         ^~~~~~~
-  = help: QNX is a microkernel with no Linux syscall table, and has no syscall(). Call the libc function instead (e.g. gettid() from <process.h>).
+  = help: QNX is a microkernel with no Linux syscall table: no syscall() and no <sys/syscall.h>. Call the libc function instead (e.g. gettid() from <process.h> for SYS_gettid).
 
 src/debug.c:2292:16: info: Linux /proc layout (behind a feature check) [QP040]
  2292 |     fp = fopen("/proc/self/maps", "r");
       |                ^~~~~~~~~~~~~~~~~
-  = help: QNX has /proc, but its layout differs (/proc/<pid>/as, devctl(DCMD_PROC_*)). For the executable name use _cmdname(NULL) from <process.h>, or argv[0].
+  = help: QNX has /proc, but a process directory holds as, cmdline, ctl, exefile, mappings, pmap and vmstat: no exe, maps, status or fd, and there is no /proc/meminfo or /proc/cpuinfo. Executable path: read /proc/self/exefile (a text file) or call _cmdname(NULL) from <process.h>. System details: the system page (SYSPAGE_ENTRY) and devctl(DCMD_PROC_*).
 
 src/debug.c:2792:25: info: syscall() does not exist on QNX (compiled out on QNX) [QP020]
  2792 |     pid_t calling_tid = syscall(SYS_gettid);
       |                         ^~~~~~~
-  = help: QNX is a microkernel with no Linux syscall table, and has no syscall(). Call the libc function instead (e.g. gettid() from <process.h>).
+  = help: QNX is a microkernel with no Linux syscall table: no syscall() and no <sys/syscall.h>. Call the libc function instead (e.g. gettid() from <process.h> for SYS_gettid).
 
 src/debug.c:2799:21: info: syscall() does not exist on QNX (compiled out on QNX) [QP020]
  2799 |     while ((nread = syscall(SYS_getdents64, dir, buff, PATH_MAX))) {
       |                     ^~~~~~~
-  = help: QNX is a microkernel with no Linux syscall table, and has no syscall(). Call the libc function instead (e.g. gettid() from <process.h>).
+  = help: QNX is a microkernel with no Linux syscall table: no syscall() and no <sys/syscall.h>. Call the libc function instead (e.g. gettid() from <process.h> for SYS_gettid).
 
 src/fmacros.h:35:1: info: Linux-only branch without a QNX branch (compiled out on QNX) [QP050]
  35 | #if defined(__linux__)
@@ -533,7 +543,7 @@ src/monotonic.c:57:15: info: Linux sysfs path (compiled out on QNX) [QP041]
 src/monotonic.c:121:27: info: Linux /proc layout (compiled out on QNX) [QP040]
  121 |     FILE *cpuinfo = fopen("/proc/cpuinfo", "r");
      |                           ^~~~~~~~~~~~~~~
-  = help: QNX has /proc, but its layout differs (/proc/<pid>/as, devctl(DCMD_PROC_*)). For the executable name use _cmdname(NULL) from <process.h>, or argv[0].
+  = help: QNX has /proc, but a process directory holds as, cmdline, ctl, exefile, mappings, pmap and vmstat: no exe, maps, status or fd, and there is no /proc/meminfo or /proc/cpuinfo. Executable path: read /proc/self/exefile (a text file) or call _cmdname(NULL) from <process.h>. System details: the system page (SYSPAGE_ENTRY) and devctl(DCMD_PROC_*).
 
 src/object.c:948:1: info: Linux-only branch without a QNX branch (compiled out on QNX) [QP050]
  948 | #if defined(USE_JEMALLOC) && defined(__linux__)
@@ -558,7 +568,7 @@ src/server.c:86:1: info: Linux-only branch without a QNX branch (compiled out on
 src/server.c:2806:22: info: Linux /proc layout (behind a feature check) [QP040]
  2806 |     FILE *fp = fopen("/proc/sys/net/core/somaxconn", "r");
       |                      ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-  = help: QNX has /proc, but its layout differs (/proc/<pid>/as, devctl(DCMD_PROC_*)). For the executable name use _cmdname(NULL) from <process.h>, or argv[0].
+  = help: QNX has /proc, but a process directory holds as, cmdline, ctl, exefile, mappings, pmap and vmstat: no exe, maps, status or fd, and there is no /proc/meminfo or /proc/cpuinfo. Executable path: read /proc/self/exefile (a text file) or call _cmdname(NULL) from <process.h>. System details: the system page (SYSPAGE_ENTRY) and devctl(DCMD_PROC_*).
 
 src/server.c:7316:11: info: prctl() is Linux-only (compiled out on QNX) [QP003]
  7316 | #include <sys/prctl.h>
@@ -642,7 +652,7 @@ src/syscheck.c:181:32: info: Linux sysfs path (compiled out on QNX) [QP041]
 src/syscheck.c:201:22: info: Linux /proc layout (compiled out on QNX) [QP040]
  201 |     FILE *fp = fopen("/proc/sys/vm/overcommit_memory", "r");
      |                      ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-  = help: QNX has /proc, but its layout differs (/proc/<pid>/as, devctl(DCMD_PROC_*)). For the executable name use _cmdname(NULL) from <process.h>, or argv[0].
+  = help: QNX has /proc, but a process directory holds as, cmdline, ctl, exefile, mappings, pmap and vmstat: no exe, maps, status or fd, and there is no /proc/meminfo or /proc/cpuinfo. Executable path: read /proc/self/exefile (a text file) or call _cmdname(NULL) from <process.h>. System details: the system page (SYSPAGE_ENTRY) and devctl(DCMD_PROC_*).
 
 src/syscheck.c:232:22: info: Linux sysfs path (compiled out on QNX) [QP041]
  232 |     FILE *fp = fopen("/sys/kernel/mm/transparent_hugepage/enabled", "r");
@@ -659,15 +669,20 @@ src/threads_mngr.c:34:1: info: Linux-only branch without a QNX branch (compiled 
     | ^~~~~~~~~~~~~~~~
   = help: This file has a __linux__ branch but never mentions __QNX__. Check that the fallback path builds on QNX, or add an explicit `#elif defined(__QNX__)` branch.
 
+src/threads_mngr.c:39:11: info: syscall() does not exist on QNX (compiled out on QNX) [QP020]
+ 39 | #include <sys/syscall.h>
+    |           ^~~~~~~~~~~~~
+  = help: QNX is a microkernel with no Linux syscall table: no syscall() and no <sys/syscall.h>. Call the libc function instead (e.g. gettid() from <process.h> for SYS_gettid).
+
 src/threads_mngr.c:98:9: info: syscall() does not exist on QNX (compiled out on QNX) [QP020]
  98 |         syscall(SYS_tgkill, pid, tids[i], THREADS_SIGNAL);
     |         ^~~~~~~
-  = help: QNX is a microkernel with no Linux syscall table, and has no syscall(). Call the libc function instead (e.g. gettid() from <process.h>).
+  = help: QNX is a microkernel with no Linux syscall table: no syscall() and no <sys/syscall.h>. Call the libc function instead (e.g. gettid() from <process.h> for SYS_gettid).
 
 src/threads_mngr.c:128:88: info: syscall() does not exist on QNX (compiled out on QNX) [QP020]
  128 |         serverLogFromHandler(LL_WARNING, "tid %ld: ThreadsManager g_callback is NULL", syscall(SYS_gettid));
      |                                                                                        ^~~~~~~
-  = help: QNX is a microkernel with no Linux syscall table, and has no syscall(). Call the libc function instead (e.g. gettid() from <process.h>).
+  = help: QNX is a microkernel with no Linux syscall table: no syscall() and no <sys/syscall.h>. Call the libc function instead (e.g. gettid() from <process.h> for SYS_gettid).
 
 src/unit/CMakeLists.txt:153:1: warning: `if(UNIX AND NOT APPLE)` is also true on QNX [QP062]
  153 | if (UNIX AND NOT APPLE)
@@ -765,6 +780,11 @@ src/zmalloc.c:895:5: info: glibc malloc extension (compiled out on QNX) [QP025]
      |     ^~~~~~~~~~~
   = help: malloc_trim()/malloc_info()/malloc_stats() are glibc-only (mallinfo() and malloc_usable_size() do exist). Guard with __GLIBC__.
 
+src/zmalloc.c:1016:28: info: sysconf(_SC_PHYS_PAGES) returns -1 on QNX (behind a feature check) [QP070]
+ 1016 |     return (size_t)sysconf(_SC_PHYS_PAGES) * (size_t)sysconf(_SC_PAGESIZE);
+      |                            ^~~~~~~~~~~~~~
+  = help: _SC_PHYS_PAGES and _SC_AVPHYS_PAGES compile on QNX 8.0, but sysconf() returns -1 for them. Total RAM: sum the "ram" entries of SYSPAGE_ENTRY(asinfo) (<sys/syspage.h>). Free memory: st_size of stat("/proc").
+
 tests/rdma/Makefile:10:31: info: Explicit pthread / dl / rt library [QP061]
  10 |  @$(CC) $^ -o $@ $(RDMA_LIBS) -lpthread -g
     |                               ^~~~~~~~~
@@ -775,5 +795,5 @@ tests/rdma/rdma-test.c:13:1: error: #error reached when building for QNX [QP051]
     | ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
   = help: This platform check falls through to #error on QNX (__QNX__ is defined; __linux__, __APPLE__, _WIN32 are not). Add a `defined(__QNX__)` branch.
 
-916 files · build system: cmake · 3 errors · 10 warnings · 136 info
-QNX readiness 99% (913/916 files error-free)
+916 files · build system: cmake · 4 errors · 10 warnings · 139 info
+QNX readiness 99% (912/916 files error-free)

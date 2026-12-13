@@ -45,6 +45,7 @@ qnxport finds all of these in one pass, tells you the QNX replacement with a lin
 | **GitHub Action** | `uses: BrawlerXull/qnx@main`: SARIF into code scanning, a job summary, and a severity gate |
 | **MCP server** | `qnxport mcp`: 11 tools so Claude Code, Cursor and other agents can scan, fix, build and run on QNX |
 | **QNX target** | `qnxport target up` builds a QNX 8.0 image with `mkqnximage` and boots it in QEMU; deploy and run work with no further setup |
+| **Playground** | [`docs/playground/`](docs/playground/index.html): paste C/C++ in a browser and see QNX findings and apply fixes, with the WebAssembly engine running locally in the page |
 | **Reports** | `QNX_PORTING.html` (readiness score, highlighted source, fix previews) and `QNX_PORTING.md` (checklist) |
 | **Runs on QNX** | qnxport cross-compiles itself with its own `build` command and runs on QNX 8.0, including the MCP server ([evidence](docs/EVIDENCE.md)) |
 

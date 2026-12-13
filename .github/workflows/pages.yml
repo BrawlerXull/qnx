@@ -1,0 +1,27 @@
+name: Playground
+# Publishes docs/playground (the WebAssembly engine in a web page) to GitHub Pages.
+# Needs a public repository with Settings → Pages → Source: GitHub Actions.
+on:
+  push:
+    branches: [main]
+    paths: [docs/playground/**, native/src/**]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency: { group: pages, cancel-in-progress: true }
+jobs:
+  deploy:
+    if: ${{ !github.event.repository.private }}
+    runs-on: ubuntu-latest
+    environment: { name: github-pages, url: "${{ steps.deploy.outputs.page_url }}" }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: mymindstorm/setup-emsdk@v14
+      - name: Build the WebAssembly engine from source
+        run: cd native && bash scripts/build-wasm.sh && cp build/qnxport-wasm.js ../docs/playground/
+      - uses: actions/upload-pages-artifact@v3
+        with: { path: docs/playground }
+      - id: deploy
+        uses: actions/deploy-pages@v4

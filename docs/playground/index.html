@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>qnxport playground: will this C/C++ build on QNX 8.0?</title>
+<style>
+:root{--bg:#fbfbfa;--fg:#1d1d1f;--mute:#6b6b70;--line:#e6e6e3;--card:#fff;--code:#f4f4f2;--err:#c4302b;--warn:#b46a00;--info:#2f6fb3;--good:#1f8a4c;--sel:#fde7e5}
+@media (prefers-color-scheme:dark){:root{--bg:#141416;--fg:#ececee;--mute:#9a9aa2;--line:#2a2a2e;--card:#1b1b1e;--code:#202024;--err:#ff6b61;--warn:#f0a53a;--info:#6aa8f0;--good:#4cc27f;--sel:#3d1c1a}}
+*{box-sizing:border-box}html,body{height:100%}body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,sans-serif;display:flex;flex-direction:column}
+header{display:flex;gap:16px;align-items:center;flex-wrap:wrap;padding:14px 20px;border-bottom:1px solid var(--line)}
+h1{font-size:16px;margin:0;letter-spacing:-.01em}h1 span{color:var(--mute);font-weight:400}
+.ctl{display:flex;gap:8px;align-items:center;margin-left:auto;flex-wrap:wrap}
+button,input,select{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:7px;padding:5px 10px}
+button{cursor:pointer}button:hover{border-color:var(--mute)}input{width:150px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px}
+main{flex:1;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);min-height:0}
+@media (max-width:860px){main{grid-template-columns:1fr;grid-template-rows:55vh auto}}
+.ed{position:relative;border-right:1px solid var(--line);min-height:0}
+textarea{position:absolute;inset:0;width:100%;height:100%;resize:none;border:0;outline:0;padding:16px 20px;background:var(--code);color:var(--fg);font:13px/1.55 ui-monospace,SFMono-Regular,Menlo,monospace;tab-size:4;white-space:pre}
+.out{overflow:auto;padding:16px 20px;min-height:0}
+.sum{display:flex;gap:14px;align-items:baseline;margin:0 0 12px;font-variant-numeric:tabular-nums}.sum b{font-size:20px}
+.f{border:1px solid var(--line);background:var(--card);border-radius:9px;padding:10px 12px;margin:0 0 8px;cursor:pointer}
+.f:hover{border-color:var(--mute)}.f.dim{opacity:.62}
+.top{display:flex;gap:8px;align-items:baseline}.loc{font:12px ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--mute);margin-left:auto}
+.chip{font-size:10.5px;font-weight:600;text-transform:uppercase;letter-spacing:.04em;padding:1px 6px;border-radius:99px;border:1px solid currentColor}
+.id{font:600 12px ui-monospace,SFMono-Regular,Menlo,monospace}.t{font-weight:600}
+.help{color:var(--mute);margin:6px 0 0}.help a{color:var(--info)}.note{font-size:12.5px;color:var(--mute);margin-top:4px}
+.fix{margin-top:8px}.fix button{font-size:12.5px;padding:3px 9px;border-color:var(--good);color:var(--good)}
+.error{color:var(--err)}.warning{color:var(--warn)}.info{color:var(--info)}
+.empty{color:var(--mute);padding:24px 0}.empty b{color:var(--good)}
+footer{padding:8px 20px;border-top:1px solid var(--line);color:var(--mute);font-size:12px}footer a{color:inherit}
+</style>
+</head>
+<body>
+<header>
+  <h1>qnxport <span>· will this build on QNX 8.0?</span></h1>
+  <div class="ctl">
+    <label for="sample" class="sr">Example</label>
+    <select id="sample" aria-label="Load an example">
+      <option value="linux">Linux service (epoll, timerfd)</option>
+      <option value="guarded">Guarded portable code</option>
+      <option value="legacy">QNX 6 driver code</option>
+      <option value="native">QNX-native (pulses)</option>
+    </select>
+    <input id="file" value="server.c" aria-label="File name" title="The file name matters: linux.c or src/win/x.c are platform-specific">
+  </div>
+</header>
+<main>
+  <div class="ed"><textarea id="src" spellcheck="false" aria-label="C or C++ source"></textarea></div>
+  <section class="out" id="out" aria-live="polite"><p class="empty">Loading the engine…</p></section>
+</main>
+<footer>The same C++ engine as the <a href="https://github.com/BrawlerXull/qnx">qnxport</a> CLI and VS Code extension, compiled to WebAssembly. Your code never leaves this page. The rules are verified against QNX SDP 8.0: <a href="https://github.com/BrawlerXull/qnx/blob/main/docs/VERIFIED.md">VERIFIED.md</a>.</footer>
+
+<script src="qnxport-wasm.js"></script>
+<script>
+const SAMPLES = {
+  linux: `#define _GNU_SOURCE
+#include <stdio.h>
+#include <time.h>
+#include <unistd.h>
+#include <netinet/in.h>
+#include <sys/epoll.h>
+#include <sys/syscall.h>
+#include <sys/timerfd.h>
+
+int main(void) {
+    struct timespec ts;
+    clock_gettime(CLOCK_BOOTTIME, &ts);
+
+    char exe[256];
+    readlink("/proc/self/exe", exe, sizeof exe);
+    printf("tid %ld\\n", (long)syscall(SYS_gettid));
+
+    int s = socket(AF_INET, SOCK_STREAM, 0);
+    int ep = epoll_create1(0);
+    int tfd = timerfd_create(CLOCK_MONOTONIC, 0);
+    long ram = sysconf(_SC_PHYS_PAGES);
+    return s + ep + tfd + (int)ram;
+}
+`,
+  guarded: `#include <stdio.h>
+#include <sys/socket.h>
+
+#if defined(__linux__)
+#include <sys/epoll.h>          /* compiled out on QNX: info, not error */
+#elif defined(__QNX__)
+#include <sys/neutrino.h>
+#endif
+
+#ifdef HAVE_SYS_EVENTFD_H
+#include <sys/eventfd.h>        /* behind a feature check that fails on QNX */
+#else
+static int make_event(void) { return -1; }
+#endif
+
+#if defined(__APPLE__)
+#include <sys/event.h>
+#elif defined(__linux__)
+#include <sys/epoll.h>
+#else
+#error "unsupported platform"   /* QNX ends up here */
+#endif
+`,
+  legacy: `/* Code written for QNX 6.x */
+#include <hw/pci.h>
+#include <sys/neutrino.h>
+
+int attach(void) {
+    struct pci_dev_info info = {0};
+    int h = pci_attach(0);
+    void *dev = pci_attach_device(0, PCI_SHARE | PCI_INIT_ALL, 0, &info);
+    system("io-pkt-v6-hc -d devnp-e1000.so");
+    return h && dev;
+}
+`,
+  native: `#include <sys/neutrino.h>
+#include <sys/iomsg.h>
+#include <sys/socket.h>
+#include <time.h>
+
+enum { PULSE_TICK = _PULSE_CODE_MINAVAIL, PULSE_CLIENT };
+
+int main(void) {
+    int chid = ChannelCreate(_NTO_CHF_PRIVATE);
+    int coid = ConnectAttach(0, 0, chid, _NTO_SIDE_CHANNEL, 0);
+    struct sigevent tick;
+    SIGEV_PULSE_INIT(&tick, coid, SIGEV_PULSE_PRIO_INHERIT, PULSE_TICK, 0);
+    timer_t t;
+    timer_create(CLOCK_MONOTONIC, &tick, &t);
+    for (;;) {
+        struct _pulse p;
+        MsgReceivePulse(chid, &p, sizeof p, NULL);
+    }
+}
+`,
+};
+
+const $ = s => document.querySelector(s);
+const src = $('#src'), out = $('#out'), file = $('#file'), sample = $('#sample');
+const esc = s => s.replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
+let engine, timer;
+
+// Line/UTF-16 column → string index (JS strings are UTF-16, like the engine's columns).
+function offset(text, line, col) {
+  let i = 0;
+  for (let l = 0; l < line && i >= 0; l++) i = text.indexOf('\n', i) + 1;
+  return Math.min(text.length, i + col);
+}
+
+function scan() {
+  const t = src.value, f = file.value || 'snippet.c';
+  const a = engine.lengthBytesUTF8(t) + 1, b = engine.lengthBytesUTF8(f) + 1;
+  const pt = engine._malloc(a), pf = engine._malloc(b);
+  engine.stringToUTF8(t, pt, a); engine.stringToUTF8(f, pf, b);
+  const r = engine._qp_scan(pt, pf);
+  const json = JSON.parse(engine.UTF8ToString(r));
+  engine._qp_free(r); engine._free(pt); engine._free(pf);
+  render(json.findings);
+}
+
+function render(fs) {
+  const n = s => fs.filter(x => x.severity === s).length;
+  let h = `<div class="sum"><b class="error">${n('error')}</b> errors <b class="warning">${n('warning')}</b> warnings <b class="info">${n('info')}</b> info</div>`;
+  if (!fs.length) h += '<p class="empty"><b>✓</b> Nothing Linux-specific here. Next step: <code>qnxport build</code>.</p>';
+  fs.forEach((f, i) => {
+    h += `<div class="f${f.inactive ? ' dim' : ''}" data-i="${i}"><div class="top"><span class="chip ${f.severity}">${f.severity}</span>` +
+      `<span class="id">${f.ruleId}</span><span class="t">${esc(f.title)}</span><span class="loc">${f.line + 1}:${f.col + 1}</span></div>` +
+      `<p class="help">${esc(f.suggestion)}${f.docs ? ` <a href="${esc(f.docs)}" target="_blank" rel="noopener">QNX docs ↗</a>` : ''}</p>` +
+      (f.note ? `<div class="note">${esc(f.note)}</div>` : '') +
+      (f.fixes || []).map((x, j) => `<div class="fix"><button data-i="${i}" data-j="${j}">✎ ${esc(x.label)}</button></div>`).join('') + '</div>';
+  });
+  out.innerHTML = h;
+  out.querySelectorAll('.f').forEach(el => el.addEventListener('click', e => {
+    if (e.target.closest('a,button')) return;
+    const f = fs[+el.dataset.i];
+    src.focus();
+    src.setSelectionRange(offset(src.value, f.line, f.col), offset(src.value, f.line, f.endCol));
+  }));
+  out.querySelectorAll('.fix button').forEach(b => b.addEventListener('click', () => {
+    const x = fs[+b.dataset.i].fixes[+b.dataset.j], t = src.value;
+    const s = offset(t, x.line, x.col), e = offset(t, x.endLine, x.endCol);
+    src.value = t.slice(0, s) + x.text + t.slice(e);
+    scan();
+  }));
+}
+
+function load(k) {
+  src.value = SAMPLES[k];
+  file.value = k === 'legacy' ? 'pci_drv.c' : k === 'native' ? 'hub_qnx.c' : 'server.c';
+  scan();
+}
+
+src.addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(scan, 120); });
+src.addEventListener('keydown', e => {  // a tab key that indents instead of leaving the editor
+  if (e.key !== 'Tab' || e.shiftKey) return;
+  e.preventDefault();
+  const s = src.selectionStart;
+  src.setRangeText('    ', s, src.selectionEnd, 'end');
+  src.dispatchEvent(new Event('input'));
+});
+file.addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(scan, 120); });
+sample.addEventListener('change', () => load(sample.value));
+
+createQnxport().then(m => { engine = m; load('linux'); }).catch(e => { out.innerHTML = `<p class="empty">Could not start the engine: ${esc(String(e))}</p>`; });
+</script>
+</body>
+</html>

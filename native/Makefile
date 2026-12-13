@@ -10,6 +10,7 @@ build/qnxport: $(SRC) $(wildcard src/*.hpp)
 
 wasm:
 	docker run --rm -v "$(CURDIR)":/src -w /src emscripten/emsdk:latest bash scripts/build-wasm.sh
+	cp build/qnxport-wasm.js ../docs/playground/qnxport-wasm.js
 
 clean:
 	rm -rf build
