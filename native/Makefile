@@ -1,0 +1,16 @@
+# Simple host build (CMake is used for cross-compiling to QNX).
+CXX ?= c++
+CXXFLAGS ?= -std=c++17 -O2 -Wall -Wextra -Wno-unused-parameter
+SRC := $(wildcard src/*.cpp)
+SRC := $(filter-out src/wasm.cpp,$(SRC))
+
+build/qnxport: $(SRC) $(wildcard src/*.hpp)
+	@mkdir -p build
+	$(CXX) $(CXXFLAGS) -Isrc $(SRC) -o $@ -pthread
+
+wasm:
+	docker run --rm -v "$(CURDIR)":/src -w /src emscripten/emsdk:latest bash scripts/build-wasm.sh
+
+clean:
+	rm -rf build
+.PHONY: wasm clean

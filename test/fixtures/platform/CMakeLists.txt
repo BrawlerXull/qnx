@@ -1,0 +1,6 @@
+cmake_minimum_required(VERSION 3.10)
+project(detect C)
+add_executable(detect detect.c)
+if(UNIX AND NOT APPLE)
+  target_link_libraries(detect pthread dl)
+endif()

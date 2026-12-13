@@ -1,0 +1,8 @@
+node_modules/
+dist/
+*.vsix
+.qnx-sdp/
+build-qnx*/
+.DS_Store
+native/build/
+vscode/dist/

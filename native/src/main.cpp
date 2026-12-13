@@ -1,0 +1,293 @@
+// qnxport — port C/C++ projects to QNX 8.0.
+#include <sys/wait.h>
+#include <unistd.h>
+
+#include <cstdio>
+#include <cstring>
+#include <filesystem>
+#include <fstream>
+#include <iostream>
+#include <iterator>
+#include <map>
+#include <sstream>
+#include <string>
+#include <unordered_map>
+#include <vector>
+
+#include "output.hpp"
+#include "scanner.hpp"
+#include "toolchain.hpp"
+#include "version.hpp"
+
+namespace fs = std::filesystem;
+using namespace qnxport;
+
+namespace {
+
+const char* HELP = R"(qnxport )" QNXPORT_VERSION R"( — port C/C++ projects to QNX 8.0
+
+USAGE
+  qnxport <command> [path] [options]
+
+ANALYSIS
+  scan [path]       Find code that will not build or behave the same on QNX
+                      --format=pretty|json|sarif|markdown   (default: pretty)
+                      --min=info|warning|error              hide less severe findings
+                      --stdin --filename=<name>             analyse one buffer from stdin
+                      --threads=N  --stats  --no-color
+  report [path]     Write QNX_PORTING.md (a checklist of everything to fix)
+  rules [--json]    List every rule
+
+BUILD & RUN
+  init [path]       Write .qnxport.json and qnx/ toolchain files   --arch=aarch64le|x86_64
+  build [path]      Cross-compile with the QNX SDP (Docker on macOS, or a local SDP)
+  deploy [path]     Copy "artifacts" to the QNX target over SSH
+  run [path]        build + deploy + run "run" on the target
+  doctor [path]     Check Docker, the SDP and the target
+
+Exit status: 0 = no errors, 1 = errors found, 2 = usage problem.
+)";
+
+struct Args {
+  std::string cmd;
+  std::string path = ".";
+  std::map<std::string, std::string> flags;
+  bool has(const std::string& k) const { return flags.count(k) > 0; }
+  std::string get(const std::string& k, const std::string& d = "") const {
+    auto it = flags.find(k);
+    return it == flags.end() ? d : it->second;
+  }
+};
+
+Args parseArgs(int argc, char** argv) {
+  Args a;
+  std::vector<std::string> pos;
+  for (int i = 1; i < argc; ++i) {
+    std::string s = argv[i];
+    if (s.rfind("--", 0) == 0) {
+      auto eq = s.find('=');
+      a.flags[s.substr(2, eq == std::string::npos ? std::string::npos : eq - 2)] = eq == std::string::npos ? "" : s.substr(eq + 1);
+    } else if (s == "-h") a.flags["help"] = "";
+    else pos.push_back(s);
+  }
+  if (!pos.empty()) a.cmd = pos[0];
+  if (pos.size() > 1) a.path = pos[1];
+  return a;
+}
+
+bool useColor(const Args& a) { return !a.has("no-color") && isatty(STDOUT_FILENO) && !std::getenv("NO_COLOR"); }
+
+std::string slurp(std::istream& in) { return std::string(std::istreambuf_iterator<char>(in), {}); }
+
+bool writeFile(const fs::path& p, const std::string& s) {
+  std::ofstream o(p, std::ios::binary);
+  o << s;
+  return bool(o);
+}
+
+/** fork/exec with inherited stdio; prints the command first. */
+int exec(const std::vector<std::string>& argv, bool echo = true, bool quiet = false) {
+  if (echo) {
+    std::string line;
+    for (auto& a : argv) line += (line.empty() ? "" : " ") + (a.find_first_of(" \"'$&|;<>()") == std::string::npos ? a : "'" + a + "'");
+    std::fprintf(stderr, "\x1b[2m$ %s\x1b[0m\n", line.c_str());
+  }
+  std::vector<char*> cargv;
+  for (auto& a : argv) cargv.push_back(const_cast<char*>(a.c_str()));
+  cargv.push_back(nullptr);
+  pid_t pid = fork();
+  if (pid < 0) { std::perror("fork"); return 127; }
+  if (pid == 0) {
+    if (quiet) {
+      if (FILE* n = std::fopen("/dev/null", "w")) { dup2(fileno(n), 1); dup2(fileno(n), 2); }
+    }
+    execvp(cargv[0], cargv.data());
+    std::fprintf(stderr, "qnxport: cannot run %s: %s\n", cargv[0], std::strerror(errno));
+    _exit(127);
+  }
+  int status = 0;
+  waitpid(pid, &status, 0);
+  return WIFEXITED(status) ? WEXITSTATUS(status) : 128;
+}
+
+// ------------------------------------------------------------------ scan
+int cmdScan(const Args& a) {
+  const std::string format = a.get("format", a.has("json") ? "json" : a.has("sarif") ? "sarif" : "pretty");
+  const std::string min = a.get("min", "info");
+  const int minSev = min == "error" ? 2 : min == "warning" ? 1 : 0;
+
+  ProjectScan scan;
+  std::unordered_map<std::string, std::string> stdinText;
+  if (a.has("stdin")) {
+    const std::string name = a.get("filename", "stdin.c");
+    stdinText[name] = slurp(std::cin);
+    scan.root = name;
+    scan.filesScanned = 1;
+    scan.bytesScanned = stdinText[name].size();
+    scan.buildSystem = "unknown";
+    scan.findings = scanSource(stdinText[name], name).findings;
+    sortFindings(scan.findings);
+  } else {
+    std::error_code ec;
+    if (!fs::exists(a.path, ec)) { std::fprintf(stderr, "qnxport: no such file or directory: %s\n", a.path.c_str()); return 2; }
+    unsigned threads = a.has("threads") ? unsigned(std::stoul(a.get("threads"))) : 0;
+    scan = scanProject(a.path, threads);
+  }
+  std::vector<Finding> kept;
+  for (auto& f : scan.findings) if (int(f.severity) >= minSev) kept.push_back(std::move(f));
+  scan.findings = std::move(kept);
+
+  if (format == "json") std::cout << scanJson(scan) << "\n";
+  else if (format == "sarif") std::cout << sarif(scan) << "\n";
+  else if (format == "markdown") std::cout << markdown(scan, fs::path(a.path).filename().string());
+  else {
+    // Source lines for snippets, read lazily per file.
+    std::unordered_map<std::string, std::vector<std::string>> cache;
+    const bool isFile = fs::is_regular_file(a.path);
+    auto lineOf = [&](const std::string& file, int ln) -> std::string {
+      auto it = cache.find(file);
+      if (it == cache.end()) {
+        std::string text;
+        if (stdinText.count(file)) text = stdinText[file];
+        else {
+          std::ifstream in(isFile ? fs::path(a.path) : fs::path(a.path) / file, std::ios::binary);
+          text = slurp(in);
+        }
+        std::vector<std::string> lines;
+        std::stringstream ss(text);
+        for (std::string l; std::getline(ss, l);) { if (!l.empty() && l.back() == '\r') l.pop_back(); lines.push_back(l); }
+        it = cache.emplace(file, std::move(lines)).first;
+      }
+      return ln >= 0 && size_t(ln) < it->second.size() ? it->second[size_t(ln)] : std::string();
+    };
+    const bool color = useColor(a);
+    std::cout << pretty(scan.findings, color, lineOf);
+    auto c = count(scan.findings);
+    const char* r = color ? "\x1b[0m" : "";
+    std::cout << (color ? "\x1b[1m" : "") << scan.filesScanned << " files" << r << " · build system: " << scan.buildSystem << " · "
+              << (color ? "\x1b[31m" : "") << c.error << " errors" << r << " · " << (color ? "\x1b[33m" : "") << c.warning << " warnings" << r
+              << " · " << (color ? "\x1b[34m" : "") << c.info << " info" << r << "\n";
+    if (c.error + c.warning + c.info == 0) std::cout << "✓ nothing Linux-specific found — try `qnxport build`\n";
+  }
+  if (a.has("stats")) {
+    double mb = double(scan.bytesScanned) / (1024.0 * 1024.0);
+    std::fprintf(stderr, "scanned %d files, %.1f MiB in %.1f ms (%.0f MiB/s)\n", scan.filesScanned, mb, scan.millis,
+                 scan.millis > 0 ? mb / (scan.millis / 1000.0) : 0.0);
+  }
+  return count(scan.findings).error > 0 ? 1 : 0;
+}
+
+int cmdReport(const Args& a) {
+  auto scan = scanProject(a.path);
+  fs::path out = fs::path(a.path) / "QNX_PORTING.md";
+  std::string name = fs::absolute(a.path).lexically_normal().filename().string();
+  if (name.empty()) name = fs::absolute(a.path).lexically_normal().parent_path().filename().string();
+  if (!writeFile(out, markdown(scan, name))) { std::fprintf(stderr, "qnxport: cannot write %s\n", out.c_str()); return 2; }
+  std::printf("wrote %s\n", out.c_str());
+  return 0;
+}
+
+int cmdRules(const Args& a) {
+  if (a.has("json")) { std::cout << rulesJson() << "\n"; return 0; }
+  for (const auto& r : RULES) std::printf("%s  %-7s %-12s %s\n", r.id, severityName(r.severity), kindName(r.kind), r.title);
+  return 0;
+}
+
+// ------------------------------------------------------------------ build & run
+int cmdInit(const Args& a) {
+  const fs::path root(a.path);
+  Config c = loadConfig(a.path);
+  if (a.has("arch")) {
+    if (!validArch(a.get("arch"))) { std::fprintf(stderr, "qnxport: --arch must be aarch64le or x86_64\n"); return 2; }
+    c.arch = a.get("arch");
+  }
+  const fs::path cfg = root / kConfigFile;
+  if (!fs::exists(cfg) || a.has("arch")) {
+    writeFile(cfg, configJson(c));
+    std::printf("wrote %s\n", cfg.c_str());
+  }
+  fs::create_directories(root / "qnx");
+  for (const char* arch : {"aarch64le", "x86_64"}) {
+    writeFile(root / "qnx" / (std::string("toolchain-") + arch + ".cmake"), cmakeToolchain(arch));
+    writeFile(root / "qnx" / (std::string("meson-") + arch + ".ini"), mesonCrossFile(arch));
+  }
+  std::printf("wrote qnx/toolchain-{aarch64le,x86_64}.cmake and qnx/meson-{aarch64le,x86_64}.ini\n");
+  std::printf("build system: %s · target arch: %s\n", detectBuildSystem(a.path).c_str(), c.arch.c_str());
+  return 0;
+}
+
+int cmdBuild(const Args& a) {
+  Config c = loadConfig(a.path);
+  if (!fs::exists(fs::path(a.path) / "qnx" / ("toolchain-" + c.arch + ".cmake"))) {
+    Args i = a;
+    i.flags.erase("arch");
+    cmdInit(i);
+  }
+  return exec(sdpArgv(c, a.path, buildCommands(detectBuildSystem(a.path), c.arch)));
+}
+
+int cmdDeploy(const Args& a) {
+  Config c = loadConfig(a.path);
+  if (c.artifacts.empty()) { std::fprintf(stderr, "qnxport: add \"artifacts\" (files to copy) to %s\n", kConfigFile); return 2; }
+  std::vector<std::string> files;
+  for (auto& f : c.artifacts) {
+    fs::path p = fs::path(a.path) / f;
+    if (!fs::exists(p)) { std::fprintf(stderr, "qnxport: missing artifact %s (build first?)\n", f.c_str()); return 1; }
+    files.push_back(p.string());
+  }
+  if (int rc = exec(sshArgv(c, "mkdir -p " + c.dir))) return rc;
+  return exec(scpArgv(c, files));
+}
+
+int cmdRun(const Args& a) {
+  Config c = loadConfig(a.path);
+  if (c.run.empty()) { std::fprintf(stderr, "qnxport: add a \"run\" command to %s\n", kConfigFile); return 2; }
+  if (int rc = cmdBuild(a)) return rc;
+  if (int rc = cmdDeploy(a)) return rc;
+  return exec(sshArgv(c, "cd " + c.dir + " && " + c.run));
+}
+
+int cmdDoctor(const Args& a) {
+  Config c = loadConfig(a.path);
+  const bool color = useColor(a);
+  int bad = 0;
+  auto check = [&](bool ok, const std::string& what, const std::string& fix = "") {
+    std::printf("%s %s\n", ok ? (color ? "\x1b[32m✔\x1b[0m" : "ok  ") : (color ? "\x1b[31m✘\x1b[0m" : "FAIL"), what.c_str());
+    if (!ok && !fix.empty()) std::printf("    → %s\n", fix.c_str());
+    bad += !ok;
+  };
+  if (c.sdpMode == "docker") {
+    check(exec({"docker", "info"}, false, true) == 0, "Docker is running", "start Docker Desktop");
+    check(exec({"docker", "image", "inspect", c.sdpImage}, false, true) == 0, "SDP image " + c.sdpImage, "run scripts/setup-sdp.sh");
+    check(exec({"docker", "volume", "inspect", c.sdpVolume}, false, true) == 0, "SDP volume " + c.sdpVolume, "run scripts/setup-sdp.sh");
+  }
+  check(exec(sdpArgv(c, a.path, {"qcc -V >/dev/null 2>&1 || qcc --version"}), false, true) == 0, "qcc works with the SDP environment",
+        "install QNX SDP 8.0 (docs/SETUP.md)");
+  check(exec(sshArgv(c, "uname -a"), false, true) == 0, "QNX target at " + c.user + "@" + c.host + ":" + std::to_string(c.port),
+        "boot the QEMU target (scripts/qemu-target.sh)");
+  return bad ? 1 : 0;
+}
+
+}  // namespace
+
+int main(int argc, char** argv) {
+  std::ios::sync_with_stdio(false);
+  Args a = parseArgs(argc, argv);
+  if (a.cmd.empty() || a.has("help") || a.cmd == "help") { std::cout << HELP; return a.cmd.empty() && !a.has("help") ? 2 : 0; }
+  if (a.cmd == "version" || a.has("version")) { std::cout << "qnxport " QNXPORT_VERSION "\n"; return 0; }
+  try {
+    if (a.cmd == "scan") return cmdScan(a);
+    if (a.cmd == "report") return cmdReport(a);
+    if (a.cmd == "rules") return cmdRules(a);
+    if (a.cmd == "init") return cmdInit(a);
+    if (a.cmd == "build") return cmdBuild(a);
+    if (a.cmd == "deploy") return cmdDeploy(a);
+    if (a.cmd == "run") return cmdRun(a);
+    if (a.cmd == "doctor") return cmdDoctor(a);
+  } catch (const std::exception& e) {
+    std::fprintf(stderr, "qnxport: %s\n", e.what());
+    return 2;
+  }
+  std::fprintf(stderr, "qnxport: unknown command '%s'\n\n%s", a.cmd.c_str(), HELP);
+  return 2;
+}

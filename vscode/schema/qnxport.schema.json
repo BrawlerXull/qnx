@@ -1,0 +1,26 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "qnxport project config",
+  "type": "object",
+  "properties": {
+    "arch": { "enum": ["aarch64le", "x86_64"], "description": "QNX target architecture" },
+    "sdp": {
+      "type": "object",
+      "properties": {
+        "mode": { "enum": ["docker", "local"], "description": "docker: SDP in a Docker volume (macOS/Apple Silicon). local: SDP on this host." },
+        "image": { "type": "string" },
+        "volume": { "type": "string" },
+        "envScript": { "type": "string", "description": "Path to qnxsdp-env.sh" }
+      }
+    },
+    "target": {
+      "type": "object",
+      "properties": {
+        "host": { "type": "string" }, "port": { "type": "integer" },
+        "user": { "type": "string" }, "dir": { "type": "string", "description": "Working directory on the QNX target" }
+      }
+    },
+    "artifacts": { "type": "array", "items": { "type": "string" }, "description": "Files to copy to the target, relative to the project root" },
+    "run": { "type": "string", "description": "Command to run on the target inside target.dir" }
+  }
+}

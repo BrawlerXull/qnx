@@ -1,0 +1,256 @@
+// Project scan: walk the tree, analyse sources in parallel, then run build-system rules.
+#include <algorithm>
+#include <atomic>
+#include <cctype>
+#include <chrono>
+#include <cstdio>
+#include <filesystem>
+#include <fnmatch.h>
+#include <fstream>
+#include <sstream>
+#include <string>
+#include <thread>
+#include <unordered_set>
+#include "scanner.hpp"
+
+namespace fs = std::filesystem;
+
+namespace qnxport {
+namespace {
+
+bool readFile(const fs::path& p, std::string& out) {
+  FILE* f = std::fopen(p.string().c_str(), "rb");
+  if (!f) return false;
+  std::fseek(f, 0, SEEK_END);
+  long n = std::ftell(f);
+  std::fseek(f, 0, SEEK_SET);
+  if (n < 0) { std::fclose(f); return false; }
+  out.resize(size_t(n));
+  size_t got = n ? std::fread(out.data(), 1, size_t(n), f) : 0;
+  std::fclose(f);
+  out.resize(got);
+  return true;
+}
+
+bool isBuildFile(const std::string& name) {
+  auto ends = [&](std::string_view s) { return name.size() >= s.size() && name.compare(name.size() - s.size(), s.size(), s) == 0; };
+  return name == "CMakeLists.txt" || ends(".cmake") || name == "meson.build" || name == "Makefile" || name == "Makefile.am" ||
+         name == "Makefile.in" || name == "makefile" || name == "GNUmakefile" || name == "configure.ac" || ends(".mk") ||
+         name == "config.sub";
+}
+
+const std::unordered_set<std::string>& skipDirs() {
+  static const std::unordered_set<std::string> s = {".git", ".hg", ".svn", "node_modules", "build", "dist", "out", ".cache", "CMakeFiles", ".vscode", ".idea"};
+  return s;
+}
+
+bool wordAt(const std::string& s, size_t pos, size_t len) {
+  auto w = [](char c) { return std::isalnum(static_cast<unsigned char>(c)) || c == '_'; };
+  return (pos == 0 || !w(s[pos - 1])) && (pos + len >= s.size() || !w(s[pos + len]));
+}
+
+bool containsWord(const std::string& s, const std::string& word) {
+  for (size_t p = s.find(word); p != std::string::npos; p = s.find(word, p + 1))
+    if (wordAt(s, p, word.size())) return true;
+  return false;
+}
+
+struct BuildFile { std::string rel, name, text; };
+
+Finding buildFinding(const char* id, const std::string& file, int line, int col, int len) {
+  Finding f;
+  f.rule = ruleById(id);
+  f.severity = f.rule->severity;
+  f.file = file;
+  f.line = line;
+  f.col = col;
+  f.endCol = col + std::max(1, len);
+  return f;
+}
+
+void buildRules(const std::vector<BuildFile>& files, const FileResult* socketUser, const std::string& socketFile, std::vector<Finding>& out) {
+  // QP060: sockets used but libsocket never linked
+  if (socketUser && !files.empty()) {
+    bool linked = std::any_of(files.begin(), files.end(), [](const BuildFile& b) {
+      return b.name != "config.sub" && (b.text.find("-lsocket") != std::string::npos || containsWord(b.text, "socket"));
+    });
+    if (!linked) out.push_back(buildFinding("QP060", socketFile, socketUser->socketIncludeLine, 0, 1));
+  }
+  for (const auto& b : files) {
+    if (b.name == "config.sub") {  // QP063
+      if (b.text.find("nto-qnx") == std::string::npos && b.text.find("qnx") == std::string::npos)
+        out.push_back(buildFinding("QP063", b.rel, 0, 0, 1));
+      continue;
+    }
+    const bool cmake = b.name == "CMakeLists.txt" || (b.name.size() > 6 && b.name.compare(b.name.size() - 6, 6, ".cmake") == 0);
+    int ln = 0;
+    size_t start = 0;
+    while (start <= b.text.size()) {
+      size_t nl = b.text.find('\n', start);
+      std::string line = b.text.substr(start, nl == std::string::npos ? std::string::npos : nl - start);
+      // QP061: -lpthread / -ldl / -lrt, or CMake link_libraries(... pthread dl rt)
+      for (const char* lib : {"-lpthread", "-ldl", "-lrt"}) {
+        size_t p = line.find(lib);
+        while (p != std::string::npos && !wordAt(line, p + 1, std::char_traits<char>::length(lib) - 1)) p = line.find(lib, p + 1);
+        if (p != std::string::npos) { out.push_back(buildFinding("QP061", b.rel, ln, int(p), int(std::char_traits<char>::length(lib)))); break; }
+      }
+      if (cmake && line.find("link_libraries") != std::string::npos) {
+        for (const char* lib : {"pthread", "dl", "rt"}) {
+          for (size_t p = line.find(lib); p != std::string::npos; p = line.find(lib, p + 1)) {
+            if (wordAt(line, p, std::char_traits<char>::length(lib)) && (p == 0 || line[p - 1] != '-')) {
+              out.push_back(buildFinding("QP061", b.rel, ln, int(p), int(std::char_traits<char>::length(lib))));
+              break;
+            }
+          }
+        }
+      }
+      // QP062: if(UNIX AND NOT APPLE)
+      if (cmake) {
+        std::string norm;
+        for (char c : line) if (!std::isspace(static_cast<unsigned char>(c))) norm += char(std::toupper(static_cast<unsigned char>(c)));
+        for (const char* pat : {"IF(UNIXANDNOTAPPLE)", "IF(NOTAPPLEANDUNIX)"}) {
+          size_t p = norm.find(pat);
+          const bool boundary = p != std::string::npos &&
+              (p == 0 || !std::isalnum(static_cast<unsigned char>(norm[p - 1])) || (p >= 4 && norm.compare(p - 4, 4, "ELSE") == 0));
+          if (boundary) {
+            size_t col = line.find_first_not_of(" \t");
+            out.push_back(buildFinding("QP062", b.rel, ln, int(col == std::string::npos ? 0 : col), int(line.size() - (col == std::string::npos ? 0 : col))));
+            break;
+          }
+        }
+      }
+      if (nl == std::string::npos) break;
+      start = nl + 1;
+      ++ln;
+    }
+  }
+}
+
+/** .qnxportignore: one glob per line (fnmatch); a trailing '/' matches a directory prefix; '#' comments. */
+class IgnoreList {
+ public:
+  explicit IgnoreList(const fs::path& root) {
+    std::ifstream in(root / ".qnxportignore");
+    for (std::string l; std::getline(in, l);) {
+      while (!l.empty() && (l.back() == '\r' || l.back() == ' ' || l.back() == '\t')) l.pop_back();
+      size_t b = l.find_first_not_of(" \t");
+      if (b == std::string::npos || l[b] == '#') continue;
+      l = l.substr(b);
+      if (l.rfind("./", 0) == 0) l = l.substr(2);
+      if (!l.empty() && l[0] == '/') l = l.substr(1);
+      pats_.push_back(l);
+    }
+  }
+  bool ignored(const std::string& rel) const {
+    for (const auto& p : pats_) {
+      if (p.back() == '/') { if (rel.rfind(p, 0) == 0 || ("/" + rel).find("/" + p) != std::string::npos) return true; continue; }
+      if (fnmatch(p.c_str(), rel.c_str(), 0) == 0) return true;
+      const size_t slash = rel.rfind('/');
+      if (p.find('/') == std::string::npos && fnmatch(p.c_str(), rel.c_str() + (slash == std::string::npos ? 0 : slash + 1), 0) == 0) return true;
+    }
+    return false;
+  }
+  bool empty() const { return pats_.empty(); }
+
+ private:
+  std::vector<std::string> pats_;
+};
+
+}  // namespace
+
+bool isSourceFile(std::string_view name) {
+  static const std::unordered_set<std::string_view> exts = {".c", ".h", ".cc", ".cpp", ".cxx", ".c++", ".hpp", ".hh", ".hxx", ".h++", ".inl", ".ipp", ".tcc", ".m", ".mm"};
+  size_t dot = name.rfind('.');
+  if (dot == std::string_view::npos) return false;
+  std::string ext(name.substr(dot));
+  for (auto& c : ext) c = char(std::tolower(static_cast<unsigned char>(c)));
+  return exts.count(ext) > 0;
+}
+
+std::string detectBuildSystem(const std::string& root) {
+  auto has = [&](const char* f) { std::error_code ec; return fs::exists(fs::path(root) / f, ec); };
+  if (has("CMakeLists.txt")) return "cmake";
+  if (has("meson.build")) return "meson";
+  if (has("configure.ac") || has("configure.in") || has("configure")) return "autotools";
+  if (has("Makefile") || has("makefile") || has("GNUmakefile")) return "make";
+  return "unknown";
+}
+
+ProjectScan scanProject(const std::string& root, unsigned threads) {
+  const auto t0 = std::chrono::steady_clock::now();
+  ProjectScan scan;
+  scan.root = root;
+  scan.buildSystem = detectBuildSystem(root);
+
+  // 1. Collect files (sorted, so output is deterministic).
+  std::vector<std::pair<std::string, fs::path>> sources;  // (relative, absolute)
+  std::vector<BuildFile> buildFiles;
+  std::error_code ec;
+  const fs::path base(root);
+  const IgnoreList ignore(base);
+  if (fs::is_regular_file(base, ec)) {
+    sources.emplace_back(base.filename().string(), base);
+  } else {
+    for (fs::recursive_directory_iterator it(base, fs::directory_options::skip_permission_denied, ec), end; it != end; it.increment(ec)) {
+      if (ec) { ec.clear(); continue; }
+      const auto& p = it->path();
+      const std::string name = p.filename().string();
+      if (!ignore.empty()) {
+        const bool dir = it->is_directory(ec);
+        const std::string r = p.lexically_relative(base).generic_string() + (dir ? "/" : "");
+        if (ignore.ignored(r)) { if (dir) it.disable_recursion_pending(); continue; }
+      }
+      if (it->is_directory(ec)) {
+        if (skipDirs().count(name) || name.rfind("build-qnx", 0) == 0 || name.rfind("cmake-build-", 0) == 0) it.disable_recursion_pending();
+        continue;
+      }
+      if (!it->is_regular_file(ec)) continue;
+      std::string rel = p.lexically_relative(base).generic_string();
+      if (isBuildFile(name)) {
+        BuildFile b{rel, name, {}};
+        if (readFile(p, b.text)) buildFiles.push_back(std::move(b));
+      } else if (isSourceFile(name)) {
+        sources.emplace_back(std::move(rel), p);
+      }
+    }
+  }
+  std::sort(sources.begin(), sources.end());
+  std::sort(buildFiles.begin(), buildFiles.end(), [](const BuildFile& a, const BuildFile& b) { return a.rel < b.rel; });
+
+  // 2. Analyse sources in parallel.
+  std::vector<FileResult> results(sources.size());
+  std::atomic<size_t> next{0};
+  std::atomic<unsigned long long> bytes{0};
+  auto worker = [&] {
+    std::string buf;
+    for (size_t i; (i = next.fetch_add(1)) < sources.size();) {
+      if (!readFile(sources[i].second, buf)) continue;
+      bytes += buf.size();
+      results[i] = scanSource(buf, sources[i].first);
+    }
+  };
+  unsigned n = threads ? threads : std::max(1u, std::thread::hardware_concurrency());
+  n = unsigned(std::min<size_t>(n, std::max<size_t>(1, sources.size())));
+  std::vector<std::thread> pool;
+  for (unsigned k = 1; k < n; ++k) pool.emplace_back(worker);
+  worker();
+  for (auto& th : pool) th.join();
+
+  // 3. Merge, then project-level rules.
+  const FileResult* socketUser = nullptr;
+  std::string socketFile;
+  for (size_t i = 0; i < results.size(); ++i) {
+    auto& r = results[i];
+    if (!socketUser && r.socketIncludeLine >= 0 && r.platformFile.empty()) { socketUser = &r; socketFile = sources[i].first; }
+    for (auto& f : r.findings) scan.findings.push_back(std::move(f));
+  }
+  buildRules(buildFiles, socketUser, socketFile, scan.findings);
+  sortFindings(scan.findings);
+
+  scan.filesScanned = int(sources.size());
+  scan.bytesScanned = bytes.load();
+  scan.millis = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count();
+  return scan;
+}
+
+}  // namespace qnxport

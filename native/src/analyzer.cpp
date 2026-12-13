@@ -1,0 +1,521 @@
+// Single-file analysis: lex, track the QNX view of the preprocessor, apply rules.
+// Pure (no I/O, no threads) so it also compiles to WebAssembly for the VS Code extension.
+#include <algorithm>
+#include <cctype>
+#include <string>
+#include <unordered_map>
+#include <unordered_set>
+#include "lexer.hpp"
+#include "scanner.hpp"
+
+namespace qnxport {
+namespace {
+
+// ------------------------------------------------------------ three-valued logic
+enum class Tri : unsigned char { F, T, U };
+Tri triNot(Tri a) { return a == Tri::T ? Tri::F : a == Tri::F ? Tri::T : Tri::U; }
+Tri triAnd(Tri a, Tri b) {
+  if (a == Tri::F || b == Tri::F) return Tri::F;
+  if (a == Tri::U || b == Tri::U) return Tri::U;
+  return Tri::T;
+}
+Tri triOr(Tri a, Tri b) {
+  if (a == Tri::T || b == Tri::T) return Tri::T;
+  if (a == Tri::U || b == Tri::U) return Tri::U;
+  return Tri::F;
+}
+
+// ------------------------------------------------------------ what the QNX 8.0 compiler predefines
+const std::unordered_set<std::string_view>& qnxDefined() {
+  static const std::unordered_set<std::string_view> s = {"__QNX__", "__QNXNTO__", "__unix__", "__unix", "__ELF__", "__GNUC__"};
+  return s;
+}
+
+const std::unordered_set<std::string_view>& linuxMacros() {
+  static const std::unordered_set<std::string_view> s = {"__linux__", "__linux", "linux", "__gnu_linux__"};
+  return s;
+}
+
+// Linux-only flags (also used by the QP027 rule).
+const std::unordered_set<std::string_view>& linuxFlags() {
+  static const std::unordered_set<std::string_view> s = {"MAP_POPULATE", "MAP_HUGETLB", "O_DIRECT",  "O_TMPFILE", "O_NOATIME",
+                                                         "MADV_DONTDUMP", "MFD_CLOEXEC", "MSG_MORE", "TCP_CORK"};
+  return s;
+}
+
+// Macros that are certainly NOT defined when compiling for QNX.
+const std::unordered_set<std::string_view>& qnxUndefinedOs() {
+  static const std::unordered_set<std::string_view> s = {
+      "__linux__", "__linux", "linux", "__gnu_linux__", "__GLIBC__", "__GNU_LIBRARY__", "__APPLE__", "__MACH__",
+      "_WIN32", "_WIN64", "__CYGWIN__", "__MINGW32__", "__MINGW64__", "_MSC_VER", "__FreeBSD__", "__NetBSD__",
+      "__OpenBSD__", "__DragonFly__", "__sun", "__sun__", "__ANDROID__", "__EMSCRIPTEN__", "__HAIKU__", "_AIX",
+      "__hpux", "__wasi__", "__Fuchsia__", "__GNU__", "__MVS__", "__OS400__", "__VXWORKS__", "__ZEPHYR__"};
+  return s;
+}
+
+bool isPlatformMacro(std::string_view id) {
+  return (qnxUndefinedOs().count(id) || qnxDefined().count(id)) && id != "__GNUC__" && id != "__ELF__";
+}
+
+// Words that, as a component of a macro name (split on '_'), mark a platform or a Linux-only
+// feature: NGX_LINUX, HAVE_APPLE_MSG_X, HAVE_SYS_EPOLL_H, USE_INOTIFY, NGX_HAVE_CAPABILITIES...
+// A configure step run for QNX would never define such a macro.
+const std::unordered_set<std::string_view>& foreignWords() {
+  static const std::unordered_set<std::string_view> s = {
+      "LINUX", "DARWIN", "APPLE", "MACOS", "MACOSX", "OSX", "IOS", "WIN32", "WIN64", "WINDOWS", "MINGW", "MINGW32", "MINGW64",
+      "CYGWIN", "MSVC", "FREEBSD", "NETBSD", "OPENBSD", "DRAGONFLY", "SOLARIS", "SUNOS", "ILLUMOS", "AIX", "HPUX", "ANDROID",
+      "HAIKU", "HURD", "OS390", "ZOS", "EMSCRIPTEN", "WASI", "FUCHSIA", "GLIBC",
+      "EPOLL", "INOTIFY", "EVENTFD", "TIMERFD", "SIGNALFD", "PRCTL", "SYSINFO", "MEMFD", "GETRANDOM", "CAPABILITY",
+      "CAPABILITIES", "SECCOMP", "NETLINK", "URING", "KQUEUE", "IOCP", "BPF", "EBPF"};
+  return s;
+}
+
+/** Does a macro name look like a platform / Linux-feature switch? (never true for names mentioning QNX) */
+bool foreignMacroName(std::string_view id) {
+  bool foreign = false;
+  size_t b = 0;
+  while (b <= id.size()) {
+    size_t e = id.find('_', b);
+    if (e == std::string_view::npos) e = id.size();
+    if (e > b) {
+      std::string w(id.substr(b, e - b));
+      for (auto& c : w) c = char(std::toupper(static_cast<unsigned char>(c)));
+      if (w == "QNX" || w == "QNXNTO" || w == "NTO") return false;
+      if (foreignWords().count(w)) foreign = true;
+    }
+    b = e + 1;
+  }
+  return foreign;
+}
+
+Tri definedOnQnx(std::string_view id) {
+  if (qnxDefined().count(id)) return Tri::T;
+  if (qnxUndefinedOs().count(id) || linuxFlags().count(id)) return Tri::F;
+  if (id.substr(0, 4) == "SYS_" || id.substr(0, 5) == "__NR_") return Tri::F;  // Linux syscall numbers
+  if (foreignMacroName(id)) return Tri::F;
+  return Tri::U;
+}
+
+/** Is this file platform-specific by name (src/unix/linux.c, ae_epoll.c, ngx_darwin_config.h, msvc_compat/...)? */
+std::string platformFileWord(std::string_view path) {
+  std::string word;
+  size_t b = 0;
+  for (size_t i = 0; i <= path.size(); ++i) {
+    const bool sep = i == path.size() || path[i] == '/' || path[i] == '\\' || path[i] == '.' || path[i] == '_' || path[i] == '-';
+    if (!sep) continue;
+    if (i > b) {
+      std::string w(path.substr(b, i - b));
+      for (auto& c : w) c = char(std::toupper(static_cast<unsigned char>(c)));
+      if (w == "QNX" || w == "NTO" || w == "QNXNTO") return {};
+      if (word.empty() && foreignWords().count(w) && w != "GLIBC") word = w;
+    }
+    b = i + 1;
+  }
+  for (auto& c : word) c = char(std::tolower(static_cast<unsigned char>(c)));
+  return word;
+}
+
+// ------------------------------------------------------------ rule tables
+const Rule* R(std::string_view id) { return ruleById(id); }
+
+const Rule* matchInclude(std::string_view h) {
+  auto starts = [&](std::string_view p) { return h.substr(0, p.size()) == p; };
+  if (starts("linux/")) return R("QP001");
+  if (h == "sys/epoll.h") return R("QP002");
+  if (h == "sys/prctl.h") return R("QP003");
+  if (h == "sys/sysinfo.h") return R("QP004");
+  if (h == "sys/inotify.h") return R("QP005");
+  if (h == "sys/eventfd.h" || h == "sys/timerfd.h" || h == "sys/signalfd.h") return R("QP006");
+  if (h == "sys/vfs.h" || h == "sys/statfs.h") return R("QP007");
+  if (h == "sys/sendfile.h") return R("QP008");
+  if (h == "execinfo.h") return R("QP009");
+  if (h == "malloc.h") return R("QP010");
+  if (h == "features.h" || starts("gnu/") || starts("bits/")) return R("QP011");
+  return nullptr;
+}
+
+bool isSocketHeader(std::string_view h) {
+  return h == "sys/socket.h" || h == "netdb.h" || h == "arpa/inet.h" || h == "netinet/in.h";
+}
+
+const std::unordered_map<std::string_view, const Rule*>& callRules() {
+  static const std::unordered_map<std::string_view, const Rule*> m = [] {
+    std::unordered_map<std::string_view, const Rule*> m;
+    for (auto n : {"epoll_create", "epoll_create1", "epoll_ctl", "epoll_wait", "epoll_pwait", "epoll_pwait2"}) m[n] = R("QP021");
+    for (auto n : {"eventfd", "eventfd_read", "eventfd_write", "timerfd_create", "timerfd_settime", "timerfd_gettime", "signalfd"}) m[n] = R("QP022");
+    for (auto n : {"sched_setaffinity", "sched_getaffinity", "pthread_setaffinity_np", "pthread_getaffinity_np"}) m[n] = R("QP023");
+    for (auto n : {"getrandom"}) m[n] = R("QP024");
+    for (auto n : {"mallinfo", "mallinfo2", "malloc_usable_size", "malloc_trim"}) m[n] = R("QP025");
+    for (auto n : {"clone", "clone3", "unshare", "setns", "pivot_root"}) m[n] = R("QP026");
+    return m;
+  }();
+  return m;
+}
+
+struct PathPrefix { std::string_view prefix; const char* rule; };
+// qnxport-ignore-begin QP040,QP041,QP042 (this table lists the paths the rules look for)
+const PathPrefix PATHS[] = {
+    {"/proc/self/exe", "QP040"}, {"/proc/self/maps", "QP040"}, {"/proc/self/status", "QP040"}, {"/proc/self/fd", "QP040"},
+    {"/proc/meminfo", "QP040"},  {"/proc/cpuinfo", "QP040"},   {"/proc/stat", "QP040"},        {"/proc/loadavg", "QP040"},
+    {"/proc/sys/", "QP040"},     {"/proc/mounts", "QP040"},    {"/sys/class/", "QP041"},       {"/sys/devices/", "QP041"},
+    {"/sys/bus/", "QP041"},      {"/sys/kernel/", "QP041"},    {"/sys/fs/", "QP041"},          {"/dev/shm/", "QP042"},
+    {"/dev/mqueue/", "QP042"},
+};
+// qnxport-ignore-end
+
+// ------------------------------------------------------------ position mapping
+class LineMap {
+ public:
+  explicit LineMap(std::string_view s) : s_(s) {
+    starts_.push_back(0);
+    for (size_t i = 0; i < s.size(); ++i) if (s[i] == '\n') starts_.push_back(i + 1);
+  }
+  int line(size_t pos) const { return int(std::upper_bound(starts_.begin(), starts_.end(), pos) - starts_.begin()) - 1; }
+  /** UTF-16 column of byte offset pos on its line. */
+  int col(size_t pos) const { return utf16(starts_[size_t(line(pos))], pos); }
+  int utf16(size_t b, size_t e) const {
+    int n = 0;
+    for (size_t i = b; i < e && i < s_.size(); ++i) {
+      unsigned char c = static_cast<unsigned char>(s_[i]);
+      if ((c & 0xC0) != 0x80) n += (c >= 0xF0) ? 2 : 1;
+    }
+    return n;
+  }
+  std::string_view lineText(int ln) const {
+    size_t b = starts_[size_t(ln)];
+    size_t e = size_t(ln) + 1 < starts_.size() ? starts_[size_t(ln) + 1] - 1 : s_.size();
+    auto t = s_.substr(b, e - b);
+    if (!t.empty() && t.back() == '\r') t.remove_suffix(1);
+    return t;
+  }
+
+ private:
+  std::string_view s_;
+  std::vector<size_t> starts_;
+};
+
+// ------------------------------------------------------------ #if expression evaluation (QNX view)
+class CondEval {
+ public:
+  CondEval(const std::vector<Token>& t, size_t b, size_t e) : t_(t), i_(b), e_(e) {}
+  Tri run() {
+    Tri v = orExpr();
+    return i_ == e_ ? v : Tri::U;  // trailing junk → unknown
+  }
+
+ private:
+  const std::vector<Token>& t_;
+  size_t i_, e_;
+  bool is(std::string_view p) const { return i_ < e_ && t_[i_].kind == Tok::Punct && t_[i_].text == p; }
+
+  Tri orExpr() {
+    Tri v = andExpr();
+    while (is("||")) { ++i_; v = triOr(v, andExpr()); }
+    return v;
+  }
+  Tri andExpr() {
+    Tri v = relExpr();
+    while (is("&&")) { ++i_; v = triAnd(v, relExpr()); }
+    return v;
+  }
+  // Any arithmetic / comparison makes the value unknown (we only reason about definedness).
+  Tri relExpr() {
+    Tri v = unary();
+    static constexpr std::string_view ops[] = {"==", "!=", "<", ">", "<=", ">=", "+", "-", "*", "/", "%", "&", "|", "^", "<<", ">>", "?", ":"};
+    bool any = false;
+    while (i_ < e_ && t_[i_].kind == Tok::Punct && std::find(std::begin(ops), std::end(ops), t_[i_].text) != std::end(ops)) {
+      ++i_;
+      unary();
+      any = true;
+    }
+    return any ? Tri::U : v;
+  }
+  Tri unary() {
+    if (is("!")) { ++i_; return triNot(unary()); }
+    if (is("(")) {
+      ++i_;
+      Tri v = orExpr();
+      if (is(")")) ++i_;
+      return v;
+    }
+    if (i_ >= e_) return Tri::U;
+    const Token& tk = t_[i_++];
+    if (tk.kind == Tok::Number) {
+      std::string_view n = tk.text;
+      while (!n.empty() && (n.back() == 'u' || n.back() == 'U' || n.back() == 'l' || n.back() == 'L')) n.remove_suffix(1);
+      if (n == "0") return Tri::F;
+      bool digits = !n.empty() && std::all_of(n.begin(), n.end(), [](char c) { return c >= '0' && c <= '9'; });
+      return digits ? Tri::T : Tri::U;
+    }
+    if (tk.kind == Tok::Ident) {
+      if (tk.text == "defined") {
+        bool paren = is("(");
+        if (paren) ++i_;
+        Tri v = Tri::U;
+        if (i_ < e_ && t_[i_].kind == Tok::Ident) v = definedOnQnx(t_[i_++].text);
+        if (paren && is(")")) ++i_;
+        return v;
+      }
+      if (tk.text == "__has_include" || tk.text == "__has_include_next") return hasInclude();
+      if (is("(")) { skipParens(); return Tri::U; }  // function-like macro
+      if (tk.text == "true") return Tri::T;
+      if (tk.text == "false") return Tri::F;
+      // Plain identifier: undefined identifiers evaluate to 0 in #if.
+      Tri d = definedOnQnx(tk.text);
+      return d == Tri::F ? Tri::F : (d == Tri::T && tk.text != "__GNUC__") ? Tri::T : Tri::U;
+    }
+    return Tri::U;
+  }
+  void skipParens() {
+    int depth = 0;
+    do {
+      if (is("(")) ++depth;
+      else if (is(")")) --depth;
+      ++i_;
+    } while (i_ < e_ && depth > 0);
+  }
+  Tri hasInclude() {
+    if (!is("(")) return Tri::U;
+    size_t b = i_;
+    skipParens();
+    // Rebuild the header name from the tokens between the parens.
+    std::string h;
+    for (size_t k = b + 1; k + 1 < i_; ++k) {
+      auto x = t_[k].text;
+      if (x == "<" || x == ">") continue;
+      if (t_[k].kind == Tok::String && x.size() >= 2) x = x.substr(1, x.size() - 2);
+      h += x;
+    }
+    const Rule* r = matchInclude(h);
+    return (r && r->severity == Severity::Error) ? Tri::F : Tri::U;
+  }
+};
+
+// ------------------------------------------------------------ the analysis pass
+struct Frame {
+  Tri cur;              // is the current branch compiled on QNX?
+  Tri anyTaken;         // has an earlier branch of this chain been taken?
+  bool mentionsPlatform = false;
+};
+
+class Analyzer {
+ public:
+  Analyzer(std::string_view text, const std::string& file) : text_(text), file_(file), lines_(text), toks_(lex(text)) {}
+
+  FileResult run() {
+    for (const auto& t : toks_) {
+      if (t.kind == Tok::Ident && (t.text == "__QNX__" || t.text == "__QNXNTO__")) { mentionsQnx_ = true; break; }
+    }
+    size_t i = 0;
+    while (i < toks_.size()) {
+      if (toks_[i].kind == Tok::Hash) i = directive(i);
+      else { code(i, i + 1); ++i; }
+    }
+    applySuppressions();
+    if (std::string w = platformFileWord(file_); !w.empty()) {
+      res_.platformFile = w;
+      for (auto& f : res_.findings) {
+        if (f.inactive) continue;
+        f.inactive = true;
+        f.why = Why::PlatformFile;
+        f.severity = Severity::Info;
+        f.note = "file name marks it as " + w + "-specific; build systems normally compile it only for that platform";
+      }
+    }
+    return std::move(res_);
+  }
+
+ private:
+  std::string_view text_;
+  const std::string& file_;
+  LineMap lines_;
+  std::vector<Token> toks_;
+  std::vector<Frame> stack_;
+  bool mentionsQnx_ = false;
+  bool reportedGuard_ = false;
+  FileResult res_;
+
+  // ---- suppression comments ---------------------------------------------------------
+  //   // qnxport-ignore [QP001,QP040]            this line
+  //   // qnxport-ignore-next-line [ids]          the next line
+  //   // qnxport-ignore-begin [ids] ... // qnxport-ignore-end
+  //   // qnxport-ignore-file [ids]               the whole file
+  struct Suppression { int from, to; std::vector<std::string> ids; };
+
+  void applySuppressions() {
+    static constexpr std::string_view key = "qnxport-ignore";
+    std::vector<Suppression> sup;
+    std::vector<std::pair<int, std::vector<std::string>>> open;  // begin markers
+    for (size_t p = text_.find(key); p != std::string_view::npos; p = text_.find(key, p + key.size())) {
+      const int ln = lines_.line(p);
+      size_t e = p + key.size();
+      std::string_view kind;
+      for (std::string_view k : {"-next-line", "-begin", "-end", "-file"})
+        if (text_.substr(e, k.size()) == k) { kind = k; e += k.size(); break; }
+      // optional rule ids: QPnnn separated by commas/spaces, up to end of line
+      std::vector<std::string> ids;
+      const size_t eol = std::min(text_.find('\n', e), text_.size());
+      std::string_view rest = text_.substr(e, eol - e);
+      for (size_t k = rest.find("QP"); k != std::string_view::npos; k = rest.find("QP", k + 2))
+        if (k + 5 <= rest.size()) ids.emplace_back(rest.substr(k, 5));
+      if (kind.empty()) sup.push_back({ln, ln, ids});
+      else if (kind == "-next-line") sup.push_back({ln + 1, ln + 1, ids});
+      else if (kind == "-file") sup.push_back({0, 1 << 30, ids});
+      else if (kind == "-begin") open.push_back({ln, ids});
+      else if (!open.empty()) { sup.push_back({open.back().first, ln, open.back().second}); open.pop_back(); }
+    }
+    for (auto& o : open) sup.push_back({o.first, 1 << 30, o.second});
+    if (sup.empty()) return;
+    auto suppressed = [&](const Finding& f) {
+      for (const auto& x : sup) {
+        if (f.line < x.from || f.line > x.to) continue;
+        if (x.ids.empty()) return true;
+        for (const auto& id : x.ids) if (id == f.rule->id) return true;
+      }
+      return false;
+    };
+    auto& v = res_.findings;
+    v.erase(std::remove_if(v.begin(), v.end(), suppressed), v.end());
+  }
+
+  Tri state() const {
+    Tri s = Tri::T;
+    for (const auto& f : stack_) s = triAnd(s, f.cur);
+    return s;
+  }
+
+  void add(const Rule* r, size_t pos, size_t len, std::string note = {}) {
+    Finding f;
+    f.rule = r;
+    f.file = file_;
+    f.line = lines_.line(pos);
+    f.col = lines_.col(pos);
+    f.endCol = f.col + std::max(1, lines_.utf16(pos, pos + len));
+    f.inactive = state() == Tri::F;
+    if (f.inactive) f.why = Why::Preprocessor;
+    f.severity = f.inactive ? Severity::Info : r->severity;
+    f.note = std::move(note);
+    res_.findings.push_back(std::move(f));
+  }
+
+  static bool isMemberAccess(const Token& t) { return t.kind == Tok::Punct && (t.text == "." || t.text == "->" || t.text == "::"); }
+
+  /** Apply code rules to tokens [i, j) (j == i+1 for ordinary code; directive bodies for #define). */
+  void code(size_t i, size_t j) {
+    for (size_t k = i; k < j; ++k) {
+      const Token& t = toks_[k];
+      if (t.kind == Tok::Ident) {
+        const bool call = k + 1 < toks_.size() && toks_[k + 1].kind == Tok::Punct && toks_[k + 1].text == "(";
+        const bool member = k > 0 && isMemberAccess(toks_[k - 1]);
+        if (call && !member) {
+          if (t.text == "syscall" && k + 2 < toks_.size() && toks_[k + 2].kind == Tok::Ident) {
+            auto a = toks_[k + 2].text;
+            size_t pre = a.substr(0, 4) == "SYS_" ? 4 : a.substr(0, 5) == "__NR_" ? 5 : 0;
+            if (pre) add(R("QP020"), t.pos, toks_[k + 2].pos + pre - t.pos);
+          } else if (auto it = callRules().find(t.text); it != callRules().end()) {
+            add(it->second, t.pos, t.text.size());
+          }
+        }
+        if (!member && linuxFlags().count(t.text)) add(R("QP027"), t.pos, t.text.size());
+      } else if (t.kind == Tok::String) {
+        const size_t q = t.text.find('"');  // skips any u8/L/u/U prefix
+        if (q == std::string_view::npos) continue;
+        std::string_view body = t.text.substr(q + 1);
+        if (q > 0 && t.text[q - 1] == 'R') {  // raw string: R"delim( ... )delim"
+          const size_t paren = body.find('(');
+          if (paren == std::string_view::npos) continue;
+          body = body.substr(paren + 1);
+        }
+        for (const auto& p : PATHS) {
+          if (body.substr(0, p.prefix.size()) == p.prefix) { add(R(p.rule), t.pos + q, t.text.size() - q); break; }
+        }
+      }
+    }
+  }
+
+  /** Handle a directive starting at Hash token i. Returns the index after its EndDirective. */
+  size_t directive(size_t i) {
+    size_t end = i + 1;
+    while (end < toks_.size() && toks_[end].kind != Tok::EndDirective) ++end;
+    const size_t next = end < toks_.size() ? end + 1 : end;
+    if (i + 1 >= end || toks_[i + 1].kind != Tok::Ident) return next;  // null directive
+
+    const std::string_view name = toks_[i + 1].text;
+    const size_t cb = i + 2;  // condition / body begins
+
+    auto scanMentions = [&](Frame& f) {
+      bool linux = false;
+      for (size_t k = cb; k < end; ++k) {
+        if (toks_[k].kind != Tok::Ident) continue;
+        if (isPlatformMacro(toks_[k].text)) f.mentionsPlatform = true;
+        if (linuxMacros().count(toks_[k].text)) linux = true;
+      }
+      if (linux && !mentionsQnx_ && !reportedGuard_ && (name == "if" || name == "ifdef" || name == "elif")) {
+        reportedGuard_ = true;
+        auto lt = lines_.lineText(lines_.line(toks_[i].pos));
+        while (!lt.empty() && (lt.back() == ' ' || lt.back() == '\t')) lt.remove_suffix(1);
+        size_t lineStart = size_t(lt.data() - text_.data());
+        add(R("QP050"), toks_[i].pos, lineStart + lt.size() - toks_[i].pos);
+        res_.findings.back().inactive = false;  // the directive itself is always "seen"
+        res_.findings.back().severity = R("QP050")->severity;
+      }
+    };
+    auto ident = [&]() -> std::string_view { return cb < end && toks_[cb].kind == Tok::Ident ? toks_[cb].text : std::string_view{}; };
+
+    if (name == "if" || name == "ifdef" || name == "ifndef") {
+      Tri c = name == "if" ? CondEval(toks_, cb, end).run()
+            : name == "ifdef" ? definedOnQnx(ident()) : triNot(definedOnQnx(ident()));
+      stack_.push_back({c, c});
+      scanMentions(stack_.back());
+    } else if (name == "elif" || name == "elifdef" || name == "elifndef") {
+      if (stack_.empty()) return next;
+      Frame& f = stack_.back();
+      Tri c = name == "elif" ? CondEval(toks_, cb, end).run()
+            : name == "elifdef" ? definedOnQnx(ident()) : triNot(definedOnQnx(ident()));
+      f.cur = triAnd(triNot(f.anyTaken), c);
+      f.anyTaken = triOr(f.anyTaken, c);
+      scanMentions(f);
+    } else if (name == "else") {
+      if (stack_.empty()) return next;
+      Frame& f = stack_.back();
+      f.cur = triNot(f.anyTaken);
+      f.anyTaken = Tri::T;
+    } else if (name == "endif") {
+      if (!stack_.empty()) stack_.pop_back();
+    } else if (name == "include" || name == "include_next" || name == "import") {
+      if (cb < end && toks_[cb].kind == Tok::HeaderName) {
+        const Token& h = toks_[cb];
+        if (const Rule* r = matchInclude(h.text)) add(r, h.pos, h.text.size());
+        if (isSocketHeader(h.text) && state() != Tri::F && res_.socketIncludeLine < 0) res_.socketIncludeLine = lines_.line(h.pos);
+      }
+    } else if (name == "define") {
+      code(cb + 1 < end ? cb + 1 : end, end);  // macro body (skip the macro name)
+    } else if (name == "error") {
+      const Tri s = state();
+      bool platformCheck = std::any_of(stack_.begin(), stack_.end(), [](const Frame& f) { return f.mentionsPlatform; });
+      if (s != Tri::F && platformCheck) {
+        auto lt = lines_.lineText(lines_.line(toks_[i].pos));
+        size_t lineStart = size_t(lt.data() - text_.data());
+        std::string msg(lt.substr(toks_[i].pos - lineStart));
+        add(R("QP051"), toks_[i].pos, lineStart + lt.size() - toks_[i].pos, msg);
+        if (s == Tri::U) res_.findings.back().severity = Severity::Warning;
+      }
+    }
+    return next;
+  }
+};
+
+}  // namespace
+
+FileResult scanSource(std::string_view text, const std::string& file) { return Analyzer(text, file).run(); }
+
+void sortFindings(std::vector<Finding>& f) {
+  std::stable_sort(f.begin(), f.end(), [](const Finding& a, const Finding& b) {
+    if (a.file != b.file) return a.file < b.file;
+    if (a.line != b.line) return a.line < b.line;
+    if (a.col != b.col) return a.col < b.col;
+    return std::string_view(a.rule->id) < std::string_view(b.rule->id);
+  });
+}
+
+}  // namespace qnxport

@@ -1,0 +1,118 @@
+{
+  "name": "qnxport-vscode",
+  "displayName": "qnxport \u2014 Port to QNX 8.0",
+  "description": "Find code that will not build on QNX 8.0 \u2014 as you type \u2014 and build & run on a QNX target. Powered by a C++ engine compiled to WebAssembly.",
+  "version": "0.2.0",
+  "publisher": "qnxport",
+  "license": "Apache-2.0",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Linters",
+    "Programming Languages",
+    "Other"
+  ],
+  "keywords": [
+    "qnx",
+    "rtos",
+    "embedded",
+    "porting",
+    "cross-compile"
+  ],
+  "main": "dist/extension.js",
+  "activationEvents": [
+    "onLanguage:c",
+    "onLanguage:cpp",
+    "workspaceContains:.qnxport.json"
+  ],
+  "contributes": {
+    "commands": [
+      {
+        "command": "qnxport.scanWorkspace",
+        "title": "Scan Workspace for QNX Portability",
+        "category": "QNX",
+        "icon": "$(search)"
+      },
+      {
+        "command": "qnxport.report",
+        "title": "Write Porting Report (QNX_PORTING.md)",
+        "category": "QNX"
+      },
+      {
+        "command": "qnxport.init",
+        "title": "Configure Project for QNX 8.0",
+        "category": "QNX"
+      },
+      {
+        "command": "qnxport.build",
+        "title": "Build for QNX",
+        "category": "QNX",
+        "icon": "$(tools)"
+      },
+      {
+        "command": "qnxport.buildAndRun",
+        "title": "Build & Run on QNX Target",
+        "category": "QNX",
+        "icon": "$(play)"
+      },
+      {
+        "command": "qnxport.doctor",
+        "title": "Check QNX Setup (doctor)",
+        "category": "QNX"
+      }
+    ],
+    "menus": {
+      "editor/title": [
+        {
+          "command": "qnxport.buildAndRun",
+          "when": "resourceLangId == c || resourceLangId == cpp",
+          "group": "navigation"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "qnxport",
+      "properties": {
+        "qnxport.enable": {
+          "type": "boolean",
+          "default": true,
+          "description": "Show QNX portability diagnostics in C/C++ files."
+        },
+        "qnxport.path": {
+          "type": "string",
+          "default": "",
+          "description": "Path to the qnxport CLI. Empty: use the bundled binary or PATH."
+        },
+        "qnxport.showCompiledOut": {
+          "type": "boolean",
+          "default": true,
+          "description": "Also show findings in code the QNX preprocessor compiles out (shown faded, as info)."
+        }
+      }
+    },
+    "jsonValidation": [
+      {
+        "fileMatch": ".qnxport.json",
+        "url": "./schema/qnxport.schema.json"
+      }
+    ]
+  },
+  "scripts": {
+    "build:wasm": "docker run --rm -v \"$PWD/../native\":/src -w /src emscripten/emsdk:latest bash scripts/build-wasm.sh",
+    "build": "mkdir -p dist && cp ../native/build/qnxport-wasm.js dist/ && esbuild src/extension.ts --bundle --platform=node --format=cjs --external:vscode --outfile=dist/extension.js --sourcemap --minify",
+    "typecheck": "tsc --noEmit -p .",
+    "package": "npm run build && vsce package --no-dependencies"
+  },
+  "devDependencies": {
+    "@types/node": "^20.0.0",
+    "@types/vscode": "^1.85.0",
+    "esbuild": "^0.24.0",
+    "typescript": "^5.6.0",
+    "@vscode/vsce": "^3.2.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/qnxport/qnxport"
+  }
+}

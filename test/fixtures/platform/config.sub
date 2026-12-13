@@ -1,0 +1,6 @@
+#! /bin/sh
+# Configuration validation subroutine script.
+timestamp=2009-04-17
+case $basic_machine in
+  *-linux*) ;;
+esac
