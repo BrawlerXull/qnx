@@ -71,12 +71,12 @@ Measured on an Apple M1 (8 cores), warm cache, with `qnxport scan <dir> --stats`
 | Project | Files | Size | Scan time | Errors | Warnings | Readiness |
 |---|---:|---:|---:|---:|---:|---:|
 | curl | 1,118 | 9.6 MiB | 32 ms | 2 | 16 | 99% |
-| redis | 856 | 15.2 MiB | 31 ms | 1 | 11 | 99% |
+| redis | 856 | 15.2 MiB | 31 ms | 2 | 11 | 99% |
 | libuv | 382 | 3.3 MiB | 10 ms | 0 | 7 | 100% |
 | nginx | 411 | 6.5 MiB | 15 ms | 1 | 0 | 99% |
-| systemd | 3,508 | 46.2 MiB | 105 ms | 1,565 | 570 | 85% |
+| systemd | 3,508 | 46.2 MiB | 105 ms | 1,573 | 561 | 85% |
 
-That is 300–490 MiB/s with 54 MB peak RSS on systemd. The remaining errors in curl, redis and nginx are true positives: curl's `ephiperfifo.c` epoll example, hiredis's sd-event adapter, and nginx using sockets without `-lsocket`. systemd is Linux by design, and qnxport says so. During development, the platform-file and feature-check inference removed 40 false errors from libuv and redis alone.
+That is 300–490 MiB/s with 54 MB peak RSS on systemd. The remaining errors in curl, redis and nginx are true positives: curl's `ephiperfifo.c` epoll example, hiredis's sd-event adapter, jemalloc's unconditional `#include <sys/syscall.h>`, and nginx using sockets without `-lsocket`. systemd is Linux by design, and qnxport says so. During development, the platform-file and feature-check inference removed 40 false errors from libuv and redis alone.
 
 *Readiness* is the share of source files with no error finding, i.e. the files expected to compile for QNX unchanged.
 

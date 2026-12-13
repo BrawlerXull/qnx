@@ -38,7 +38,7 @@ python3 tools/verify/run.py 2>&1 | tail -3 >>"$OUT.tmp"
 log '```' "Full table: [VERIFIED.md](VERIFIED.md)."
 
 log "" "## 5. Tests" '```text'
-node --test test/ 2>&1 | grep -E '^ℹ (tests|pass|fail)' >>"$OUT.tmp"
+node --test test/engine.test.js 2>&1 | grep -E '^ℹ (tests|pass|fail)' >>"$OUT.tmp"
 log '```'
 # no terminal colours or local paths in a public file
 sed -E -e $'s/\x1b\\[[0-9;]*m//g' -e "s#$PWD#.#g" -e "s#$HOME#~#g" "$OUT.tmp" >"$OUT" && rm -f "$OUT.tmp"

@@ -1,0 +1,3 @@
+# Intentionally Linux-only code: test fixtures and the codelab starting point
+test/fixtures/
+examples/codelab/sensor-hub/

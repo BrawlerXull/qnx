@@ -393,6 +393,28 @@ std::vector<std::string> wordsOf(std::string_view s) {
   return out;
 }
 
+/** A QNX 7 network-stack process or driver name in a string ("io-pkt-v6-hc", "/sbin/io-pkt…", "devnp-e1000.so"), not prose about it. */
+bool mentionsIoPkt(std::string_view s) {
+  for (size_t p = s.find("io-pkt"); p != std::string_view::npos; p = s.find("io-pkt", p + 1)) {
+    const bool atStart = p == 0 || s[p - 1] == '/' || s[p - 1] == '"';
+    const bool binary = s.substr(p + 6, 2) == "-v";  // io-pkt-v4, io-pkt-v4-hc, io-pkt-v6-hc
+    if (atStart || binary) return true;
+  }
+  for (size_t p = s.find("devnp-"); p != std::string_view::npos; p = s.find("devnp-", p + 1)) {
+    if (p + 6 >= s.size() || !std::isalnum(static_cast<unsigned char>(s[p + 6]))) continue;  // "devnp-*.so" in prose is not a driver
+    const size_t e = s.find_first_of(" \t\"'", p);
+    if (s.substr(p, e == std::string_view::npos ? std::string_view::npos : e - p).find(".so") != std::string_view::npos) return true;
+  }
+  return false;
+}
+
+/** Identifiers that can precede a call without making it a declaration (`return f(x)`, `else f(x)`). */
+bool isStatementKeyword(std::string_view w) {
+  static const std::unordered_set<std::string_view> s = {"return", "else", "do", "case", "goto", "sizeof", "throw", "co_return",
+                                                          "co_await", "co_yield", "typeof", "decltype", "alignof", "__typeof__", "defined", "new", "delete"};
+  return s.count(w) > 0;
+}
+
 /** Autoconf/CMake-style feature-test macro: HAVE_X, PROJECT_HAVE_X. */
 bool isFeatureMacro(std::string_view n) { return n.substr(0, 5) == "HAVE_" || n.find("_HAVE_") != std::string_view::npos; }
 
@@ -401,8 +423,13 @@ class Analyzer {
   Analyzer(std::string_view text, const std::string& file) : text_(text), file_(file), lines_(text), toks_(lex(text)) {}
 
   FileResult run() {
-    for (const auto& t : toks_) {
-      if (t.kind == Tok::Ident && (t.text == "__QNX__" || t.text == "__QNXNTO__")) { mentionsQnx_ = true; break; }
+    for (size_t k = 0; k < toks_.size(); ++k) {
+      const Token& t = toks_[k];
+      if (t.kind != Tok::Ident) continue;
+      if (t.text == "__QNX__" || t.text == "__QNXNTO__") mentionsQnx_ = true;
+      // `size_t splice(size_t k)` declares a function; calls to a function this file declares are calls to that function.
+      if (k > 0 && k + 1 < toks_.size() && toks_[k + 1].text == "(" && toks_[k - 1].kind == Tok::Ident && !isStatementKeyword(toks_[k - 1].text))
+        localFns_.insert(t.text);
     }
     size_t i = 0;
     while (i < toks_.size()) {
@@ -447,6 +474,7 @@ class Analyzer {
   bool includesSysSocket_ = false;
   bool hasLocalIncludes_ = false;
   size_t includeInsertPos_ = 0;
+  std::unordered_set<std::string_view> localFns_;  // functions this file declares or defines
   size_t includeDepth_ = size_t(-1);
   size_t socketCallPos_ = std::string_view::npos, socketCallLen_ = 0;
   FileResult res_;
@@ -597,7 +625,8 @@ class Analyzer {
       if (t.kind == Tok::Ident) {
         const bool call = k + 1 < toks_.size() && toks_[k + 1].kind == Tok::Punct && toks_[k + 1].text == "(";
         const bool member = k > 0 && isMemberAccess(toks_[k - 1]);
-        if (call && !member) {
+        // `size_t splice(size_t k)` declares a function; calls to a function this file declares are to that function.
+        if (call && !member && !localFns_.count(t.text)) {
           if (t.text == "syscall") {
             add(R("QP020"), t.pos, t.text.size());
           } else if (auto it = callRules().find(t.text); it != callRules().end()) {
@@ -630,8 +659,7 @@ class Analyzer {
         for (const auto& p : PATHS) {
           if (body.substr(0, p.prefix.size()) == p.prefix) { add(R(p.rule), t.pos + q, t.text.size() - q); hit = true; break; }
         }
-        if (!hit && (body.find("io-pkt") != std::string_view::npos || body.substr(0, 6) == "devnp-" || body.find("/devnp-") != std::string_view::npos))
-          add(R("QP049"), t.pos + q, t.text.size() - q);
+        if (!hit && mentionsIoPkt(body)) add(R("QP049"), t.pos + q, t.text.size() - q);
       }
     }
   }

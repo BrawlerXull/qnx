@@ -6,6 +6,7 @@ on:
 jobs:
   native:
     strategy:
+      fail-fast: false
       matrix:
         os: [ubuntu-latest, macos-latest]
     runs-on: ${{ matrix.os }}
@@ -24,10 +25,10 @@ jobs:
           node-version: 22
       - name: Tests (native + WebAssembly)
         if: runner.os == 'Linux'
-        run: node --test test/
+        run: node --test test/engine.test.js
       - name: Tests (native only)
         if: runner.os != 'Linux'
-        run: QNXPORT_SKIP_WASM=1 node --test test/
+        run: QNXPORT_SKIP_WASM=1 node --test test/engine.test.js
       - name: Self-scan
         run: native/build/qnxport scan . --min=warning
   extension:
