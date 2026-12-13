@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "qnxport": {
+      "command": "./native/build/qnxport",
+      "args": ["mcp"]
+    }
+  }
+}

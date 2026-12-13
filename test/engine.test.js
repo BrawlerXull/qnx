@@ -224,3 +224,27 @@ test('report: readiness score, markdown and a self-contained HTML page', () => {
   assert.deepStrictEqual(json.readiness, { score: 50, filesWithErrors: 1, autoFixable: 0, manual: 1 });
   fs.rmSync(d, { recursive: true });
 });
+
+test('mcp: handshake, tools, a scan and errors over JSON-RPC', () => {
+  const msgs = [
+    { jsonrpc: '2.0', id: 1, method: 'initialize', params: { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 't', version: '1' } } },
+    { jsonrpc: '2.0', method: 'notifications/initialized' },
+    { jsonrpc: '2.0', id: 'two', method: 'tools/list' },
+    { jsonrpc: '2.0', id: 3, method: 'tools/call', params: { name: 'qnx_check_code', arguments: { code: '#include <sys/epoll.h>\n// ✓ 😀\n', filename: 'x.c' } } },
+    { jsonrpc: '2.0', id: 4, method: 'tools/call', params: { name: 'qnx_explain_rule', arguments: { rule_id: 'QP043' } } },
+    { jsonrpc: '2.0', id: 5, method: 'tools/call', params: { name: 'qnx_explain_rule', arguments: {} } },
+    { jsonrpc: '2.0', id: 6, method: 'nope' },
+  ];
+  const out = execFileSync(BIN, ['mcp'], { input: msgs.map(m => JSON.stringify(m)).join('\n') + '\n' }).toString();
+  const res = out.trim().split('\n').map(l => JSON.parse(l));
+  assert.deepStrictEqual(res.map(r => r.id), [1, 'two', 3, 4, 5, 6], 'one reply per request, none for notifications');
+  assert.strictEqual(res[0].result.serverInfo.name, 'qnxport');
+  const names = res[1].result.tools.map(t => t.name);
+  for (const n of ['qnx_scan', 'qnx_check_code', 'qnx_fix', 'qnx_build', 'qnx_run', 'qnx_target', 'qnx_target_exec']) assert.ok(names.includes(n), n);
+  for (const t of res[1].result.tools) assert.strictEqual(t.inputSchema.type, 'object');
+  assert.match(res[2].result.content[0].text, /QP002/);
+  assert.strictEqual(res[2].result.isError, false);
+  assert.match(res[3].result.content[0].text, /CLOCK_MONOTONIC/);
+  assert.strictEqual(res[4].result.isError, true);
+  assert.strictEqual(res[5].error.code, -32601);
+});

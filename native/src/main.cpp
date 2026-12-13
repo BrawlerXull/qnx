@@ -19,6 +19,7 @@
 #include <unordered_map>
 #include <vector>
 
+#include "mcp.hpp"
 #include "output.hpp"
 #include "scanner.hpp"
 #include "toolchain.hpp"
@@ -51,6 +52,9 @@ BUILD & RUN
   deploy [path]     Copy "artifacts" to the QNX target over SSH
   run [path]        build + deploy + run "run" on the target
   doctor [path]     Check Docker, the SDP and the target
+
+AI AGENTS
+  mcp               Model Context Protocol server on stdio (scan, fix, build, run on QNX)
 
 QNX TARGET (QEMU)
   target image|up|status|ssh|log|down   A QNX 8.0 VM on localhost:2222 (qnxport target help)
@@ -519,7 +523,7 @@ int cmdTarget(int argc, char** argv) {
     return exec(sshArgv(c, "uname -a; pidin info | head -2"), false);
   }
   if (sub == "ssh") {
-    std::vector<std::string> s = {"ssh", "-t", "-p", std::to_string(c.port), "-o", "StrictHostKeyChecking=no", "-o",
+    std::vector<std::string> s = {"ssh", isatty(STDIN_FILENO) ? "-t" : "-T", "-p", std::to_string(c.port), "-o", "StrictHostKeyChecking=no", "-o",
                                   "UserKnownHostsFile=/dev/null", "-o", "LogLevel=ERROR"};
     if (!c.identity.empty()) s.insert(s.end(), {"-i", c.identity});
     s.push_back(c.user + "@" + c.host);
@@ -571,6 +575,7 @@ int main(int argc, char** argv) {
   if (argc > 1 && std::strcmp(argv[1], "target") == 0) {
     try { return cmdTarget(argc, argv); } catch (const std::exception& e) { std::fprintf(stderr, "qnxport: %s\n", e.what()); return 2; }
   }
+  if (argc > 1 && std::strcmp(argv[1], "mcp") == 0) return runMcp(argv[0]);
   Args a = parseArgs(argc, argv);
   if (a.cmd.empty() || a.has("help") || a.cmd == "help") { std::cout << HELP; return a.cmd.empty() && !a.has("help") ? 2 : 0; }
   if (a.cmd == "version" || a.has("version")) { std::cout << "qnxport " QNXPORT_VERSION "\n"; return 0; }

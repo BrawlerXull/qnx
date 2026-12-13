@@ -23,7 +23,7 @@ if(EMSCRIPTEN)
 endif()
 
 find_package(Threads REQUIRED)
-add_executable(qnxport src/main.cpp src/project.cpp src/toolchain.cpp)
+add_executable(qnxport src/main.cpp src/mcp.cpp src/project.cpp src/toolchain.cpp)
 target_link_libraries(qnxport PRIVATE qnxport_core Threads::Threads)
 if(NOT MSVC)
   target_compile_options(qnxport_core PRIVATE -Wall -Wextra -Wno-unused-parameter)

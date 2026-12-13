@@ -110,9 +110,18 @@ class Parser {
         case 'u': {
           unsigned cp = unsigned(std::strtoul(std::string(s_.substr(i_, 4)).c_str(), nullptr, 16));
           i_ += 4;
+          // UTF-16 surrogate pair: \ud83d\ude00
+          if (cp >= 0xD800 && cp < 0xDC00 && s_.substr(i_, 2) == "\\u") {
+            unsigned lo = unsigned(std::strtoul(std::string(s_.substr(i_ + 2, 4)).c_str(), nullptr, 16));
+            if (lo >= 0xDC00 && lo < 0xE000) { cp = 0x10000 + ((cp - 0xD800) << 10) + (lo - 0xDC00); i_ += 6; }
+          }
           if (cp < 0x80) out += char(cp);
           else if (cp < 0x800) { out += char(0xC0 | (cp >> 6)); out += char(0x80 | (cp & 0x3F)); }
-          else { out += char(0xE0 | (cp >> 12)); out += char(0x80 | ((cp >> 6) & 0x3F)); out += char(0x80 | (cp & 0x3F)); }
+          else if (cp < 0x10000) { out += char(0xE0 | (cp >> 12)); out += char(0x80 | ((cp >> 6) & 0x3F)); out += char(0x80 | (cp & 0x3F)); }
+          else {
+            out += char(0xF0 | (cp >> 18)); out += char(0x80 | ((cp >> 12) & 0x3F));
+            out += char(0x80 | ((cp >> 6) & 0x3F)); out += char(0x80 | (cp & 0x3F));
+          }
           break;
         }
         default: out += e;
@@ -142,6 +151,32 @@ inline std::string q(std::string_view s) {
   }
   o += '"';
   return o;
+}
+
+/** Serialise a parsed value (used to echo JSON-RPC ids). */
+inline std::string dump(const Value& v) {
+  switch (v.type) {
+    case Value::Type::Null: return "null";
+    case Value::Type::Bool: return v.b ? "true" : "false";
+    case Value::Type::Number: {
+      char b[32];
+      std::snprintf(b, sizeof b, "%.17g", v.n);
+      return b;
+    }
+    case Value::Type::String: return q(v.s);
+    case Value::Type::Array: {
+      std::string o = "[";
+      for (size_t i = 0; i < v.a.size(); ++i) o += (i ? "," : "") + dump(v.a[i]);
+      return o + "]";
+    }
+    case Value::Type::Object: {
+      std::string o = "{";
+      bool first = true;
+      for (const auto& [k, x] : v.o) { o += (first ? "" : ",") + q(k) + ":" + dump(x); first = false; }
+      return o + "}";
+    }
+  }
+  return "null";
 }
 
 }  // namespace qnxport::json
