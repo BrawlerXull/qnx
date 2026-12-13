@@ -117,8 +117,9 @@ std::vector<std::string> sdpArgv(const Config& c, const std::string& root, const
   if (c.sdpMode == "local") return {"bash", "-lc", script};
   std::error_code ec;
   const std::string abs = fs::absolute(root, ec).string();
-  return {"docker", "run", "--rm", "--platform", "linux/amd64", "-v", c.sdpVolume + ":/root", "-v", abs + ":/work", "-w", "/work",
-          c.sdpImage, "bash", "-lc", script};
+  // QNX licence activation is bound to the host identity: keep hostname and MAC stable across runs.
+  return {"docker", "run", "--rm", "--platform", "linux/amd64", "--hostname", "qnxport-sdp", "--mac-address", "02:42:ac:11:00:42",
+          "-v", c.sdpVolume + ":/root", "-v", abs + ":/work", "-w", "/work", c.sdpImage, "bash", "-lc", script};
 }
 
 static std::vector<std::string> sshOpts() {
