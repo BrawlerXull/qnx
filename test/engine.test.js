@@ -193,6 +193,43 @@ test('project: dependencies that qnx-ports already ported', () => {
   fs.rmSync(d, { recursive: true });
 });
 
+test('lsp: diagnostics as you type and the engine fixes as quick fixes', async () => {
+  const { spawn } = require('child_process');
+  const p = spawn(BIN, ['lsp']);
+  let buf = Buffer.alloc(0);
+  const msgs = [], waiters = [];
+  p.stdout.on('data', d => {
+    buf = Buffer.concat([buf, d]);
+    for (;;) {
+      const h = buf.indexOf('\r\n\r\n');
+      if (h < 0) break;
+      const n = +/Content-Length: (\d+)/i.exec(buf.slice(0, h).toString())[1];
+      if (buf.length < h + 4 + n) break;
+      msgs.push(JSON.parse(buf.slice(h + 4, h + 4 + n).toString()));
+      buf = buf.slice(h + 4 + n);
+      waiters.splice(0).forEach(w => w());
+    }
+  });
+  const send = o => { const b = JSON.stringify({ jsonrpc: '2.0', ...o }); p.stdin.write(`Content-Length: ${Buffer.byteLength(b)}\r\n\r\n${b}`); };
+  const until = async pred => { for (;;) { const m = msgs.find(pred); if (m) return m; await new Promise(r => waiters.push(r)); } };
+  const uri = 'file:///tmp/a%20b/x.c';
+  send({ id: 1, method: 'initialize', params: {} });
+  assert.strictEqual((await until(m => m.id === 1)).result.capabilities.textDocumentSync.change, 1);
+  send({ method: 'textDocument/didOpen', params: { textDocument: { uri, languageId: 'c', version: 1, text: '// é\n#include <sys/epoll.h>\nint t = CLOCK_BOOTTIME;\n' } } });
+  const pub = await until(m => m.method === 'textDocument/publishDiagnostics');
+  assert.deepStrictEqual(pub.params.diagnostics.map(d => [d.code, d.severity, d.range.start.line, d.range.start.character]),
+    [['QP002', 1, 1, 10], ['QP043', 1, 2, 8]]);
+  send({ id: 2, method: 'textDocument/codeAction', params: { textDocument: { uri }, range: pub.params.diagnostics[1].range, context: { diagnostics: pub.params.diagnostics } } });
+  const actions = (await until(m => m.id === 2)).result;
+  assert.deepStrictEqual(actions.map(a => [a.title, a.edit.changes[uri][0].newText]), [['Use CLOCK_MONOTONIC', 'CLOCK_MONOTONIC']]);
+  send({ method: 'textDocument/didChange', params: { textDocument: { uri, version: 2 }, contentChanges: [{ text: 'int ok;\n' }] } });
+  await until(m => m.method === 'textDocument/publishDiagnostics' && m.params.diagnostics.length === 0);
+  send({ id: 3, method: 'shutdown' });
+  await until(m => m.id === 3);
+  send({ method: 'exit' });
+  assert.strictEqual(await new Promise(r => p.on('exit', r)), 0);
+});
+
 test('.qnxportignore excludes paths', () => {
   const fs = require('fs'), os = require('os');
   const d = fs.mkdtempSync(path.join(os.tmpdir(), 'qp-'));

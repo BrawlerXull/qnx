@@ -19,6 +19,7 @@
 #include <unordered_map>
 #include <vector>
 
+#include "lsp.hpp"
 #include "mcp.hpp"
 #include "output.hpp"
 #include "scanner.hpp"
@@ -55,6 +56,7 @@ BUILD & RUN
 
 AI AGENTS
   mcp               Model Context Protocol server on stdio (scan, fix, build, run on QNX)
+  lsp               Language Server Protocol on stdio: diagnostics + quick fixes in any LSP editor
 
 QNX TARGET (QEMU)
   target image|up|status|ssh|log|down   A QNX 8.0 VM on localhost:2222 (qnxport target help)
@@ -597,6 +599,7 @@ int main(int argc, char** argv) {
     try { return cmdTarget(argc, argv); } catch (const std::exception& e) { std::fprintf(stderr, "qnxport: %s\n", e.what()); return 2; }
   }
   if (argc > 1 && std::strcmp(argv[1], "mcp") == 0) return runMcp(argv[0]);
+  if (argc > 1 && std::strcmp(argv[1], "lsp") == 0) return runLsp();
   Args a = parseArgs(argc, argv);
   if (a.cmd.empty() || a.has("help") || a.cmd == "help") { std::cout << HELP; return a.cmd.empty() && !a.has("help") ? 2 : 0; }
   if (a.cmd == "version" || a.has("version")) { std::cout << "qnxport " QNXPORT_VERSION "\n"; return 0; }

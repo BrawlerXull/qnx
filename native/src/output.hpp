@@ -19,6 +19,8 @@ Readiness readiness(const ProjectScan& s);
 std::string findingJson(const Finding& f);
 std::string scanJson(const ProjectScan& s);
 std::string findingsJson(const std::vector<Finding>& f);
+/** "Rule title (compiled out on QNX)": the title with why a finding is downgraded. */
+std::string findingTitle(const Finding& f);
 std::string rulesJson();
 
 /** SARIF 2.1.0 (GitHub code scanning). */

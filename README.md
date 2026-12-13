@@ -40,9 +40,11 @@ qnxport finds all of these in one pass, tells you the QNX replacement with a lin
 
 | | |
 |---|---|
-| **CLI** (C++17, one static binary) | `scan`, `fix`, `report`, `rules`, `init`, `build`, `deploy`, `run`, `target`, `doctor`, `mcp` |
+| **CLI** (C++17, one static binary) | `scan`, `fix`, `report`, `rules`, `init`, `build`, `deploy`, `run`, `target`, `doctor`, `mcp`, `lsp` |
 | **VS Code extension** | diagnostics as you type, from the same C++ engine compiled to WebAssembly (no server, no Python, nothing to install), quick fixes, error and warning counts in the status bar, and build/run commands |
 | **GitHub Action** | `uses: BrawlerXull/qnx@main`: SARIF into code scanning, a job summary, and a severity gate |
+| **Any other editor** | `qnxport lsp`: a Language Server for Neovim, Helix, Emacs, Sublime Text, Kate and CLion ([setup](docs/EDITORS.md)) |
+| **Already ported?** | `scan` and `report` name the dependencies (and the project itself) that already have a QNX recipe in [qnx-ports/build-files](https://github.com/qnx-ports/build-files), so you reuse them instead of porting them again |
 | **MCP server** | `qnxport mcp`: 11 tools so Claude Code, Cursor and other agents can scan, fix, build and run on QNX |
 | **QNX target** | `qnxport target up` builds a QNX 8.0 image with `mkqnximage` and boots it in QEMU; deploy and run work with no further setup |
 | **Playground** | [`docs/playground/`](docs/playground/index.html): paste C/C++ in a browser and see QNX findings and apply fixes, with the WebAssembly engine running locally in the page |
@@ -126,6 +128,11 @@ steps:
 
 Findings appear in the Security tab and the job summary. The SARIF includes `fixes`.
 
+### Other editors (LSP)
+
+`qnxport lsp` is a Language Server Protocol server running the same engine: diagnostics and quick fixes in Neovim, Helix,
+Emacs, Sublime Text, Kate and CLion (via LSP4IJ). Setup for each: [docs/EDITORS.md](docs/EDITORS.md).
+
 ### AI agents (MCP)
 
 `.mcp.json` in this repo registers the server for Claude Code. For other clients, run `qnxport mcp` on stdio. The tools are `qnx_scan`, `qnx_check_code`, `qnx_explain_rule`, `qnx_list_rules`, `qnx_fix`, `qnx_report`, `qnx_build`, `qnx_run`, `qnx_target`, `qnx_target_exec` and `qnx_doctor`. With them, an agent can take a project from "doesn't build" to "running on QNX" and check its own work on the target (`pidin`, `slog2info`).
@@ -138,7 +145,7 @@ Findings appear in the Security tab and the job summary. The SARIF includes `fix
 | Technical depth | the C++ engine (`native/src/analyzer.cpp`): lexer, three-valued preprocessor, feature-check and platform-file inference; one engine shipped as native, WebAssembly and QNX binaries |
 | Use of QNX technology | QNX SDP 8.0 (qcc, `mkqnximage`, QNX 8.0 kernel in QEMU, `io-sock`), rules for QNX 4/6/7 → 8.0 migration (PCI server API, QNX 4 API, dropped 32-bit targets), advice that points at QNX primitives (`ionotify`, pulses, `name_attach`, `SYSPAGE_ENTRY`, slog2) |
 | Accuracy | [docs/VERIFIED.md](docs/VERIFIED.md): 227 compile, link and run-time checks against SDP 8.0; results on curl, redis, libuv, nginx, systemd and Valkey above; 139 tests (`npm test`) |
-| Developer experience | VS Code as-you-type diagnostics, `fix` with git-applyable diffs, HTML report, GitHub code scanning, MCP for agents |
+| Developer experience | VS Code as-you-type diagnostics, an LSP server for every other editor, "already ported" pointers to qnx-ports recipes, `fix` with git-applyable diffs, HTML report, GitHub code scanning, MCP for agents |
 | Tutorial | [docs/CODELAB.md](docs/CODELAB.md) |
 | Real port | [examples/valkey](examples/valkey): Valkey 9.2.2 (the Redis fork) built with qcc and serving `GET`/`SET`/Lua/`BGSAVE` on QNX 8.0. Every problem qnxport missed became a verified rule (QP083–QP091). Also [examples/codelab](examples/codelab) |
 

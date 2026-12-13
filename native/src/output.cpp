@@ -43,6 +43,8 @@ static std::string title(const Finding& f) {
   return t;
 }
 
+std::string findingTitle(const Finding& f) { return title(f); }
+
 std::string findingJson(const Finding& f) {
   std::string o = "{\"ruleId\":" + q(f.rule->id) + ",\"severity\":" + q(severityName(f.severity)) + ",\"kind\":" + q(kindName(f.rule->kind)) +
                   ",\"title\":" + q(title(f)) + ",\"suggestion\":" + q(f.rule->suggestion);
