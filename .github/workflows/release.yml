@@ -15,15 +15,18 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { os: ubuntu-24.04, name: linux-x86_64, ldflags: "-static -s" }
-          - { os: ubuntu-24.04-arm, name: linux-aarch64, ldflags: "-static -s" }
-          - { os: macos-14, name: macos-arm64, ldflags: "" }
-          - { os: macos-13, name: macos-x86_64, ldflags: "" }
+          - { os: ubuntu-24.04, name: linux-x86_64, cxx: "c++", ldflags: "-static -s" }
+          - { os: ubuntu-24.04-arm, name: linux-aarch64, cxx: "c++", ldflags: "-static -s" }
+          - { os: macos-latest, name: macos-arm64, cxx: "c++ -arch arm64", ldflags: "" }
+          - { os: macos-latest, name: macos-x86_64, cxx: "c++ -arch x86_64", ldflags: "" }
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
-      - run: make -C native LDFLAGS="${{ matrix.ldflags }}"
-      - run: native/build/qnxport --version && native/build/qnxport scan test/fixtures/linuxy --format=json > /dev/null || [ $? -eq 1 ]
+      - run: make -C native CXX="${{ matrix.cxx }}" LDFLAGS="${{ matrix.ldflags }}"
+      - run: file native/build/qnxport
+      # the x86_64 macOS binary is cross-built on the arm64 runner: checked by `file` above, not run
+      - if: matrix.name != 'macos-x86_64'
+        run: native/build/qnxport --version && { native/build/qnxport scan test/fixtures/linuxy --format=json > /dev/null || [ $? -eq 1 ]; }
       - run: |
           mkdir -p dist/qnxport
           cp native/build/qnxport README.md LICENSE dist/qnxport/

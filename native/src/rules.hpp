@@ -164,6 +164,11 @@ inline constexpr Rule RULES[] = {
   {"QP066", Kind::Build, Severity::Error, "Target or C++ variant that QNX 8.0 dropped",
    "QNX 8.0 builds for aarch64le and x86_64 only (qcc -Vgcc_ntoaarch64le / -Vgcc_ntox86_64): the 32-bit targets (armv7, x86) are gone, "
    "and so is the Dinkum C++ library (_cpp variants). Use _cxx (LLVM libc++) or _gpp (GNU libstdc++).", "", false},
+  {"QP067", Kind::Build, Severity::Warning, "Configure check fails on QNX: the function is in libsocket",
+   "On QNX the socket API (recvmsg, getaddrinfo, inet_pton, getifaddrs, ...) is in libsocket, not libc. A configure check that "
+   "links without it fails, and the feature behind it is silently switched off. CMake: `list(APPEND CMAKE_REQUIRED_LIBRARIES socket)` "
+   "on QNX before the checks; autotools: `AC_SEARCH_LIBS([socket], [socket])` first; meson: pass `dependencies: cc.find_library('socket')`.",
+   "", true},
   // ---------------------------------------------------------------- builds, but behaves differently at run time
   {"QP070", Kind::Flag, Severity::Warning, "sysconf(_SC_PHYS_PAGES) returns -1 on QNX",
    "_SC_PHYS_PAGES and _SC_AVPHYS_PAGES compile on QNX 8.0, but sysconf() returns -1 for them. Total RAM: sum the \"ram\" entries of "

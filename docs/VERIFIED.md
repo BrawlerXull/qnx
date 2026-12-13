@@ -8,7 +8,7 @@ cc: targets available in /root/qnx800/host/linux/x86_64/etc/qcc:
 	12.2.0,gcc_ntoaarch64le
 ```
 
-**197 / 197 probes match the rules.**
+**203 / 203 probes match the rules.**
 
 | Rule | Probe | Result on QNX 8.0 |
 |---|---|---|
@@ -191,6 +191,12 @@ cc: targets available in /root/qnx800/host/linux/x86_64/etc/qcc:
 | QP004 | `get_phys_pages() in any library` | ✅ absent on QNX |
 | QP070 | `sysconf(_SC_PHYS_PAGES) compiles` | ℹ️ exists |
 | advice | `dprintf()` | ✅ available |
+| QP067 | `recvmsg() linked without -lsocket` | ✅ absent on QNX |
+| QP067 | `getifaddrs() linked without -lsocket` | ✅ absent on QNX |
+| QP067 | `inet_pton() linked without -lsocket` | ✅ absent on QNX |
+| QP067 | `getaddrinfo() linked without -lsocket` | ✅ absent on QNX |
+| QP067 | `recvmsg() linked with -lsocket` | ✅ available |
+| QP067 | `getifaddrs() linked with -lsocket` | ✅ available |
 | QP083 | `#define _XOPEN_SOURCE (no value)` | ✅ absent on QNX |
 | QP083 | `#define _XOPEN_SOURCE 1` | ✅ absent on QNX |
 | QP083 | `#define _XOPEN_SOURCE 700` | ✅ available |

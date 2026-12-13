@@ -124,6 +124,80 @@ std::pair<size_t, size_t> droppedTarget(const std::string& line) {
 
 struct LibUse { const FileResult* user = nullptr; std::string file; int line = -1; };
 
+/** Functions QNX keeps in libsocket (each checked with qcc: links with -lsocket, not without). */
+bool inLibsocket(const std::string& fn) {
+  static const std::unordered_set<std::string> s = {
+      "socket", "bind", "connect", "accept", "accept4", "listen", "recv", "recvmsg", "recvfrom", "recvmmsg", "send", "sendmsg",
+      "sendto", "sendmmsg", "getaddrinfo", "getnameinfo", "freeaddrinfo", "gai_strerror", "gethostbyname", "gethostbyname_r",
+      "gethostbyaddr", "inet_pton", "inet_ntop", "inet_aton", "inet_addr", "inet_ntoa", "setsockopt", "getsockopt", "socketpair",
+      "getifaddrs", "if_nametoindex", "if_indextoname", "shutdown", "getpeername", "getsockname", "getservbyname", "getprotobyname"};
+  return s.count(fn) > 0;
+}
+
+/** QP067: configure-time checks for libsocket functions that will fail on QNX and switch a feature off. */
+void silentChecks(const std::vector<BuildFile>& files, std::vector<Finding>& out) {
+  auto lower = [](std::string t) { for (auto& c : t) c = char(std::tolower(static_cast<unsigned char>(c))); return t; };
+  // Anywhere in the project: socket already added to the checks' link line?
+  for (const auto& b : files) {
+    std::istringstream in(b.text);
+    for (std::string l; std::getline(in, l);) {
+      const std::string lw = lower(l);
+      if ((lw.find("cmake_required_libraries") != std::string::npos || lw.find("ac_search_libs") != std::string::npos ||
+           lw.find("ac_check_lib") != std::string::npos || lw.find("find_library") != std::string::npos) && containsWord(l, "socket"))
+        return;
+    }
+  }
+  for (const auto& b : files) {
+    const std::string t = lower(b.text);
+    std::vector<std::pair<size_t, std::string>> hit;  // (offset, function)
+    size_t first = std::string::npos;
+    for (std::string_view fn : {"check_function_exists", "check_symbol_exists", "check_cxx_symbol_exists", "ac_check_funcs",
+                                "ac_check_func", "ac_replace_funcs", "has_function"}) {
+      for (size_t p = t.find(fn); p != std::string::npos; p = t.find(fn, p + 1)) {
+        if (p > 0 && (std::isalnum(static_cast<unsigned char>(t[p - 1])) || t[p - 1] == '_')) continue;
+        size_t q = p + fn.size();
+        while (q < t.size() && (t[q] == ' ' || t[q] == '\t')) ++q;
+        if (q >= t.size() || t[q] != '(') continue;
+        // the first argument: one name, or a bracketed / spaced list (AC_CHECK_FUNCS([recvmsg sendmsg]))
+        size_t e = q + 1;
+        const bool list = fn.substr(0, 3) == "ac_";
+        while (e < t.size() && t[e] != ')' && (list || (t[e] != ',' && t[e] != ' ' && t[e] != '\t' && t[e] != '\n')) && t[e] != ',') ++e;
+        std::string arg = b.text.substr(q + 1, e - q - 1), w;
+        for (size_t i = 0; i <= arg.size(); ++i) {
+          const char c = i < arg.size() ? arg[i] : ' ';
+          if (std::isalnum(static_cast<unsigned char>(c)) || c == '_') { w += c; continue; }
+          if (!w.empty() && inLibsocket(w) &&
+              std::none_of(hit.begin(), hit.end(), [&](const auto& h) { return h.second == w; })) {
+            hit.emplace_back(p, w);
+            if (first == std::string::npos || p < first) first = p;
+          }
+          w.clear();
+        }
+      }
+    }
+    if (hit.empty()) continue;
+    const int line = int(std::count(b.text.begin(), b.text.begin() + long(first), '\n'));
+    const size_t ls = b.text.rfind('\n', first == 0 ? 0 : first - 1);
+    const size_t lineStart = (first == 0 || ls == std::string::npos) ? 0 : ls + 1;
+    out.push_back(buildFinding("QP067", b.rel, line, int(first - lineStart), 1));
+    std::stable_sort(hit.begin(), hit.end());
+    std::string names;
+    for (size_t i = 0; i < hit.size(); ++i) names += (i ? ", " : "") + hit[i].second;
+    out.back().note = "checked here without libsocket: " + names;
+    const bool cmake = b.name == "CMakeLists.txt" || (b.name.size() > 6 && b.name.compare(b.name.size() - 6, 6, ".cmake") == 0);
+    if (cmake) {
+      Fix x;
+      x.label = "Add libsocket to CMake's checks on QNX";
+      x.file = b.rel;
+      x.begin = x.end = lineStart;
+      x.line = x.endLine = line;
+      x.col = x.endCol = 0;
+      x.text = "if(CMAKE_SYSTEM_NAME STREQUAL \"QNX\")\n  list(APPEND CMAKE_REQUIRED_LIBRARIES socket)\nendif()\n";
+      out.back().fixes.push_back(std::move(x));
+    }
+  }
+}
+
 void buildRules(const std::vector<BuildFile>& files, const FileResult* socketUser, const std::string& socketFile, const LibUse& inotify,
                 std::vector<Finding>& out) {
   // QP065: inotify used but libfsnotify never linked
@@ -144,6 +218,7 @@ void buildRules(const std::vector<BuildFile>& files, const FileResult* socketUse
       cmakeLinkFix(files, "socket", out.back());
     }
   }
+  silentChecks(files, out);
   for (const auto& b : files) {
     if (b.name == "config.sub") {  // QP063
       if (b.text.find("nto-qnx") == std::string::npos && b.text.find("qnx") == std::string::npos)

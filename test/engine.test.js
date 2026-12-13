@@ -256,6 +256,24 @@ test('init --qnx-ports: a recipe in the qnx-ports/build-files layout, with the f
   fs.rmSync(d, { recursive: true });
 });
 
+test('project: configure checks for libsocket functions fail on QNX (silent feature loss)', () => {
+  const fs = require('fs'), os = require('os');
+  const d = fs.mkdtempSync(path.join(os.tmpdir(), 'qp-'));
+  fs.writeFileSync(path.join(d, 'CMakeLists.txt'),
+    'project(n C)\ninclude(CheckSymbolExists)\ncheck_symbol_exists(recvmsg "sys/socket.h" HAVE_RECVMSG)\ncheck_function_exists(getifaddrs HAVE_IFADDRS)\n');
+  fs.writeFileSync(path.join(d, 'configure.ac'), 'AC_INIT([n],[1])\nAC_CHECK_FUNCS([strlcpy inet_pton])\n');
+  fs.writeFileSync(path.join(d, 'a.c'), 'int x;\n');
+  const f = nativeScanDir(d).findings.filter(x => x.ruleId === 'QP067');
+  assert.deepStrictEqual(f.map(x => `${x.file}:${x.line + 1}:${x.note}`),
+    ['CMakeLists.txt:3:checked here without libsocket: recvmsg, getifaddrs', 'configure.ac:2:checked here without libsocket: inet_pton']);
+  const diff = execFileSync(BIN, ['fix', d]).toString();
+  assert.match(diff, /\+  list\(APPEND CMAKE_REQUIRED_LIBRARIES socket\)/);
+  // already handled anywhere in the project: quiet
+  fs.writeFileSync(path.join(d, 'qnx.cmake'), 'list(APPEND CMAKE_REQUIRED_LIBRARIES socket)\n');
+  assert.deepStrictEqual(nativeScanDir(d).findings.filter(x => x.ruleId === 'QP067'), []);
+  fs.rmSync(d, { recursive: true });
+});
+
 test('.qnxportignore excludes paths', () => {
   const fs = require('fs'), os = require('os');
   const d = fs.mkdtempSync(path.join(os.tmpdir(), 'qp-'));

@@ -230,6 +230,13 @@ PROBES = [
     ("QP004", "missing", "get_phys_pages() in any library", linked("get_phys_pages")),
     ("QP070", "check", "sysconf(_SC_PHYS_PAGES) compiles", sym(["unistd.h"], "(void)sysconf(_SC_PHYS_PAGES)")),
     ("advice", "present", "dprintf()", call(["stdio.h"], "dprintf")),
+    # ---------------------------------------------------------------- configure checks that link without libsocket (QP067)
+    ("QP067", "missing", "recvmsg() linked without -lsocket", linked("recvmsg")),
+    ("QP067", "missing", "getifaddrs() linked without -lsocket", linked("getifaddrs")),
+    ("QP067", "missing", "inet_pton() linked without -lsocket", linked("inet_pton")),
+    ("QP067", "missing", "getaddrinfo() linked without -lsocket", linked("getaddrinfo")),
+    ("QP067", "present", "recvmsg() linked with -lsocket", linked("recvmsg"), {"libs": ["-lsocket"]}),
+    ("QP067", "present", "getifaddrs() linked with -lsocket", linked("getifaddrs"), {"libs": ["-lsocket"]}),
     # ---------------------------------------------------------------- found porting Valkey 9.2 (examples/valkey)
     ("QP083", "missing", "#define _XOPEN_SOURCE (no value)", "#define _XOPEN_SOURCE\n" + inc("stdio.h")),
     ("QP083", "missing", "#define _XOPEN_SOURCE 1", "#define _XOPEN_SOURCE 1\n" + inc("stdio.h")),
