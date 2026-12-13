@@ -68,6 +68,41 @@ Finding buildFinding(const char* id, const std::string& file, int line, int col,
   return f;
 }
 
+/** Insert `link_libraries(<lib>)` for QNX right after project() in the top-level CMakeLists.txt. */
+void cmakeLinkFix(const std::vector<BuildFile>& files, const char* lib, Finding& f) {
+  for (const auto& b : files) {
+    if (b.rel != "CMakeLists.txt") continue;
+    const std::string& t = b.text;
+    size_t p = std::string::npos;
+    for (size_t q = 0; (q = t.find("project", q)) != std::string::npos; q += 7) {
+      size_t k = q + 7;
+      while (k < t.size() && (t[k] == ' ' || t[k] == '\t')) ++k;
+      if (k < t.size() && t[k] == '(' && wordAt(t, q, 7)) { p = k; break; }
+    }
+    if (p == std::string::npos) return;
+    int depth = 0;
+    size_t e = p;
+    for (; e < t.size(); ++e) {
+      if (t[e] == '(') ++depth;
+      else if (t[e] == ')' && --depth == 0) break;
+    }
+    if (e >= t.size()) return;
+    size_t nl = t.find('\n', e);
+    const bool eof = nl == std::string::npos;
+    size_t at = eof ? t.size() : nl + 1;
+    Fix x;
+    x.label = std::string("Link ") + lib + " on QNX (CMakeLists.txt)";
+    x.file = b.rel;
+    x.begin = x.end = at;
+    x.line = x.endLine = int(std::count(t.begin(), t.begin() + long(at), '\n'));
+    const size_t lineStart = at == 0 ? 0 : (t.rfind('\n', at - 1) == std::string::npos ? 0 : t.rfind('\n', at - 1) + 1);
+    x.col = x.endCol = eof ? int(at - lineStart) : 0;
+    x.text = std::string(eof ? "\n" : "") + "if(CMAKE_SYSTEM_NAME STREQUAL \"QNX\")\n  link_libraries(" + lib + ")\nendif()\n";
+    f.fixes.push_back(std::move(x));
+    return;
+  }
+}
+
 struct LibUse { const FileResult* user = nullptr; std::string file; int line = -1; };
 
 void buildRules(const std::vector<BuildFile>& files, const FileResult* socketUser, const std::string& socketFile, const LibUse& inotify,
@@ -75,14 +110,20 @@ void buildRules(const std::vector<BuildFile>& files, const FileResult* socketUse
   // QP065: inotify used but libfsnotify never linked
   if (inotify.user && !files.empty()) {
     bool linked = std::any_of(files.begin(), files.end(), [](const BuildFile& b) { return b.text.find("fsnotify") != std::string::npos; });
-    if (!linked) out.push_back(buildFinding("QP065", inotify.file, inotify.line, 0, 1));
+    if (!linked) {
+      out.push_back(buildFinding("QP065", inotify.file, inotify.line, 0, 1));
+      cmakeLinkFix(files, "fsnotify", out.back());
+    }
   }
   // QP060: sockets used but libsocket never linked
   if (socketUser && !files.empty()) {
     bool linked = std::any_of(files.begin(), files.end(), [](const BuildFile& b) {
       return b.name != "config.sub" && (b.text.find("-lsocket") != std::string::npos || containsWord(b.text, "socket"));
     });
-    if (!linked) out.push_back(buildFinding("QP060", socketFile, socketUser->socketIncludeLine, 0, 1));
+    if (!linked) {
+      out.push_back(buildFinding("QP060", socketFile, socketUser->socketIncludeLine, 0, 1));
+      cmakeLinkFix(files, "socket", out.back());
+    }
   }
   for (const auto& b : files) {
     if (b.name == "config.sub") {  // QP063

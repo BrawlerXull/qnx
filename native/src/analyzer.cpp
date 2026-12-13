@@ -55,6 +55,14 @@ const std::unordered_map<std::string_view, const char*>& flagRules() {
   return m;
 }
 
+/** Drop-in QNX clock for a Linux-only clock id, or null when there is none. */
+const char* clockReplacement(std::string_view id) {
+  if (id == "CLOCK_MONOTONIC_RAW" || id == "CLOCK_BOOTTIME" || id == "CLOCK_MONOTONIC_COARSE" || id == "CLOCK_BOOTTIME_ALARM")
+    return "CLOCK_MONOTONIC";
+  if (id == "CLOCK_REALTIME_COARSE" || id == "CLOCK_REALTIME_ALARM") return "CLOCK_REALTIME";
+  return nullptr;
+}
+
 // Macros that are certainly NOT defined when compiling for QNX.
 const std::unordered_set<std::string_view>& qnxUndefinedOs() {
   static const std::unordered_set<std::string_view> s = {
@@ -353,6 +361,9 @@ class Analyzer {
     // QP044: socket calls in a file that never includes <sys/socket.h> itself.
     if (socketCallPos_ != std::string_view::npos && !includesSysSocket_) {
       add(R("QP044"), socketCallPos_, socketCallLen_);
+      const bool atEof = includeInsertPos_ == text_.size() && !text_.empty() && text_.back() != '\n';
+      fix("Add #include <sys/socket.h>", includeInsertPos_, includeInsertPos_,
+          std::string(atEof ? "\n" : "") + "#include <sys/socket.h>\n");
       if (hasLocalIncludes_) {  // it may arrive through a project header: lower confidence
         res_.findings.back().severity = Severity::Info;
         res_.findings.back().note = "this file includes project headers; check whether one of them includes <sys/socket.h>";
@@ -367,6 +378,7 @@ class Analyzer {
         f.why = Why::PlatformFile;
         f.severity = Severity::Info;
         f.note = "file name marks it as " + w + "-specific; build systems normally compile it only for that platform";
+        f.fixes.clear();
       }
     }
     return std::move(res_);
@@ -383,6 +395,8 @@ class Analyzer {
   bool inDefine_ = false;
   bool includesSysSocket_ = false;
   bool hasLocalIncludes_ = false;
+  size_t includeInsertPos_ = 0;
+  size_t includeDepth_ = size_t(-1);
   size_t socketCallPos_ = std::string_view::npos, socketCallLen_ = 0;
   FileResult res_;
 
@@ -449,6 +463,21 @@ class Analyzer {
     res_.findings.push_back(std::move(f));
   }
 
+  /** Attach a fix to the finding just added (never to compiled-out code). */
+  void fix(std::string label, size_t b, size_t e, std::string text) {
+    if (res_.findings.empty() || res_.findings.back().inactive) return;
+    Fix x;
+    x.label = std::move(label);
+    x.begin = b;
+    x.end = e;
+    x.line = lines_.line(b);
+    x.col = lines_.col(b);
+    x.endLine = lines_.line(e);
+    x.endCol = lines_.col(e);
+    x.text = std::move(text);
+    res_.findings.back().fixes.push_back(std::move(x));
+  }
+
   // `sun_path` used with the Linux size 108 in the same statement.
   void sunPath(size_t k) {
     for (size_t m = k; m < toks_.size() && m < k + 24; ++m) {
@@ -486,6 +515,7 @@ class Analyzer {
           else if (t.text == "sun_path") sunPath(k);
         } else if (auto f = flagRules().find(t.text); f != flagRules().end()) {
           add(R(f->second), t.pos, t.text.size());
+          if (const char* rep = clockReplacement(t.text)) fix(std::string("Use ") + rep, t.pos, t.pos + t.text.size(), rep);
         }
       } else if (t.kind == Tok::String) {
         const size_t q = t.text.find('"');  // skips any u8/L/u/U prefix
@@ -557,7 +587,16 @@ class Analyzer {
     } else if (name == "include" || name == "include_next" || name == "import") {
       if (cb < end && toks_[cb].kind == Tok::HeaderName) {
         const Token& h = toks_[cb];
-        if (const Rule* r = matchInclude(h.text)) add(r, h.pos, h.text.size());
+        if (const Rule* r = matchInclude(h.text)) {
+          add(r, h.pos, h.text.size());
+          if (r->id == std::string_view("QP007")) fix("Include <sys/statvfs.h>", h.pos, h.pos + h.text.size(), "sys/statvfs.h");
+        }
+        // A missing #include goes after the last active one at the shallowest nesting (header guards count as one level).
+        if (state() != Tri::F && stack_.size() <= includeDepth_) {
+          includeDepth_ = stack_.size();
+          size_t nl = text_.find('\n', h.pos);
+          includeInsertPos_ = nl == std::string_view::npos ? text_.size() : nl + 1;
+        }
         if (h.text == "sys/socket.h") includesSysSocket_ = true;
         if (h.pos > 0 && text_[h.pos - 1] == '"') hasLocalIncludes_ = true;
         if (h.text == "sys/inotify.h" && state() != Tri::F && res_.inotifyIncludeLine < 0) res_.inotifyIncludeLine = lines_.line(h.pos);

@@ -163,3 +163,38 @@ test('every rule has an id, title, suggestion and a unique id', () => {
   }
   assert.ok(rules.length >= 50);
 });
+
+test('fix: diff applies with git, --write is idempotent and clears the errors', () => {
+  const fs = require('fs'), os = require('os');
+  const d = fs.mkdtempSync(path.join(os.tmpdir(), 'qp-'));
+  fs.writeFileSync(path.join(d, 'CMakeLists.txt'), 'cmake_minimum_required(VERSION 3.16)\nproject(demo\n  LANGUAGES C)\nadd_executable(demo main.c)\n');
+  fs.writeFileSync(path.join(d, 'main.c'), [
+    '#ifndef DEMO_H', '#include <time.h>', '#include <sys/vfs.h>', '#include <netinet/in.h>', '',
+    'int main(void) {', '  struct timespec ts;', '  clock_gettime(CLOCK_BOOTTIME, &ts);',
+    '#ifdef CLOCK_MONOTONIC_RAW', '  clock_gettime(CLOCK_MONOTONIC_RAW, &ts);', '#endif',
+    '  return socket(AF_INET, SOCK_STREAM, 0);', '}', '#endif', ''].join('\n'));
+  const diff = execFileSync(BIN, ['fix', d, '--no-color'], { stdio: ['ignore', 'pipe', 'ignore'] }).toString();
+  assert.match(diff, /\+#include <sys\/statvfs.h>/);
+  assert.match(diff, /\+  clock_gettime\(CLOCK_MONOTONIC, &ts\);/);
+  assert.match(diff, /\+  link_libraries\(socket\)/);
+  assert.doesNotMatch(diff, /-  clock_gettime\(CLOCK_MONOTONIC_RAW/, 'guarded code is left alone');
+  execFileSync('git', ['apply', '--check', '-'], { cwd: d, input: diff });
+
+  execFileSync(BIN, ['fix', d, '--write'], { stdio: 'ignore' });
+  const main = fs.readFileSync(path.join(d, 'main.c'), 'utf8');
+  assert.match(main, /#include <netinet\/in.h>\n#include <sys\/socket.h>\n/, 'include goes after the last one, inside the guard');
+  const after = nativeScanDir(d).findings.filter(f => f.severity !== 'info');
+  assert.deepStrictEqual(after.map(f => f.ruleId), []);
+  const again = execFileSync(BIN, ['fix', d], { stdio: ['ignore', 'pipe', 'ignore'] }).toString();
+  assert.strictEqual(again, '');
+  fs.rmSync(d, { recursive: true });
+});
+
+test('fixes are exported with editor positions (wasm) and in SARIF', { skip: SKIP_WASM }, async () => {
+  const src = 'int f(void){ struct timespec t; return clock_gettime(CLOCK_BOOTTIME, &t); }\n';
+  const w = (await wasmScanText(src, 'a.c')).find(f => f.ruleId === 'QP043');
+  assert.deepStrictEqual(w.fixes, [{ label: 'Use CLOCK_MONOTONIC', file: 'a.c', line: 0, col: src.indexOf('CLOCK_BOOTTIME'), endLine: 0, endCol: src.indexOf('CLOCK_BOOTTIME') + 14, text: 'CLOCK_MONOTONIC' }]);
+  const sarif = JSON.parse(require('child_process').spawnSync(BIN, ['scan', '--stdin', '--filename=a.c', '--format=sarif'], { input: src }).stdout.toString());
+  const r = sarif.runs[0].results.find(x => x.ruleId === 'QP043');
+  assert.strictEqual(r.fixes[0].artifactChanges[0].replacements[0].insertedContent.text, 'CLOCK_MONOTONIC');
+});

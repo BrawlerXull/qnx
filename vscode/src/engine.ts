@@ -16,6 +16,18 @@ export interface Finding {
   endCol: number;
   inactive: boolean;
   note?: string;
+  /** Mechanical edits that resolve the finding (positions are 0-based, columns in UTF-16 units). */
+  fixes?: Fix[];
+}
+
+export interface Fix {
+  label: string;
+  file: string;
+  line: number;
+  col: number;
+  endLine: number;
+  endCol: number;
+  text: string;
 }
 
 export interface Rule {

@@ -2,7 +2,7 @@ import * as vscode from 'vscode';
 import * as path from 'path';
 import * as fs from 'fs';
 import { execFile } from 'child_process';
-import { Engine, Finding } from './engine';
+import { Engine, Finding, Fix } from './engine';
 
 const SOURCE = 'qnxport';
 const SOURCE_EXT = new Set(['.c', '.h', '.cc', '.cpp', '.cxx', '.c++', '.hpp', '.hh', '.hxx', '.h++', '.inl', '.ipp', '.tcc']);
@@ -21,7 +21,10 @@ const SEVERITY: Record<Finding['severity'], vscode.DiagnosticSeverity> = {
 };
 
 // ------------------------------------------------------------------ diagnostics
-function toDiagnostic(f: Finding): vscode.Diagnostic {
+/** Engine fixes per diagnostic, with the file each one edits. */
+const FIXES = new WeakMap<vscode.Diagnostic, { uri: vscode.Uri; fix: Fix }[]>();
+
+function toDiagnostic(f: Finding, uri: vscode.Uri, rootDir?: string): vscode.Diagnostic {
   const d = new vscode.Diagnostic(
     new vscode.Range(f.line, f.col, f.line, Math.max(f.endCol, f.col + 1)),
     `${f.title}. ${f.suggestion}`,
@@ -30,6 +33,12 @@ function toDiagnostic(f: Finding): vscode.Diagnostic {
   d.source = SOURCE;
   d.code = f.docs ? { value: f.ruleId, target: vscode.Uri.parse(f.docs) } : f.ruleId;
   if (f.inactive) d.tags = [vscode.DiagnosticTag.Unnecessary];  // fades code the QNX build never sees
+  if (f.fixes?.length) {
+    FIXES.set(d, f.fixes.map(fix => ({
+      uri: fix.file === f.file || !rootDir ? uri : vscode.Uri.file(path.join(rootDir, fix.file)),
+      fix,
+    })));
+  }
   return d;
 }
 
@@ -40,7 +49,7 @@ function lint(doc: vscode.TextDocument) {
   if (!cfg().get<boolean>('enable', true) || !isSource(doc)) return;
   const showInactive = cfg().get<boolean>('showCompiledOut', true);
   const findings = engine.scan(doc.getText(), doc.fileName).filter(f => showInactive || !f.inactive);
-  diagnostics.set(doc.uri, findings.map(toDiagnostic));
+  diagnostics.set(doc.uri, findings.map(f => toDiagnostic(f, doc.uri)));
   updateStatus();
 }
 
@@ -125,7 +134,7 @@ async function scanWorkspace() {
     const byFile = new Map<string, vscode.Diagnostic[]>();
     for (const f of findings) {
       const abs = path.join(dir, f.file);
-      byFile.set(abs, [...(byFile.get(abs) ?? []), toDiagnostic(f)]);
+      byFile.set(abs, [...(byFile.get(abs) ?? []), toDiagnostic(f, vscode.Uri.file(abs), dir)]);
     }
     for (const [file, ds] of byFile) diagnostics.set(vscode.Uri.file(file), ds);
     updateStatus();
@@ -167,6 +176,15 @@ class QnxFixes implements vscode.CodeActionProvider {
       if (d.source !== SOURCE) continue;
       const id = typeof d.code === 'object' ? String(d.code.value) : String(d.code);
       const line = doc.lineAt(d.range.start.line);
+
+      for (const { uri, fix } of FIXES.get(d) ?? []) {  // exact fixes from the engine come first
+        const a = new vscode.CodeAction(fix.label, vscode.CodeActionKind.QuickFix);
+        a.diagnostics = [d];
+        a.isPreferred = true;
+        a.edit = new vscode.WorkspaceEdit();
+        a.edit.replace(uri, new vscode.Range(fix.line, fix.col, fix.endLine, fix.endCol), fix.text);
+        out.push(a);
+      }
 
       if (id === 'QP051') {
         // Insert an `#elif defined(__QNX__)` branch just before the `#else` that leads to #error.

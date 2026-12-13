@@ -3,6 +3,7 @@
 #include <sys/wait.h>
 #include <unistd.h>
 
+#include <algorithm>
 #include <chrono>
 #include <cstdio>
 #include <ctime>
@@ -12,6 +13,7 @@
 #include <iostream>
 #include <iterator>
 #include <map>
+#include <set>
 #include <sstream>
 #include <string>
 #include <unordered_map>
@@ -39,6 +41,7 @@ ANALYSIS
                       --stdin --filename=<name>             analyse one buffer from stdin
                       --threads=N  --stats  --no-color
   report [path]     Write QNX_PORTING.md (a checklist of everything to fix)
+  fix [path]        Show mechanical fixes as a unified diff     --write to apply   --rule=QP043,...
   rules [--json]    List every rule
 
 BUILD & RUN
@@ -253,6 +256,127 @@ int cmdRun(const Args& a) {
   return exec(sshArgv(c, "cd " + c.dir + " && " + c.run));
 }
 
+// ------------------------------------------------------------------ fix
+struct Edit {
+  size_t b, e;
+  std::string text;
+};
+
+/** Unified diff of `src` → `src` with `edits` applied (sorted, non-overlapping), 3 lines of context. */
+std::string unifiedDiff(const std::string& path, const std::string& src, const std::vector<Edit>& edits, bool color) {
+  std::vector<size_t> starts{0};
+  for (size_t i = 0; i < src.size(); ++i) if (src[i] == '\n' && i + 1 < src.size()) starts.push_back(i + 1);
+  const int nLines = src.empty() ? 0 : int(starts.size());
+  auto lineOf = [&](size_t pos) { return int(std::upper_bound(starts.begin(), starts.end(), pos) - starts.begin()) - 1; };
+  auto lineEnd = [&](int l) { return size_t(l) + 1 < starts.size() ? starts[size_t(l) + 1] : src.size(); };
+  auto lineText = [&](int l) {
+    std::string t = src.substr(starts[size_t(l)], lineEnd(l) - starts[size_t(l)]);
+    if (!t.empty() && t.back() == '\n') t.pop_back();
+    return t;
+  };
+  // Expand every edit to whole lines; merge edits that share lines.
+  struct Group { int from, count; std::vector<std::string> added; };
+  std::vector<Group> groups;
+  for (size_t i = 0; i < edits.size();) {
+    const bool pureInsert = edits[i].b == edits[i].e && (edits[i].b == src.size() || starts[size_t(lineOf(edits[i].b))] == edits[i].b);
+    int from = edits[i].b >= src.size() && !src.empty() && src.back() == '\n' ? nLines : lineOf(edits[i].b);
+    int to = pureInsert ? from - 1 : lineOf(std::max(edits[i].b, edits[i].e ? edits[i].e - 1 : 0));
+    size_t j = i + 1;
+    while (j < edits.size() && !pureInsert && lineOf(edits[j].b) <= to) { to = std::max(to, lineOf(std::max(edits[j].b, edits[j].e - 1))); ++j; }
+    const size_t rb = from < nLines ? starts[size_t(from)] : src.size();
+    const size_t re = to >= from ? lineEnd(to) : rb;
+    std::string region;
+    size_t cur = rb;
+    for (size_t k = i; k < j; ++k) { region += src.substr(cur, edits[k].b - cur) + edits[k].text; cur = edits[k].e; }
+    region += src.substr(cur, re - cur);
+    Group g{from, to - from + 1, {}};
+    std::istringstream ss(region);
+    for (std::string l; std::getline(ss, l);) g.added.push_back(l);
+    groups.push_back(std::move(g));
+    i = j;
+  }
+  const char *red = color ? "\x1b[31m" : "", *green = color ? "\x1b[32m" : "", *cyan = color ? "\x1b[36m" : "",
+             *bold = color ? "\x1b[1m" : "", *reset = color ? "\x1b[0m" : "";
+  std::string out = std::string(bold) + "--- a/" + path + "\n+++ b/" + path + reset + "\n";
+  int delta = 0;
+  for (size_t gi = 0; gi < groups.size();) {
+    size_t gj = gi + 1;  // hunks whose context would touch merge into one
+    while (gj < groups.size() && groups[gj].from - (groups[gj - 1].from + groups[gj - 1].count) <= 6) ++gj;
+    const int start = std::max(0, groups[gi].from - 3);
+    const int end = std::min(nLines, groups[gj - 1].from + groups[gj - 1].count + 3);
+    std::string body;
+    int oldN = 0, newN = 0, hunkDelta = 0;
+    size_t g = gi;
+    for (int l = start; l <= end; ++l) {
+      while (g < gj && groups[g].from == l) {
+        for (int k = 0; k < groups[g].count; ++k) { body += std::string(red) + "-" + lineText(l + k) + reset + "\n"; ++oldN; }
+        for (auto& s : groups[g].added) { body += std::string(green) + "+" + s + reset + "\n"; ++newN; }
+        hunkDelta += int(groups[g].added.size()) - groups[g].count;
+        l += groups[g].count;
+        ++g;
+      }
+      if (l < end) { body += " " + lineText(l) + "\n"; ++oldN; ++newN; }
+    }
+    out += std::string(cyan) + "@@ -" + std::to_string(start + 1) + "," + std::to_string(oldN) + " +" + std::to_string(start + 1 + delta) + "," +
+           std::to_string(newN) + " @@" + reset + "\n" + body;
+    delta += hunkDelta;
+    gi = gj;
+  }
+  return out;
+}
+
+int cmdFix(const Args& a) {
+  std::error_code ec;
+  if (!fs::exists(a.path, ec)) { std::fprintf(stderr, "qnxport: no such file or directory: %s\n", a.path.c_str()); return 2; }
+  const fs::path base = fs::is_regular_file(a.path, ec) ? fs::path(a.path).parent_path() : fs::path(a.path);
+  std::set<std::string> only;
+  for (std::stringstream ss(a.get("rule")); ss.good();) {
+    std::string id;
+    std::getline(ss, id, ',');
+    if (!id.empty()) only.insert(id);
+  }
+  ProjectScan scan = scanProject(a.path);
+  std::map<std::string, std::vector<std::pair<Edit, std::string>>> perFile;  // file → (edit, label)
+  for (const auto& f : scan.findings) {
+    if (f.inactive || (!only.empty() && !only.count(f.rule->id))) continue;
+    for (const auto& x : f.fixes) perFile[x.file.empty() ? f.file : x.file].push_back({{x.begin, x.end, x.text}, std::string(f.rule->id) + " " + x.label});
+  }
+  const bool write = a.has("write"), color = useColor(a);
+  int applied = 0;
+  for (auto& [file, list] : perFile) {
+    std::stable_sort(list.begin(), list.end(), [](auto& x, auto& y) { return x.first.b < y.first.b; });
+    std::string src;
+    {
+      std::ifstream in(base / file, std::ios::binary);
+      if (!in) continue;
+      src = slurp(in);
+    }
+    std::vector<Edit> edits;
+    for (auto& [e, label] : list) {
+      if (e.e > src.size() || e.b > e.e) continue;
+      if (!edits.empty() && (e.b < edits.back().e || (e.b == edits.back().b && e.text == edits.back().text))) continue;  // overlap / duplicate
+      edits.push_back(e);
+      if (write) std::printf("%s: %s\n", file.c_str(), label.c_str());
+    }
+    if (edits.empty()) continue;
+    applied += int(edits.size());
+    if (write) {
+      std::string out;
+      size_t cur = 0;
+      for (auto& e : edits) { out += src.substr(cur, e.b - cur) + e.text; cur = e.e; }
+      out += src.substr(cur);
+      if (!writeFile(base / file, out)) { std::fprintf(stderr, "qnxport: cannot write %s\n", file.c_str()); return 1; }
+    } else {
+      std::cout << unifiedDiff(file, src, edits, color);
+    }
+  }
+  if (!applied) std::fprintf(stderr, "qnxport: nothing to fix automatically\n");
+  else if (write) std::fprintf(stderr, "applied %d fix%s in %zu file%s\n", applied, applied == 1 ? "" : "es", perFile.size(), perFile.size() == 1 ? "" : "s");
+  else std::fprintf(stderr, "%d fix%s available — apply with: qnxport fix %s --write   (or pipe this diff to `git apply`)\n", applied,
+                    applied == 1 ? "" : "es", a.path.c_str());
+  return 0;
+}
+
 // ------------------------------------------------------------------ target (QNX 8.0 in QEMU)
 const char* TARGET_HELP = R"(qnxport target — a QNX 8.0 virtual target in QEMU
 
@@ -419,6 +543,7 @@ int main(int argc, char** argv) {
   try {
     if (a.cmd == "scan") return cmdScan(a);
     if (a.cmd == "report") return cmdReport(a);
+    if (a.cmd == "fix") return cmdFix(a);
     if (a.cmd == "rules") return cmdRules(a);
     if (a.cmd == "init") return cmdInit(a);
     if (a.cmd == "build") return cmdBuild(a);

@@ -137,9 +137,9 @@ inline constexpr Rule RULES[] = {
    "QNX 8.0 replaced io-pkt with io-sock. Update service names, mount points and scripts.", "", false},
   // ---------------------------------------------------------------- preprocessor
   {"QP050", Kind::Preprocessor, Severity::Info, "Linux-only branch without a QNX branch",
-   "This file has a __linux__ branch but never mentions __QNX__. Check that the fallback path builds on QNX, or add an explicit `#elif defined(__QNX__)` branch.", "", true},
+   "This file has a __linux__ branch but never mentions __QNX__. Check that the fallback path builds on QNX, or add an explicit `#elif defined(__QNX__)` branch.", "", false},
   {"QP051", Kind::Preprocessor, Severity::Error, "#error reached when building for QNX",
-   "This platform check falls through to #error on QNX (__QNX__ is defined; __linux__, __APPLE__, _WIN32 are not). Add a `defined(__QNX__)` branch.", "", true},
+   "This platform check falls through to #error on QNX (__QNX__ is defined; __linux__, __APPLE__, _WIN32 are not). Add a `defined(__QNX__)` branch.", "", false},
   {"QP044", Kind::Preprocessor, Severity::Warning, "Socket API used without <sys/socket.h>",
    "glibc pulls <sys/socket.h> in through other headers; QNX does not, so socket()/send()/recv() become implicit declarations. Include <sys/socket.h> directly.", "", true},
   // ---------------------------------------------------------------- build system

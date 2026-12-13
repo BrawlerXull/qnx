@@ -34,6 +34,16 @@ std::string findingJson(const Finding& f) {
        ",\"endCol\":" + std::to_string(f.endCol) + ",\"inactive\":" + (f.inactive ? "true" : "false") +
        (f.why == Why::PlatformFile ? ",\"why\":\"platform-file\"" : f.why == Why::Preprocessor ? ",\"why\":\"preprocessor\"" : "");
   if (!f.note.empty()) o += ",\"note\":" + q(f.note);
+  if (!f.fixes.empty()) {
+    o += ",\"fixes\":[";
+    for (size_t i = 0; i < f.fixes.size(); ++i) {
+      const Fix& x = f.fixes[i];
+      o += std::string(i ? "," : "") + "{\"label\":" + q(x.label) + ",\"file\":" + q(x.file.empty() ? f.file : x.file) +
+           ",\"line\":" + std::to_string(x.line) + ",\"col\":" + std::to_string(x.col) + ",\"endLine\":" + std::to_string(x.endLine) +
+           ",\"endCol\":" + std::to_string(x.endCol) + ",\"text\":" + q(x.text) + "}";
+    }
+    o += "]";
+  }
   return o + "}";
 }
 
@@ -81,10 +91,22 @@ std::string sarif(const ProjectScan& s) {
     results += "{\"ruleId\":" + q(f.rule->id) + ",\"level\":" + q(level[int(f.severity)]) + ",\"message\":{\"text\":" +
                q(title(f) + ". " + f.rule->suggestion) + "},\"locations\":[{\"physicalLocation\":{\"artifactLocation\":{\"uri\":" + q(f.file) +
                "},\"region\":{\"startLine\":" + std::to_string(f.line + 1) + ",\"startColumn\":" + std::to_string(f.col + 1) +
-               ",\"endColumn\":" + std::to_string(f.endCol + 1) + "}}}]}";
+               ",\"endColumn\":" + std::to_string(f.endCol + 1) + "}}}]";
+    if (!f.fixes.empty()) {  // SARIF 2.1.0 §3.55: fixes as artifact replacements (1-based lines and UTF-16 columns)
+      results += ",\"fixes\":[";
+      for (size_t i = 0; i < f.fixes.size(); ++i) {
+        const Fix& x = f.fixes[i];
+        results += std::string(i ? "," : "") + "{\"description\":{\"text\":" + q(x.label) + "},\"artifactChanges\":[{\"artifactLocation\":{\"uri\":" +
+                   q(x.file.empty() ? f.file : x.file) + "},\"replacements\":[{\"deletedRegion\":{\"startLine\":" + std::to_string(x.line + 1) +
+                   ",\"startColumn\":" + std::to_string(x.col + 1) + ",\"endLine\":" + std::to_string(x.endLine + 1) +
+                   ",\"endColumn\":" + std::to_string(x.endCol + 1) + "},\"insertedContent\":{\"text\":" + q(x.text) + "}}]}]}";
+      }
+      results += "]";
+    }
+    results += "}";
   }
   return "{\"version\":\"2.1.0\",\"$schema\":\"https://json.schemastore.org/sarif-2.1.0.json\",\"runs\":[{\"tool\":{\"driver\":{\"name\":\"qnxport\","
-         "\"informationUri\":\"https://github.com/qnxport/qnxport\",\"rules\":[" + rules + "]}},\"results\":[" + results + "]}]}";
+         "\"informationUri\":\"https://github.com/BrawlerXull/qnx\",\"rules\":[" + rules + "]}},\"results\":[" + results + "]}]}";
 }
 
 std::string markdown(const ProjectScan& s, const std::string& name) {

@@ -8,6 +8,16 @@ namespace qnxport {
 
 enum class Why : unsigned char { None, Preprocessor, PlatformFile };
 
+/** A mechanical edit that resolves a finding (`qnxport fix`, editor quick fixes). */
+struct Fix {
+  std::string label;
+  std::string file;              // file to edit; empty = the finding's file
+  size_t begin = 0, end = 0;     // byte range in that file (begin == end: insertion)
+  int line = 0, col = 0;         // the same range in editor coordinates (0-based, UTF-16 columns)
+  int endLine = 0, endCol = 0;
+  std::string text;              // replacement
+};
+
 struct Finding {
   const Rule* rule;
   Severity severity;
@@ -19,6 +29,7 @@ struct Finding {
   bool inactive = false;
   Why why = Why::None;
   std::string note;  // extra context, e.g. the #error message
+  std::vector<Fix> fixes;
 };
 
 struct FileResult {
