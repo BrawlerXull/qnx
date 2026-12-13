@@ -86,6 +86,18 @@ const CASES = [
   ['QNX 4 code under !__QNXNTO__ is compiled out', '#if defined(__QNX__) && !defined(__QNXNTO__)\n#include <sys/kernel.h>\n#endif\n', ['2:QP081:info']],
   ['io-pkt drivers in strings', 'char *d = "devnp-e1000.so";\n', ['1:QP049:warning']],
     ['<sys/syscall.h> and sysinfo()/get_nprocs() calls', '#include <sys/syscall.h>\nint n = get_nprocs();\nsysinfo(&si);\n', ['1:QP020:error', '2:QP004:error', '3:QP004:error']],
+  // Found porting Valkey 9.2 (examples/valkey)
+  ['_XOPEN_SOURCE with no value; strict macro hides QNX extensions', '#define _XOPEN_SOURCE\n', ['1:QP090:info', '1:QP083:error']],
+  ['_XOPEN_SOURCE 700 with _QNX_SOURCE is fine', '#define _XOPEN_SOURCE 700\n#define _QNX_SOURCE\n', []],
+  ['IOV_MAX, struct timezone, FD_SETSIZE, bzero', 'struct iovec v[IOV_MAX];\nstruct timezone tz;\nint ok = n < FD_SETSIZE;\nvoid z(char *p) { bzero(p, 4); }\n',
+    ['1:QP084:error', '2:QP088:warning', '3:QP089:warning', '4:QP086:warning']],
+  ['own FD_SETSIZE is respected', '#define FD_SETSIZE 4096\nint ok = n < FD_SETSIZE;\n', []],
+  ['names QNX headers already use', 'struct malloc_stats { int n; };\nstatic unsigned bswap32(unsigned x) { return x; }\nunsigned y = bswap32(1);\n',
+    ['1:QP085:error', '2:QP085:error']],
+  ['MIN() relied on from <sys/param.h>', '#include <sys/param.h>\nint m = MIN(1, 2);\n', ['2:QP087:warning']],
+  ['MIN() defined locally', '#include <sys/param.h>\n#define MIN(a,b) ((a)<(b)?(a):(b))\nint m = MIN(1, 2);\n', []],
+  ['fork() with a mutex held', 'void d(void) { pthread_mutex_lock(&m); if (fork() == 0) {} }\n', ['1:QP091:warning']],
+  ['fork() with pthread_atfork() handlers', 'void d(void) { pthread_atfork(a, b, c); pthread_mutex_lock(&m); fork(); }\n', []],
   ['sysconf(_SC_PHYS_PAGES) builds but returns -1 on QNX', 'long p = sysconf(_SC_PHYS_PAGES);\n#ifdef _SC_PHYS_PAGES\n#endif\n', ['1:QP070:warning']],
     ['system headers alone do not', '#include <stdio.h>\n#include <netinet/in.h>\nint s = socket(AF_INET, SOCK_STREAM, 0);\n', ['3:QP044:warning']],
 ];
@@ -137,6 +149,31 @@ test('platform-specific files are downgraded', { skip: SKIP_WASM }, async () => 
   }
   assert.strictEqual(nativeScanText('#include <sys/epoll.h>\n', 'src/qnx_linux_compat.c')[0].severity, 'error');
   assert.strictEqual(nativeScanText('#include <sys/epoll.h>\n', 'src/window.c')[0].severity, 'error');
+});
+
+test('project: MIN() from a <sys/param.h> included by another header', () => {
+  const fs = require('fs'), os = require('os');
+  const d = fs.mkdtempSync(path.join(os.tmpdir(), 'qp-'));
+  fs.writeFileSync(path.join(d, 'config.h'), '#include <sys/param.h>\n');
+  fs.writeFileSync(path.join(d, 'a.c'), '#include "config.h"\nint m(int a, int b) { return MIN(a, b); }\n');
+  fs.writeFileSync(path.join(d, 'b.c'), '#define MIN(a,b) a\nint n = MIN(1, 2);\n');
+  const s = nativeScanDir(d);
+  assert.deepStrictEqual(s.findings.map(f => `${f.file}:${f.line + 1}:${f.ruleId}`), ['a.c:2:QP087']);
+  fs.writeFileSync(path.join(d, 'util.h'), '#define MAX(a,b) a\n#define MIN(a,b) b\n');
+  assert.deepStrictEqual(nativeScanDir(d).findings, []);
+  fs.rmSync(d, { recursive: true });
+});
+
+test('fix: info findings only when their rule is named', () => {
+  const fs = require('fs'), os = require('os');
+  const d = fs.mkdtempSync(path.join(os.tmpdir(), 'qp-'));
+  fs.writeFileSync(path.join(d, 'f.h'), '#define _XOPEN_SOURCE\n');
+  const all = execFileSync(BIN, ['fix', d]).toString();
+  assert.match(all, /\+#define _XOPEN_SOURCE 700/);
+  assert.doesNotMatch(all, /_QNX_SOURCE/);
+  const named = execFileSync(BIN, ['fix', d, '--rule=QP090']).toString();
+  assert.match(named, /\+#define _QNX_SOURCE/);
+  fs.rmSync(d, { recursive: true });
 });
 
 test('.qnxportignore excludes paths', () => {

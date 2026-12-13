@@ -8,7 +8,7 @@ cc: targets available in /root/qnx800/host/linux/x86_64/etc/qcc:
 	12.2.0,gcc_ntoaarch64le
 ```
 
-**179 / 179 probes match the rules.**
+**197 / 197 probes match the rules.**
 
 | Rule | Probe | Result on QNX 8.0 |
 |---|---|---|
@@ -191,6 +191,24 @@ cc: targets available in /root/qnx800/host/linux/x86_64/etc/qcc:
 | QP004 | `get_phys_pages() in any library` | ✅ absent on QNX |
 | QP070 | `sysconf(_SC_PHYS_PAGES) compiles` | ℹ️ exists |
 | advice | `dprintf()` | ✅ available |
+| QP083 | `#define _XOPEN_SOURCE (no value)` | ✅ absent on QNX |
+| QP083 | `#define _XOPEN_SOURCE 1` | ✅ absent on QNX |
+| QP083 | `#define _XOPEN_SOURCE 700` | ✅ available |
+| QP084 | `IOV_MAX` | ✅ absent on QNX |
+| QP084 | `UIO_MAXIOV (<sys/uio.h>)` | ✅ available |
+| QP085 | `own struct malloc_stats after <stdlib.h>` | ✅ absent on QNX |
+| QP085 | `own bswap32() after <netinet/in.h>` | ✅ absent on QNX |
+| QP086 | `bzero() declared` | ✅ absent on QNX |
+| QP086 | `bcopy() declared` | ✅ absent on QNX |
+| QP086 | `memset()` | ✅ available |
+| QP087 | `MIN() from <sys/param.h>` | ✅ absent on QNX |
+| QP087 | `MAX() from <sys/param.h>` | ✅ absent on QNX |
+| QP088 | `struct timezone under _XOPEN_SOURCE 700` | ✅ absent on QNX |
+| QP088 | `tzset() + timezone global` | ✅ available |
+| QP089 | `FD_SETSIZE is 256` | ✅ available |
+| QP089 | `-DFD_SETSIZE=4096 is honoured` | ✅ available |
+| QP090 | `asprintf() under _XOPEN_SOURCE 700` | ✅ absent on QNX |
+| QP090 | `asprintf() with _QNX_SOURCE too` | ✅ available |
 
 ## Run-time checks on a QNX 8.0 target
 
@@ -218,6 +236,7 @@ QNX qnxport-target 8.0.0 2026/10/30-09:09:47EDT QEMU_virt aarch64le
 | advice | `/dev/mqueue` | ✅ present on the target |
 | QP049 | `io-pkt running` | ✅ absent on the target |
 | QP049 | `io-sock running` | ✅ present on the target |
+| QP091 | `fork() child can unlock a mutex the parent locked (program run on QNX)` | ✅ absent on the target |
 | QP070 | `sysconf(_SC_PHYS_PAGES) > 0 at run time (program run on QNX)` | ✅ absent on the target |
 | QP070 | `sysconf(_SC_AVPHYS_PAGES) > 0 at run time (program run on QNX)` | ✅ absent on the target |
 | QP070 | `SYSPAGE_ENTRY(asinfo) "ram" entries give the RAM size (program run on QNX)` | ✅ present on the target |

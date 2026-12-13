@@ -53,6 +53,38 @@ These are listed in the order the build hit them. "Detected" means a `qnxport sc
 | 10 | Runtime: `Failed creating the event loop. Error message: 'No such process'`. QNX has no epoll or kqueue, so ae uses select(). `FD_SETSIZE` is 256, but the event loop size is maxclients (10000) + 128 | QNX Makefile branch: `-DFD_SETSIZE=16384`. QNX `<sys/select.h>` only defines it `#ifndef FD_SETSIZE` | Partly detected: QP045 on ae_select.c (info). The startup failure is not predicted |
 | 11 | Runtime: with `--daemonize yes`, the server prints "Ready to accept connections", then hangs. The main thread sits in `MUTEX` state (`pidin`), blocked on `moduleGIL`. The GIL is locked in `moduleInitModulesSystem()` before `daemonize()` forks. On QNX the forked child is not the mutex owner, so `pthread_mutex_unlock` returns EPERM and the next lock blocks forever. A standalone test on the target confirmed this: lock, fork, unlock in the child gives `1 (Operation not permitted)`, then trylock gives `16 (Resource busy)` | `daemonize()`: on QNX, release the GIL before `fork()` and re-acquire it in the child | Not detected |
 
+### Fed back into qnxport
+
+The table above records what qnxport found **before** this port. Each problem it missed became a rule, checked against
+the SDP headers and the live target by `tools/verify` (see [docs/VERIFIED.md](../../docs/VERIFIED.md)):
+
+| # | Rule now | Check behind it |
+|---|---|---|
+| 2 | QP083 error, `_XOPEN_SOURCE` value QNX does not accept. Fix: `700` | `#define _XOPEN_SOURCE` with no value fails with qcc; `700` builds |
+| 3 | QP090 info, strict feature macro hides QNX extensions. Fix (`fix --rule=QP090`): add `#define _QNX_SOURCE` | `asprintf()` missing under `_XOPEN_SOURCE 700`, present with `_QNX_SOURCE` |
+| 4 | QP084 error, `IOV_MAX`. Fix: `UIO_MAXIOV` | `IOV_MAX` undefined after `<limits.h>` + `<sys/uio.h>`; `UIO_MAXIOV` defined |
+| 5 | QP087 warning, `MIN()`/`MAX()` expected from `<sys/param.h>`. Project-wide: `config.h` includes it, `bgiteration.c` uses `MIN` | `MIN`/`MAX` undefined after `<sys/param.h>` |
+| 6 | QP088 warning, `struct timezone` | `sizeof(struct timezone)` fails under `_XOPEN_SOURCE 700`; `tzset()` + `timezone` build |
+| 7, 8 | QP085 error, names QNX headers already use (`bswap16/32/64`, `struct malloc_stats`) | Both clash with qcc |
+| 9 | QP086 warning, `bzero`/`bcopy`/`bcmp` | Neither is declared by any QNX header |
+| 10 | QP089 warning, `FD_SETSIZE` is 256 (on `ae_select.c`'s `setsize >= FD_SETSIZE`) | `FD_SETSIZE == 256`; `-DFD_SETSIZE=4096` is honoured |
+| 11 | QP091 warning, `fork()` in a file that locks mutexes | Program run on QNX: the child cannot unlock a mutex the parent held |
+
+`qnxport scan` on the unmodified 9.2.2 tag now reports **16 errors, 16 warnings** (was 4 and 10). `qnxport fix` proposes 8 edits;
+`qnxport fix --rule=QP083,QP090` gives the exact `fmacros.h` change this port made by hand:
+
+```diff
+ #elif !defined(__NetBSD__)
+-#define _XOPEN_SOURCE
++#define _XOPEN_SOURCE 700
++#define _QNX_SOURCE
+ #endif
+```
+
+Still not caught: the missing `-lsocket` in a hand-written Makefile (change 1; QP060 covers CMake), and change 11 in Valkey
+itself, where the lock (`module.c`) and the `fork()` (`server.c`) are in different files. QP091 fires on `debug.c`, which
+does both.
+
 Toolchain note: the plain `aarch64-unknown-nto-qnx8.0.0-gcc` driver does not predefine
 `__unix__`. `qcc -Vgcc_ntoaarch64le` does. With the plain driver,
 `deps/libvalkey/src/conn.c` hits `#error "No call-once implementation available on this platform"`.
@@ -63,7 +95,8 @@ Build-flag changes (no patch needed, given on the make command line in `build.sh
 `CC="qcc -Vgcc_ntoaarch64le"`, `MALLOC=libc` (jemalloc is not built), `BUILD_TLS=no`,
 `USE_SYSTEMD=no`, `OPTIMIZATION=-O2` (skips `-flto`).
 
-One harmless warning remains: `pqsort.c: "min" redefined`. QNX `<stdlib.h>` defines
+`make` also prints `Makefile:114: *** googletest not found ... Stop.` from the unit-test
+Makefile. That message does not stop the build. One harmless compiler warning remains: `pqsort.c: "min" redefined`. QNX `<stdlib.h>` defines
 `min`/`max` macros, and `pqsort.c` redefines `min` locally.
 
 ## 3. Result on QNX (captured output)

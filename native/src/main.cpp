@@ -375,8 +375,8 @@ int cmdFix(const Args& a) {
   ProjectScan scan = scanProject(a.path);
   std::map<std::string, std::vector<std::pair<Edit, std::string>>> perFile;  // file → (edit, label)
   for (const auto& f : scan.findings) {
-    // info findings are low-confidence or advice: never edit code for them
-    if (f.inactive || f.severity == Severity::Info || (!only.empty() && !only.count(f.rule->id))) continue;
+    // Info findings are hints: fixed only when their rule is asked for by name (--rule QP090).
+    if (f.inactive || (!only.empty() && !only.count(f.rule->id)) || (f.severity == Severity::Info && only.empty())) continue;
     for (const auto& x : f.fixes) perFile[x.file.empty() ? f.file : x.file].push_back({{x.begin, x.end, x.text}, std::string(f.rule->id) + " " + x.label});
   }
   const bool write = a.has("write"), color = useColor(a);

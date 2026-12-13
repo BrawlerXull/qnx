@@ -178,6 +178,32 @@ inline constexpr Rule RULES[] = {
   {"QP082", Kind::Call, Severity::Error, "MsgKeyData() was removed",
    "MsgKeyData() does not exist on QNX 8.0. If you used it to check message integrity, carry a checksum in your message protocol instead.", "",
    false},
+  // ---------------------------------------------------------------- QNX headers and libc behave differently (found porting Valkey)
+  {"QP083", Kind::Preprocessor, Severity::Error, "_XOPEN_SOURCE value QNX does not accept",
+   "QNX <sys/platform.h> accepts _XOPEN_SOURCE 500, 600 or 700 only; an empty `#define _XOPEN_SOURCE` stops the build with "
+   "`#error This version of XOPEN_SOURCE is not supported`. Define it as 700.", "", true},
+  {"QP084", Kind::Flag, Severity::Error, "IOV_MAX is not defined on QNX",
+   "QNX <limits.h> #undefs IOV_MAX. The iovec limit is UIO_MAXIOV (1024) from <sys/uio.h>.", "", true},
+  {"QP085", Kind::Flag, Severity::Error, "Name clashes with a QNX system header",
+   "QNX headers already use this name: bswap16/bswap32/bswap64 are macros in <net/netbyte.h> (pulled in by <netinet/in.h>), and "
+   "struct malloc_stats is defined by <malloc.h> (pulled in by <stdlib.h>). Rename yours, e.g. with a project prefix.", "", false},
+  {"QP086", Kind::Call, Severity::Warning, "bzero/bcopy/bcmp are not declared on QNX",
+   "No QNX 8.0 header declares bzero(), bcopy() or bcmp(): the call is an implicit declaration (an error with GCC 14 and C99 rules). "
+   "Use memset(p, 0, n), memmove(dst, src, n) and memcmp().", "", false},
+  {"QP087", Kind::Flag, Severity::Warning, "MIN()/MAX() are not in QNX <sys/param.h>",
+   "glibc and the BSDs define MIN() and MAX() in <sys/param.h>; QNX does not. Define them in the project (#ifndef MIN ...).", "", false},
+  {"QP088", Kind::Flag, Severity::Warning, "struct timezone is incomplete without QNX extensions",
+   "QNX declares struct timezone fully only when QNX extensions are visible (_QNX_SOURCE, or no strict feature macro). "
+   "gettimeofday()'s timezone argument is obsolete: call tzset() and read the `timezone` and `daylight` globals.", "", false},
+  {"QP089", Kind::Flag, Severity::Warning, "FD_SETSIZE is 256 on QNX",
+   "QNX's FD_SETSIZE is 256 (Linux: 1024), so limits sized or checked against it are four times lower; a select() event loop that "
+   "checks `setsize >= FD_SETSIZE` refuses to start. QNX <sys/select.h> honours a predefined value: build with -DFD_SETSIZE=<n>, or use poll().", "", false},
+  {"QP090", Kind::Preprocessor, Severity::Info, "Strict feature macro hides QNX extensions",
+   "Defining _XOPEN_SOURCE or _POSIX_C_SOURCE limits QNX headers to that standard: asprintf(), struct timezone and other extensions "
+   "disappear. Also define _QNX_SOURCE, the QNX counterpart of _GNU_SOURCE (`qnxport fix --rule=QP090 --write`).", "", true},
+  {"QP091", Kind::Call, Severity::Warning, "fork() child cannot unlock mutexes the parent held",
+   "QNX mutexes check ownership: in a fork() child, pthread_mutex_unlock() of a mutex locked before the fork fails with EPERM and the "
+   "next lock blocks forever (Linux lets it through). Release locks before fork() or re-initialise them with pthread_atfork().", "", false},
 };
 // clang-format on
 

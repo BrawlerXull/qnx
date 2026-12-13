@@ -49,6 +49,10 @@ TARGET_CHECKS = [
 
 # Programs built with qcc and run on the target: each prints 1 when the behaviour is present, 0 when not.
 TARGET_PROGRAMS = [
+    ("QP091", "missing", "fork() child can unlock a mutex the parent locked",
+     '#include <stdio.h>\n#include <pthread.h>\n#include <unistd.h>\n#include <sys/wait.h>\nstatic pthread_mutex_t m = PTHREAD_MUTEX_INITIALIZER;\n'
+     'int main(void){ pthread_mutex_lock(&m); pid_t p = fork(); if (p == 0) _exit(pthread_mutex_unlock(&m) == 0 && pthread_mutex_trylock(&m) == 0 ? 1 : 0);'
+     ' int st = 0; waitpid(p, &st, 0); printf("%d", WIFEXITED(st) && WEXITSTATUS(st) == 1); return 0; }\n'),
     ("QP070", "missing", "sysconf(_SC_PHYS_PAGES) > 0 at run time",
      '#include <stdio.h>\n#include <unistd.h>\nint main(void){ printf("%d", sysconf(_SC_PHYS_PAGES) > 0); return 0; }\n'),
     ("QP070", "missing", "sysconf(_SC_AVPHYS_PAGES) > 0 at run time",
@@ -226,4 +230,24 @@ PROBES = [
     ("QP004", "missing", "get_phys_pages() in any library", linked("get_phys_pages")),
     ("QP070", "check", "sysconf(_SC_PHYS_PAGES) compiles", sym(["unistd.h"], "(void)sysconf(_SC_PHYS_PAGES)")),
     ("advice", "present", "dprintf()", call(["stdio.h"], "dprintf")),
+    # ---------------------------------------------------------------- found porting Valkey 9.2 (examples/valkey)
+    ("QP083", "missing", "#define _XOPEN_SOURCE (no value)", "#define _XOPEN_SOURCE\n" + inc("stdio.h")),
+    ("QP083", "missing", "#define _XOPEN_SOURCE 1", "#define _XOPEN_SOURCE 1\n" + inc("stdio.h")),
+    ("QP083", "present", "#define _XOPEN_SOURCE 700", "#define _XOPEN_SOURCE 700\n" + inc("stdio.h")),
+    ("QP084", "missing", "IOV_MAX", macro(["limits.h", "sys/uio.h"], "IOV_MAX")),
+    ("QP084", "present", "UIO_MAXIOV (<sys/uio.h>)", macro(["sys/uio.h"], "UIO_MAXIOV")),
+    ("QP085", "missing", "own struct malloc_stats after <stdlib.h>", "#include <stdlib.h>\nstruct malloc_stats { int n; };\nint main(void){return 0;}\n"),
+    ("QP085", "missing", "own bswap32() after <netinet/in.h>", "#include <netinet/in.h>\nunsigned bswap32(unsigned x){return x;}\nint main(void){return 0;}\n"),
+    ("QP086", "missing", "bzero() declared", call(["string.h", "strings.h"], "bzero")),
+    ("QP086", "missing", "bcopy() declared", call(["string.h", "strings.h"], "bcopy")),
+    ("QP086", "present", "memset()", call(["string.h"], "memset")),
+    ("QP087", "missing", "MIN() from <sys/param.h>", macro(["sys/param.h"], "MIN")),
+    ("QP087", "missing", "MAX() from <sys/param.h>", macro(["sys/param.h"], "MAX")),
+    ("QP088", "missing", "struct timezone under _XOPEN_SOURCE 700", "#define _XOPEN_SOURCE 700\n" + sym(["sys/time.h"], "(void)sizeof(struct timezone)")),
+    ("QP088", "present", "tzset() + timezone global", sym(["time.h"], "tzset(); (void)timezone")),
+    ("QP089", "present", "FD_SETSIZE is 256", "#include <sys/select.h>\n#if FD_SETSIZE != 256\n#error\n#endif\nint main(void){return 0;}\n"),
+    ("QP089", "present", "-DFD_SETSIZE=4096 is honoured", "#define FD_SETSIZE 4096\n#include <sys/select.h>\n"
+     "_Static_assert(sizeof(fd_set) * 8 >= 4096, \"fd_set\");\nint main(void){return 0;}\n"),
+    ("QP090", "missing", "asprintf() under _XOPEN_SOURCE 700", "#define _XOPEN_SOURCE 700\n" + call(["stdio.h"], "asprintf")),
+    ("QP090", "present", "asprintf() with _QNX_SOURCE too", "#define _XOPEN_SOURCE 700\n#define _QNX_SOURCE\n" + call(["stdio.h"], "asprintf")),
 ]

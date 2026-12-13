@@ -110,6 +110,7 @@ bool foreignMacroName(std::string_view id) {
 
 Tri definedOnQnx(std::string_view id) {
   if (qnxDefined().count(id)) return Tri::T;
+  if (id == "IOV_MAX") return Tri::F;  // QNX <limits.h> #undefs it (UIO_MAXIOV instead)
   if (qnxUndefinedOs().count(id) || flagRules().count(id)) return Tri::F;
   if (id.substr(0, 4) == "SYS_" || id.substr(0, 5) == "__NR_") return Tri::F;  // Linux syscall numbers
   if (foreignMacroName(id)) return Tri::F;
@@ -213,6 +214,7 @@ const std::unordered_map<std::string_view, const Rule*>& callRules() {
     for (auto n : {"pci_attach", "pci_attach_device", "pci_find_device"}) m[n] = R("QP080");
     for (auto n : {"qnx_spawn", "qnx_getclock", "qnx_osinfo", "qnx_proxy_attach", "qnx_name_attach", "getprio", "setprio"}) m[n] = R("QP081");
     m["MsgKeyData"] = R("QP082");
+    for (auto n : {"bzero", "bcopy", "bcmp"}) m[n] = R("QP086");
     for (auto n : {"sysinfo", "get_nprocs", "get_nprocs_conf", "get_phys_pages", "get_avphys_pages"}) m[n] = R("QP004");
     for (auto n : {"getrandom", "getentropy", "arc4random", "arc4random_buf", "arc4random_uniform"}) m[n] = R("QP024");
     for (auto n : {"malloc_trim", "malloc_info", "malloc_stats"}) m[n] = R("QP025");
@@ -427,6 +429,13 @@ class Analyzer {
       const Token& t = toks_[k];
       if (t.kind != Tok::Ident) continue;
       if (t.text == "__QNX__" || t.text == "__QNXNTO__") mentionsQnx_ = true;
+      if (t.text == "_QNX_SOURCE") mentionsQnxSource_ = true;
+      if (t.text == "pthread_atfork") hasAtfork_ = true;
+      if (k >= 2 && toks_[k - 1].text == "define" && toks_[k - 2].kind == Tok::Hash) {
+        if (t.text == "MIN" || t.text == "MAX") definesMinMax_ = true;
+        if (t.text == "FD_SETSIZE") definesFdSetsize_ = true;
+        if (t.text == "IOV_MAX") res_.definesIovMax = true;
+      }
       // `size_t splice(size_t k)` declares a function; calls to a function this file declares are calls to that function.
       if (k > 0 && k + 1 < toks_.size() && toks_[k + 1].text == "(" && toks_[k - 1].kind == Tok::Ident && !isStatementKeyword(toks_[k - 1].text))
         localFns_.insert(t.text);
@@ -447,6 +456,13 @@ class Analyzer {
         res_.findings.back().note = "this file includes project headers; check whether one of them includes <sys/socket.h>";
       }
     }
+    // QP087: MIN()/MAX() expected from <sys/param.h>
+    if (minMaxPos_ != std::string_view::npos && includesSysParam_ && !definesMinMax_) add(R("QP087"), minMaxPos_, 3);
+    res_.definesMinMax = definesMinMax_;
+    res_.includesSysParam = includesSysParam_;
+    if (minMaxPos_ != std::string_view::npos && !definesMinMax_) { res_.minMaxLine = lines_.line(minMaxPos_); res_.minMaxCol = lines_.col(minMaxPos_); }
+    // QP091: fork() in a file that also locks mutexes, without pthread_atfork()
+    if (forkPos_ != std::string_view::npos && locksMutex_ && !hasAtfork_) add(R("QP091"), forkPos_, 4);
     applySuppressions();
     if (std::string w = platformFileWord(file_); !w.empty()) {
       res_.platformFile = w;
@@ -477,6 +493,10 @@ class Analyzer {
   std::unordered_set<std::string_view> localFns_;  // functions this file declares or defines
   size_t includeDepth_ = size_t(-1);
   size_t socketCallPos_ = std::string_view::npos, socketCallLen_ = 0;
+  size_t minMaxPos_ = std::string_view::npos, forkPos_ = std::string_view::npos;
+  bool includesSysParam_ = false, definesMinMax_ = false, definesFdSetsize_ = false;
+  bool reportedFdSetsize_ = false;
+  bool locksMutex_ = false, hasAtfork_ = false, mentionsQnxSource_ = false, reportedStrict_ = false;
   FileResult res_;
 
   // ---- suppression comments ---------------------------------------------------------
@@ -616,6 +636,31 @@ class Analyzer {
     }
   }
 
+  // `#define _XOPEN_SOURCE` / `_POSIX_C_SOURCE`: QP083 (value QNX rejects), QP090 (hides QNX extensions).
+  void featureMacro(size_t i, size_t cb, size_t end) {
+    if (cb >= end || toks_[cb].kind != Tok::Ident) return;
+    const std::string_view n = toks_[cb].text;
+    if (n != "_XOPEN_SOURCE" && n != "_POSIX_C_SOURCE") return;
+    const Token& nt = toks_[cb];
+    if (n == "_XOPEN_SOURCE") {
+      const bool ok = cb + 2 == end && toks_[cb + 1].kind == Tok::Number &&
+                      (toks_[cb + 1].text == "500" || toks_[cb + 1].text == "600" || toks_[cb + 1].text == "700");
+      if (!ok) {
+        add(R("QP083"), nt.pos, nt.text.size());
+        if (cb + 1 == end) fix("Define _XOPEN_SOURCE as 700", nt.pos + nt.text.size(), nt.pos + nt.text.size(), " 700");
+        else if (cb + 2 == end && toks_[cb + 1].kind == Tok::Number)
+          fix("Define _XOPEN_SOURCE as 700", toks_[cb + 1].pos, toks_[cb + 1].pos + toks_[cb + 1].text.size(), "700");
+      }
+    }
+    if (!mentionsQnxSource_ && !reportedStrict_ && state() != Tri::F) {
+      reportedStrict_ = true;
+      add(R("QP090"), toks_[i].pos, nt.pos + nt.text.size() - toks_[i].pos);
+      size_t nl = text_.find('\n', nt.pos);
+      size_t at = nl == std::string_view::npos ? text_.size() : nl + 1;
+      fix("Also define _QNX_SOURCE", at, at, std::string(nl == std::string_view::npos ? "\n" : "") + "#define _QNX_SOURCE\n");
+    }
+  }
+
   static bool isMemberAccess(const Token& t) { return t.kind == Tok::Punct && (t.text == "." || t.text == "->" || t.text == "::"); }
 
   /** Apply code rules to tokens [i, j) (j == i+1 for ordinary code; directive bodies for #define). */
@@ -629,6 +674,12 @@ class Analyzer {
         if (call && !member && !localFns_.count(t.text)) {
           if (t.text == "syscall") {
             add(R("QP020"), t.pos, t.text.size());
+          } else if ((t.text == "MIN" || t.text == "MAX") && state() != Tri::F) {
+            if (minMaxPos_ == std::string_view::npos && featureGuard(t.pos, 3).empty()) minMaxPos_ = t.pos;
+          } else if (t.text == "fork" && state() != Tri::F && !inDefine_) {
+            if (forkPos_ == std::string_view::npos) forkPos_ = t.pos;
+          } else if (t.text == "pthread_mutex_lock" && state() != Tri::F) {
+            locksMutex_ = true;
           } else if (auto it = callRules().find(t.text); it != callRules().end()) {
             add(it->second, t.pos, t.text.size());
           } else if (isSocketCall(t.text) && socketCallPos_ == std::string_view::npos && state() != Tri::F && !inDefine_) {
@@ -645,6 +696,18 @@ class Analyzer {
           if (const char* rep = clockReplacement(t.text)) fix(std::string("Use ") + rep, t.pos, t.pos + t.text.size(), rep);
         } else if (t.text == "_SC_PHYS_PAGES" || t.text == "_SC_AVPHYS_PAGES") {
           add(R("QP070"), t.pos, t.text.size());  // compiles on QNX, but sysconf() answers -1 at run time
+        } else if (t.text == "IOV_MAX" && !res_.definesIovMax) {
+          add(R("QP084"), t.pos, t.text.size());
+          fix("Use UIO_MAXIOV", t.pos, t.pos + t.text.size(), "UIO_MAXIOV");
+        } else if (t.text == "FD_SETSIZE" && !definesFdSetsize_) {
+          if (!reportedFdSetsize_ && state() != Tri::F) { reportedFdSetsize_ = true; add(R("QP089"), t.pos, t.text.size()); }
+        } else if (k > 0 && toks_[k - 1].text == "struct" && t.text == "timezone") {
+          add(R("QP088"), t.pos, t.text.size());
+        } else if (k > 0 && toks_[k - 1].text == "struct" && t.text == "malloc_stats" && k + 1 < toks_.size() && toks_[k + 1].text == "{") {
+          add(R("QP085"), t.pos, t.text.size(), "<malloc.h> on QNX already defines struct malloc_stats");
+        } else if (call && (t.text == "bswap16" || t.text == "bswap32" || t.text == "bswap64") && k > 0 &&
+                   toks_[k - 1].kind == Tok::Ident && !isStatementKeyword(toks_[k - 1].text)) {
+          add(R("QP085"), t.pos, t.text.size(), "<net/netbyte.h> on QNX defines " + std::string(t.text) + "() as a macro");
         }
       } else if (t.kind == Tok::String) {
         const size_t q = t.text.find('"');  // skips any u8/L/u/U prefix
@@ -731,12 +794,14 @@ class Analyzer {
           includeInsertPos_ = nl == std::string_view::npos ? text_.size() : nl + 1;
         }
         if (h.text == "sys/socket.h") includesSysSocket_ = true;
+        if (h.text == "sys/param.h" && state() != Tri::F) includesSysParam_ = true;
         // A project header may include <sys/socket.h> for us: quoted includes, and <name.h> that is no system header (nginx style).
         if ((h.pos > 0 && text_[h.pos - 1] == '"') || !isSystemHeader(h.text)) hasLocalIncludes_ = true;
         if (h.text == "sys/inotify.h" && state() != Tri::F && res_.inotifyIncludeLine < 0) res_.inotifyIncludeLine = lines_.line(h.pos);
         if (isSocketHeader(h.text) && state() != Tri::F && res_.socketIncludeLine < 0) res_.socketIncludeLine = lines_.line(h.pos);
       }
     } else if (name == "define") {
+      featureMacro(i, cb, end);
       inDefine_ = true;
       code(cb + 1 < end ? cb + 1 : end, end);  // macro body (skip the macro name)
       inDefine_ = false;

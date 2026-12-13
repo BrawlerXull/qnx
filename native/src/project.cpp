@@ -322,6 +322,39 @@ ProjectScan scanProject(const std::string& root, unsigned threads) {
     for (auto& f : r.findings) scan.findings.push_back(std::move(f));
   }
   buildRules(buildFiles, socketUser, socketFile, inotify, scan.findings);
+  // QP084: a project that defines IOV_MAX itself (nginx's ngx_posix_config.h) already handles QNX.
+  for (size_t i = 0; i < results.size(); ++i) {
+    if (!results[i].definesIovMax) continue;
+    for (auto& f : scan.findings)
+      if (f.rule->id == std::string_view("QP084") && !f.inactive && f.severity != Severity::Info) {
+        f.severity = Severity::Info;
+        f.note = "the project defines IOV_MAX itself in " + sources[i].first + "; check that the definition is used on QNX";
+        f.fixes.clear();
+      }
+    break;
+  }
+  // QP087 across files: <sys/param.h> included somewhere (e.g. a config header), MIN()/MAX() used, defined nowhere.
+  {
+    bool param = false, defined = false, reported = false;
+    int users = 0, first = -1;
+    std::string names;
+    for (size_t i = 0; i < results.size(); ++i) {
+      param |= results[i].includesSysParam;
+      const std::string& name = sources[i].first;  // a MIN() defined in a .c file serves only that file
+      const auto dot = name.rfind('.');
+      const std::string ext = dot == std::string::npos ? "" : name.substr(dot);
+      defined |= results[i].definesMinMax && (ext == ".h" || ext == ".hpp" || ext == ".hh" || ext == ".hxx");
+      if (results[i].minMaxLine >= 0 && results[i].platformFile.empty()) {
+        if (++users <= 4) names += (names.empty() ? "" : ", ") + sources[i].first;
+        if (first < 0) first = int(i);
+      }
+    }
+    for (const auto& f : scan.findings) reported |= f.rule->id == std::string_view("QP087");
+    if (param && !defined && !reported && first >= 0) {
+      scan.findings.push_back(buildFinding("QP087", sources[size_t(first)].first, results[size_t(first)].minMaxLine, results[size_t(first)].minMaxCol, 3));
+      scan.findings.back().note = "the project includes <sys/param.h> and never defines MIN()/MAX(); used in " + names + (users > 4 ? " and " + std::to_string(users - 4) + " more" : "");
+    }
+  }
   sortFindings(scan.findings);
 
   scan.filesScanned = int(sources.size());

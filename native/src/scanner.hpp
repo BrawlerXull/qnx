@@ -36,6 +36,8 @@ struct FileResult {
   std::vector<Finding> findings;
   int socketIncludeLine = -1;  // first active #include of a socket header, or -1
   int inotifyIncludeLine = -1; // first active #include <sys/inotify.h>, or -1
+  int minMaxLine = -1, minMaxCol = 0;  // first active MIN()/MAX() use, when the file does not define them
+  bool definesMinMax = false, includesSysParam = false, definesIovMax = false;
   std::string platformFile;    // non-empty when the file name marks it platform-specific (e.g. "linux")
 };
 
