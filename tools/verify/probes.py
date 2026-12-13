@@ -1,0 +1,136 @@
+"""Ground-truth probes: does an API exist on QNX SDP 8.0?
+
+Each probe is a tiny C program. We compile AND link it with qcc for each target
+architecture. A rule that says "X is missing on QNX" is verified when the probe
+fails; an API we recommend as the replacement must compile and link.
+
+  expect="missing"  → the Linux construct must NOT build on QNX (validates a rule)
+  expect="present"  → the suggested QNX replacement MUST build (validates advice)
+"""
+
+def inc(h):
+    return f"#include <{h}>\nint main(void){{return 0;}}\n"
+
+def sym(headers, expr):
+    hs = "".join(f"#include <{h}>\n" for h in headers)
+    return f"{hs}int main(void){{ {expr}; return 0; }}\n"
+
+def macro(headers, name):
+    hs = "".join(f"#include <{h}>\n" for h in headers)
+    return f"{hs}#ifndef {name}\n#error {name} not defined\n#endif\nint main(void){{return 0;}}\n"
+
+def call(headers, fn):
+    # Taking the address forces both a declaration and a definition at link time.
+    return sym(headers, f"void *volatile p = (void *)&{fn}; (void)p")
+
+PROBES = [
+    # ---------------------------------------------------------------- headers (rules QP001–QP011)
+    ("QP001", "missing", "<linux/limits.h>", inc("linux/limits.h")),
+    ("QP001", "missing", "<asm/types.h>", inc("asm/types.h")),
+    ("QP002", "missing", "<sys/epoll.h>", inc("sys/epoll.h")),
+    ("QP003", "missing", "<sys/prctl.h>", inc("sys/prctl.h")),
+    ("QP004", "missing", "<sys/sysinfo.h>", inc("sys/sysinfo.h")),
+    ("QP006", "missing", "<sys/eventfd.h>", inc("sys/eventfd.h")),
+    ("QP006", "missing", "<sys/timerfd.h>", inc("sys/timerfd.h")),
+    ("QP006", "missing", "<sys/signalfd.h>", inc("sys/signalfd.h")),
+    ("QP007", "missing", "<sys/vfs.h>", inc("sys/vfs.h")),
+    ("QP007", "missing", "<sys/statfs.h>", inc("sys/statfs.h")),
+    ("QP008", "missing", "<sys/sendfile.h>", inc("sys/sendfile.h")),
+    ("QP009", "missing", "<execinfo.h>", inc("execinfo.h")),
+    ("QP011", "missing", "<features.h>", inc("features.h")),
+    ("QP011", "missing", "<gnu/libc-version.h>", inc("gnu/libc-version.h")),
+    ("QP012", "missing", "<sys/fanotify.h>", inc("sys/fanotify.h")),
+    ("QP013", "missing", "<sys/capability.h>", inc("sys/capability.h")),
+    ("QP014", "missing", "<error.h>", inc("error.h")),
+    ("QP015", "missing", "<argp.h>", inc("argp.h")),
+    ("QP016", "missing", "<liburing.h>", inc("liburing.h")),
+    ("QP017", "missing", "<systemd/sd-daemon.h>", inc("systemd/sd-daemon.h")),
+    ("QP018", "missing", "<sys/random.h>", inc("sys/random.h")),
+    ("QP019", "missing", "<mntent.h>", inc("mntent.h")),
+    # things we used to flag — must be checked, not assumed
+    ("QP005", "check", "<sys/inotify.h>", inc("sys/inotify.h")),
+    ("QP065", "missing", "inotify_init1() without -lfsnotify", call(["sys/inotify.h"], "inotify_init1")),
+    ("QP065", "present", "inotify_init1() with -lfsnotify", call(["sys/inotify.h"], "inotify_init1")),
+    ("QP010", "check", "<malloc.h>", inc("malloc.h")),
+    ("QP025", "check", "mallinfo()", call(["malloc.h"], "mallinfo")),
+    ("QP025", "check", "malloc_usable_size()", call(["malloc.h"], "malloc_usable_size")),
+    ("QP025", "missing", "malloc_trim()", call(["malloc.h"], "malloc_trim")),
+    ("QP025", "check", "mallopt()", call(["malloc.h"], "mallopt")),
+    ("QP008", "check", "sendfile() in <sys/socket.h>", call(["sys/types.h", "sys/socket.h"], "sendfile")),
+    # ---------------------------------------------------------------- calls (QP020–QP03x)
+    ("QP020", "missing", "syscall()", call(["unistd.h"], "syscall")),
+    ("QP021", "missing", "epoll_wait()", call(["stddef.h"], "epoll_wait")),
+    ("QP022", "missing", "eventfd()", call(["stddef.h"], "eventfd")),
+    ("QP022", "missing", "timerfd_create()", call(["stddef.h"], "timerfd_create")),
+    ("QP023", "missing", "sched_setaffinity()", call(["sched.h"], "sched_setaffinity")),
+    ("QP023", "missing", "pthread_setaffinity_np()", call(["pthread.h"], "pthread_setaffinity_np")),
+    ("QP024", "missing", "getrandom()", call(["stdlib.h", "unistd.h"], "getrandom")),
+    ("QP024", "missing", "getentropy()", call(["unistd.h"], "getentropy")),
+    ("QP026", "missing", "unshare()", call(["sched.h"], "unshare")),
+    ("QP026", "missing", "setns()", call(["sched.h"], "setns")),
+    ("QP028", "missing", "memfd_create()", call(["sys/mman.h"], "memfd_create")),
+    ("QP029", "missing", "fallocate()", call(["fcntl.h"], "fallocate")),
+    ("QP030", "missing", "sched_getcpu()", call(["sched.h"], "sched_getcpu")),
+    ("QP031", "missing", "getauxval()", call(["sys/auxv.h"], "getauxval")),
+    ("QP032", "missing", "splice()", call(["fcntl.h"], "splice")),
+    ("QP033", "missing", "pidfd_open()", call(["unistd.h"], "pidfd_open")),
+    ("QP034", "missing", "dup3()", call(["unistd.h", "fcntl.h"], "dup3")),
+    ("QP035", "missing", "preadv()", call(["sys/uio.h"], "preadv")),
+    ("QP035", "missing", "pwritev()", call(["sys/uio.h"], "pwritev")),
+    ("QP036", "missing", "syncfs()", call(["unistd.h"], "syncfs")),
+    ("QP037", "missing", "readahead()", call(["fcntl.h"], "readahead")),
+    ("QP038", "missing", "capset()", call(["unistd.h"], "capset")),
+    ("QP039", "missing", "sd_notify()", call(["stddef.h"], "sd_notify")),
+    # ---------------------------------------------------------------- flags (QP027)
+    *[("QP027", "missing", m, macro(["sys/types.h", "sys/mman.h", "fcntl.h", "sys/socket.h", "netinet/in.h", "netinet/tcp.h", "time.h", "sched.h"], m))
+      for m in ["MAP_POPULATE", "MAP_HUGETLB", "MAP_NORESERVE", "MAP_GROWSDOWN", "O_DIRECT", "O_TMPFILE", "O_NOATIME", "O_PATH",
+                "MADV_DONTDUMP", "MADV_HUGEPAGE", "MSG_MORE", "TCP_CORK", "SO_BINDTODEVICE", "IP_FREEBIND", "IP_TRANSPARENT",
+                "AF_PACKET", "F_GETPIPE_SZ", "CLONE_NEWNS", "CLONE_NEWPID", "CLONE_NEWNET", "MADV_HWPOISON", "SO_PEERCRED", "F_SETPIPE_SZ", "CLOCK_MONOTONIC_RAW", "CLOCK_BOOTTIME", "CLOCK_REALTIME_COARSE",
+                "CLOCK_MONOTONIC_COARSE"]],
+    *[("QP027", "check", m, macro(["sys/types.h", "sys/mman.h", "fcntl.h", "sys/socket.h", "netinet/in.h", "netinet/tcp.h", "time.h"], m))
+      for m in ["TCP_CONGESTION", "MFD_CLOEXEC", "MSG_NOSIGNAL", "SOCK_CLOEXEC", "SOCK_NONBLOCK", "AF_NETLINK", "SO_REUSEPORT", "TCP_FASTOPEN"]],
+    # ---------------------------------------------------------------- QNX realities (sizes)
+    ("QP045", "check", "FD_SETSIZE == 256", sym(["sys/select.h"], "_Static_assert(FD_SETSIZE == 256, \"FD_SETSIZE\")")),
+    ("QP046", "check", "sizeof(sun_path) == 104", sym(["sys/un.h"], "_Static_assert(sizeof(((struct sockaddr_un*)0)->sun_path) == 104, \"sun_path\")")),
+    ("QP047", "missing", "struct dirent.d_type", sym(["dirent.h"], "struct dirent d; (void)d.d_type")),
+    ("QP048", "missing", "struct utsname.domainname", sym(["sys/utsname.h"], "struct utsname u; (void)u.domainname")),
+    # ---------------------------------------------------------------- recommended replacements (must exist)
+    ("advice", "present", "poll()", call(["poll.h"], "poll")),
+    ("advice", "present", "ionotify()", call(["sys/iomsg.h", "unistd.h"], "ionotify")),
+    ("advice", "present", "MsgSendPulse()", call(["sys/neutrino.h"], "MsgSendPulse")),
+    ("advice", "present", "timer_create()", call(["time.h", "signal.h"], "timer_create")),
+    ("advice", "present", "ThreadCtl()", call(["sys/neutrino.h"], "ThreadCtl")),
+    ("advice", "present", "procmgr_ability()", call(["sys/procmgr.h"], "procmgr_ability")),
+    ("advice", "present", "pthread_setname_np()", call(["pthread.h"], "pthread_setname_np")),
+    ("advice", "present", "statvfs()", call(["sys/statvfs.h"], "statvfs")),
+    ("advice", "present", "posix_spawn()", call(["spawn.h"], "posix_spawn")),
+    ("advice", "present", "posix_fallocate()", call(["fcntl.h"], "posix_fallocate")),
+    ("advice", "present", "shm_open()", call(["sys/mman.h"], "shm_open")),
+    ("QP024", "missing", "arc4random_buf()", call(["stdlib.h"], "arc4random_buf")),
+    ("advice", "present", "gettid()", call(["process.h"], "gettid")),
+    ("advice", "present", "sysconf(_SC_NPROCESSORS_ONLN)", sym(["unistd.h"], "(void)sysconf(_SC_NPROCESSORS_ONLN)")),
+    ("advice", "present", "getifaddrs()", call(["ifaddrs.h"], "getifaddrs")),
+    ("advice", "present", "slog2f()", call(["sys/slog2.h"], "slog2f")),
+    ("advice", "present", "_cmdname() in <process.h>", call(["process.h"], "_cmdname")),
+    ("QP065", "present", "inotify_init() with -lfsnotify", call(["sys/inotify.h"], "inotify_init")),
+    ("advice", "present", "shm_open(SHM_ANON)", macro(["sys/mman.h"], "SHM_ANON")),
+    ("advice", "present", "SYSPAGE_ENTRY (sys/syspage.h)", macro(["sys/syspage.h"], "SYSPAGE_ENTRY")),
+    ("advice", "present", "readv()/writev()", call(["sys/uio.h"], "readv")),
+    ("advice", "present", "dup2()", call(["unistd.h"], "dup2")),
+    ("advice", "present", "slog2 (sys/slog2.h)", inc("sys/slog2.h")),
+    ("advice", "present", "TimerTimeout()", call(["sys/neutrino.h"], "TimerTimeout")),
+    ("advice", "present", "name_attach()", call(["sys/dispatch.h"], "name_attach")),
+    ("advice", "present", "in8() (hw/inout.h)", inc("hw/inout.h")),
+    ("advice", "present", "pthread_mutexattr_setprotocol()", call(["pthread.h"], "pthread_mutexattr_setprotocol")),
+    ("QP049", "check", "legacy <sys/slog.h> (QNX 7 slogger)", inc("sys/slog.h")),
+    ("QP049", "check", "slogf() (QNX 7 slogger)", call(["sys/slog.h"], "slogf")),
+    ("QP046", "missing", "UNIX_PATH_MAX", macro(["sys/un.h"], "UNIX_PATH_MAX")),
+    ("QP047", "check", "DT_DIR", macro(["dirent.h"], "DT_DIR")),
+    ("advice", "present", "backtrace (libbacktrace)", call(["backtrace.h"], "bt_get_backtrace")),
+    ("advice", "present", "pipe2()", call(["unistd.h", "fcntl.h"], "pipe2")),
+    ("advice", "present", "accept4()", call(["sys/socket.h"], "accept4")),
+    ("advice", "present", "clock_nanosleep()", call(["time.h"], "clock_nanosleep")),
+    ("advice", "present", "err()/warn()", call(["err.h"], "warn")),
+    ("advice", "present", "getopt_long()", call(["getopt.h"], "getopt_long")),
+    ("advice", "present", "posix_fadvise()", call(["fcntl.h"], "posix_fadvise")),
+]

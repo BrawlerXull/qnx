@@ -1,0 +1,17 @@
+{
+  "arch": "aarch64le",
+  "sdp": {
+    "mode": "docker",
+    "image": "qnxport/sdp:8.0",
+    "volume": "qnx-sdp",
+    "envScript": "/root/qnx800/qnxsdp-env.sh"
+  },
+  "target": {
+    "host": "localhost",
+    "port": 2222,
+    "user": "root",
+    "dir": "/data/home/root/qnxport"
+  },
+  "artifacts": [],
+  "run": ""
+}

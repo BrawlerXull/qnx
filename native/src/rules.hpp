@@ -1,6 +1,9 @@
 // qnxport — portability rules for QNX Neutrino (SDP 8.0).
-// This file is the single source of truth: the CLI, the VS Code extension (via WebAssembly)
-// and the generated docs (`qnxport rules --json`) all read these definitions.
+//
+// Single source of truth: the CLI, the VS Code extension (WebAssembly) and the generated docs
+// (`qnxport rules --json`) all read these definitions. Every "missing on QNX" claim and every
+// recommended replacement is checked by compiling and linking a probe with qcc — see
+// tools/verify/ and docs/VERIFIED.md.
 #pragma once
 #include <string_view>
 
@@ -12,12 +15,13 @@ inline const char* severityName(Severity s) {
   switch (s) { case Severity::Error: return "error"; case Severity::Warning: return "warning"; default: return "info"; }
 }
 
-enum class Kind { Include, Call, Flag, Path, Preprocessor, Build };
+enum class Kind { Include, Call, Flag, Path, Member, Preprocessor, Build };
 
 inline const char* kindName(Kind k) {
   switch (k) {
     case Kind::Include: return "include"; case Kind::Call: return "call"; case Kind::Flag: return "flag";
-    case Kind::Path: return "path"; case Kind::Preprocessor: return "preprocessor"; default: return "build";
+    case Kind::Path: return "path"; case Kind::Member: return "member"; case Kind::Preprocessor: return "preprocessor";
+    default: return "build";
   }
 }
 
@@ -28,74 +32,129 @@ struct Rule {
   const char* title;
   const char* suggestion;
   const char* docs;  // empty when there is no good reference page
+  bool fixable;      // `qnxport fix` can rewrite this mechanically
 };
 
 #define QDOCS "https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.lib_ref/topic"
 
 // clang-format off
 inline constexpr Rule RULES[] = {
-  // ---- headers ----
-  {"QP001", Kind::Include, Severity::Error, "Linux kernel UAPI header",
-   "Kernel headers under <linux/...> do not exist on QNX. Find the POSIX equivalent, or move this code behind `#if defined(__linux__)` and add a `__QNX__` branch.", ""},
+  // ---------------------------------------------------------------- headers that do not exist on QNX 8.0
+  {"QP001", Kind::Include, Severity::Error, "Linux kernel header (<linux/…>, <asm/…>)",
+   "Kernel UAPI headers do not exist on QNX. Find the POSIX equivalent, or keep this code behind `#if defined(__linux__)` and add a `__QNX__` branch.", "", false},
   {"QP002", Kind::Include, Severity::Error, "epoll is Linux-only",
-   "QNX has no epoll. Use poll()/select() for portable code, or ionotify() with pulses delivered to a channel for an event-driven QNX-native design.", QDOCS "/i/ionotify.html"},
+   "QNX has no epoll. Use poll()/select() for portable code, or ionotify() with pulses delivered to a channel for an event-driven QNX-native design.", QDOCS "/i/ionotify.html", false},
   {"QP003", Kind::Include, Severity::Error, "prctl() is Linux-only",
-   "For thread names use pthread_setname_np(); for process-level controls look at procmgr_ability() and the procmgr_* APIs.", QDOCS "/p/procmgr_ability.html"},
+   "Thread names: pthread_setname_np(). Privileges: procmgr_ability().", QDOCS "/p/procmgr_ability.html", false},
   {"QP004", Kind::Include, Severity::Error, "sysinfo() is Linux-only",
-   "Use sysconf(_SC_NPROCESSORS_ONLN) for the CPU count; memory statistics come from the QNX system page or /proc, whose format differs from Linux.", ""},
-  {"QP005", Kind::Include, Severity::Warning, "inotify support differs",
-   "File-change notification on QNX is provided by the filesystem event manager (fsevmgr) and may not behave like Linux inotify. Verify on target or fall back to polling stat().", ""},
-  {"QP006", Kind::Include, Severity::Warning, "Linux fd-based event primitive",
-   "eventfd/timerfd/signalfd are Linux APIs. On QNX use pipe() or MsgSendPulse() for wake-ups, timer_create() with SIGEV_PULSE for timers, and sigwaitinfo() for signals.", QDOCS "/t/timer_create.html"},
-  {"QP007", Kind::Include, Severity::Warning, "statfs is non-POSIX",
-   "Use <sys/statvfs.h> and statvfs(), which is POSIX and available on QNX.", ""},
-  {"QP008", Kind::Include, Severity::Warning, "Linux sendfile() signature",
-   "Linux sendfile() is not portable. Use a read()/write() loop, or guard with __linux__.", ""},
-  {"QP009", Kind::Include, Severity::Warning, "glibc backtrace()",
-   "backtrace()/backtrace_symbols() come from glibc. On QNX use the backtrace library (<backtrace.h>, link -lbacktrace) or guard this code.", ""},
-  {"QP010", Kind::Include, Severity::Warning, "glibc malloc extensions",
-   "mallinfo()/malloc_usable_size()/malloc_trim() are glibc extensions. Use <stdlib.h> unless the extensions are guarded.", ""},
-  {"QP011", Kind::Include, Severity::Warning, "glibc internal header",
-   "glibc internal headers are not part of QNX libc. Include the public POSIX header instead.", ""},
-  // ---- calls ----
-  {"QP020", Kind::Call, Severity::Error, "Raw Linux syscall",
-   "Linux syscall numbers mean nothing on the QNX microkernel. Call the libc wrapper instead (gettid → gettid()/pthread_self(), getrandom → arc4random_buf()).", ""},
+   "CPU count: sysconf(_SC_NPROCESSORS_ONLN). System details: the system page (SYSPAGE_ENTRY in <sys/syspage.h>).", "", false},
+  {"QP006", Kind::Include, Severity::Error, "eventfd / timerfd / signalfd headers do not exist",
+   "Wake-ups: pipe() or MsgSendPulse(). Timers: timer_create() with SIGEV_PULSE (or TimerTimeout()). Signals: sigwaitinfo() in a dedicated thread.", QDOCS "/t/timer_create.html", false},
+  {"QP007", Kind::Include, Severity::Error, "statfs headers do not exist",
+   "Use <sys/statvfs.h> and statvfs() — POSIX, and available on QNX.", "", true},
+  {"QP008", Kind::Include, Severity::Error, "<sys/sendfile.h> does not exist",
+   "QNX's sendfile() is the 7-argument BSD form in <sys/socket.h> (socket-only). Use a read()/write() loop for the Linux semantics.", "", false},
+  {"QP009", Kind::Include, Severity::Error, "<execinfo.h> (glibc backtrace) does not exist",
+   "Use QNX's backtrace library: <backtrace.h>, bt_get_backtrace(), link -lbacktrace.", "", false},
+  {"QP011", Kind::Include, Severity::Error, "glibc internal header",
+   "<features.h>, <gnu/…> and <bits/…> are glibc internals. Include the public POSIX header instead.", "", false},
+  {"QP012", Kind::Include, Severity::Error, "fanotify is Linux-only",
+   "Use inotify (present on QNX 8.0 in <sys/inotify.h>; link -lfsnotify).", "", false},
+  {"QP013", Kind::Include, Severity::Error, "Linux capabilities (<sys/capability.h>)",
+   "QNX uses procmgr abilities: procmgr_ability() to grant or drop PROCMGR_AID_* abilities.", QDOCS "/p/procmgr_ability.html", false},
+  {"QP014", Kind::Include, Severity::Error, "glibc <error.h>",
+   "Use <err.h>: err(), errx(), warn(), warnx().", "", false},
+  {"QP015", Kind::Include, Severity::Error, "glibc argp",
+   "Use getopt_long() from <getopt.h>.", "", false},
+  {"QP016", Kind::Include, Severity::Error, "io_uring is Linux-only",
+   "Use POSIX AIO, worker threads, or QNX message passing for asynchronous I/O.", "", false},
+  {"QP017", Kind::Include, Severity::Error, "systemd API",
+   "Log with slog2 (<sys/slog2.h>, slog2f()); let the System Launch and Monitor (SLM) manage start-up and restarts.", "", false},
+  {"QP018", Kind::Include, Severity::Error, "<sys/random.h> does not exist",
+   "QNX 8.0 has no getrandom()/getentropy()/arc4random(). Read /dev/urandom (served by the `random` service).", "", false},
+  {"QP019", Kind::Include, Severity::Error, "<mntent.h> does not exist",
+   "QNX has no mtab/getmntent(). Query file systems with statvfs() on known mount points.", "", false},
+  // ---------------------------------------------------------------- calls
+  {"QP020", Kind::Call, Severity::Error, "syscall() does not exist on QNX",
+   "QNX is a microkernel with no Linux syscall table, and has no syscall(). Call the libc function instead (e.g. gettid() from <process.h>).", "", false},
   {"QP021", Kind::Call, Severity::Warning, "epoll call",
-   "Replace with poll()/select(), or ionotify() + MsgReceive() for a QNX-native event loop.", QDOCS "/i/ionotify.html"},
-  {"QP022", Kind::Call, Severity::Warning, "Linux fd-based event call",
-   "Use pipe() for wake-ups, timer_create() + SIGEV_PULSE for timers, sigwaitinfo() for signals.", QDOCS "/t/timer_create.html"},
-  {"QP023", Kind::Call, Severity::Warning, "Linux CPU affinity API",
-   "On QNX set thread runmasks with ThreadCtl(_NTO_TCTL_RUNMASK, ...) or _NTO_TCTL_RUNMASK_GET_AND_SET_INHERIT.", QDOCS "/t/threadctl.html"},
-  {"QP024", Kind::Call, Severity::Warning, "Linux random API",
-   "Use arc4random_buf() (available on QNX) or read /dev/urandom.", ""},
+   "Replace with poll()/select(), or ionotify() + MsgReceive() for a QNX-native event loop.", QDOCS "/i/ionotify.html", false},
+  {"QP022", Kind::Call, Severity::Warning, "eventfd / timerfd / signalfd call",
+   "pipe() or MsgSendPulse() for wake-ups, timer_create() + SIGEV_PULSE for timers, sigwaitinfo() for signals.", QDOCS "/t/timer_create.html", false},
+  {"QP023", Kind::Call, Severity::Warning, "Linux CPU-affinity API",
+   "Set a thread's runmask with ThreadCtl(_NTO_TCTL_RUNMASK, …) or _NTO_TCTL_RUNMASK_GET_AND_SET_INHERIT.", QDOCS "/t/threadctl.html", false},
+  {"QP024", Kind::Call, Severity::Warning, "Random-bytes API missing on QNX 8.0",
+   "getrandom(), getentropy() and arc4random*() are not available. Read /dev/urandom.", "", false},
   {"QP025", Kind::Call, Severity::Info, "glibc malloc extension",
-   "Not portable; guard with __GLIBC__ or remove.", ""},
-  {"QP026", Kind::Call, Severity::Warning, "Linux namespace/process API",
-   "Linux namespaces do not exist on QNX. Use posix_spawn()/fork(); for isolation look at QNX security policies and procmgr abilities.", ""},
-  // ---- flags ----
-  {"QP027", Kind::Flag, Severity::Warning, "Linux-specific flag",
-   "This flag is Linux-specific. Guard its use with `#ifdef <FLAG>` so the code still builds on QNX.", ""},
-  // ---- paths ----
+   "malloc_trim()/malloc_info()/malloc_stats() are glibc-only (mallinfo() and malloc_usable_size() do exist). Guard with __GLIBC__.", "", false},
+  {"QP026", Kind::Call, Severity::Warning, "Linux namespace / clone API",
+   "Namespaces do not exist on QNX. Use posix_spawn()/fork(); isolate with security policies, procmgr abilities and adaptive partitioning.", "", false},
+  {"QP028", Kind::Call, Severity::Warning, "memfd_create() is Linux-only",
+   "Use anonymous shared memory: shm_open(SHM_ANON, O_RDWR | O_CREAT, 0600).", "", false},
+  {"QP029", Kind::Call, Severity::Warning, "fallocate() is Linux-only",
+   "Use posix_fallocate().", "", false},
+  {"QP030", Kind::Call, Severity::Warning, "sched_getcpu()/getcpu() do not exist",
+   "Pin the thread with ThreadCtl(_NTO_TCTL_RUNMASK, …) if you need to know where it runs.", QDOCS "/t/threadctl.html", false},
+  {"QP031", Kind::Call, Severity::Warning, "getauxval() does not exist",
+   "Read CPU/hardware details from the system page (SYSPAGE_ENTRY in <sys/syspage.h>) or sysconf().", "", false},
+  {"QP032", Kind::Call, Severity::Warning, "Zero-copy pipe API (splice/vmsplice/copy_file_range)",
+   "Not available on QNX. Use a read()/write() loop, or shared memory for zero-copy between processes.", "", false},
+  {"QP033", Kind::Call, Severity::Warning, "pidfd API is Linux-only",
+   "Use waitpid()/kill(), or get a pulse on child death with procmgr_event_notify().", "", false},
+  {"QP034", Kind::Call, Severity::Warning, "dup3() does not exist",
+   "Use dup2() followed by fcntl(fd, F_SETFD, FD_CLOEXEC).", "", false},
+  {"QP035", Kind::Call, Severity::Warning, "preadv()/pwritev() do not exist",
+   "Use readv()/writev() after lseek(), or a pread()/pwrite() loop.", "", false},
+  {"QP036", Kind::Call, Severity::Warning, "syncfs() does not exist",
+   "Use fsync() on the files you care about, or sync().", "", false},
+  {"QP037", Kind::Call, Severity::Warning, "readahead() is Linux-only",
+   "Use posix_fadvise(fd, off, len, POSIX_FADV_WILLNEED).", "", false},
+  {"QP038", Kind::Call, Severity::Warning, "Linux capability call",
+   "Use procmgr_ability() with PROCMGR_AID_* abilities.", QDOCS "/p/procmgr_ability.html", false},
+  {"QP039", Kind::Call, Severity::Warning, "systemd call",
+   "Log with slog2f(); report readiness/health to SLM or your own supervisor instead of sd_notify().", "", false},
+  {"QP045", Kind::Call, Severity::Info, "select() fd set limited to 256 on QNX",
+   "QNX's FD_SETSIZE is 256 (Linux: 1024). FD_SET() on a larger fd corrupts memory. Prefer poll(), or bounds-check fds.", "", false},
+  // ---------------------------------------------------------------- flags / constants
+  {"QP027", Kind::Flag, Severity::Error, "Linux-only flag or constant",
+   "This constant is not defined on QNX 8.0. Guard its use with `#ifdef <NAME>` so the code still builds.", "", false},
+  {"QP043", Kind::Flag, Severity::Error, "Linux-only clock id",
+   "CLOCK_BOOTTIME / CLOCK_MONOTONIC_RAW / *_COARSE do not exist on QNX. Use CLOCK_MONOTONIC (or CLOCK_REALTIME for *_REALTIME_COARSE).", "", true},
+  {"QP046", Kind::Flag, Severity::Warning, "Linux sun_path size assumption",
+   "sockaddr_un.sun_path is 104 bytes on QNX (108 on Linux) and UNIX_PATH_MAX does not exist. Use sizeof(addr.sun_path) and leave room for the NUL.", "", false},
+  {"QP047", Kind::Member, Severity::Error, "struct dirent has no d_type on QNX",
+   "QNX's dirent has no d_type (and no DT_* constants). Call lstat()/fstatat() and test S_ISDIR()/S_ISREG().", "", false},
+  {"QP048", Kind::Member, Severity::Error, "struct utsname has no domainname on QNX",
+   "domainname is a GNU extension. Use getdomainname() or drop it.", "", false},
+  // ---------------------------------------------------------------- paths & strings
   {"QP040", Kind::Path, Severity::Warning, "Linux /proc layout",
-   "QNX has a /proc, but its layout differs (e.g. /proc/<pid>/as, devctl(DCMD_PROC_*)). For the executable path use _cmdname() or argv[0].", ""},
+   "QNX has /proc, but its layout differs (/proc/<pid>/as, devctl(DCMD_PROC_*)). For the executable name use _cmdname(NULL) from <process.h>, or argv[0].", "", false},
   {"QP041", Kind::Path, Severity::Warning, "Linux sysfs path",
-   "There is no sysfs on QNX. Hardware is exposed by resource managers under /dev — talk to them with open()/devctl().", ""},
+   "There is no sysfs on QNX. Hardware is exposed by resource managers under /dev — talk to them with open()/devctl().", "", false},
   {"QP042", Kind::Path, Severity::Info, "Hard-coded /dev/shm path",
-   "Use shm_open()/mq_open() with a name instead of a filesystem path; QNX implements them natively.", ""},
-  // ---- preprocessor ----
+   "Use shm_open()/mq_open() with a name instead of a filesystem path (QNX keeps shared memory under /dev/shmem).", "", false},
+  {"QP049", Kind::Path, Severity::Warning, "QNX 7 network stack name (io-pkt)",
+   "QNX 8.0 replaced io-pkt with io-sock. Update service names, mount points and scripts.", "", false},
+  // ---------------------------------------------------------------- preprocessor
   {"QP050", Kind::Preprocessor, Severity::Info, "Linux-only branch without a QNX branch",
-   "This file has a __linux__ branch but never mentions __QNX__. Check that the fallback path builds on QNX, or add an explicit `#elif defined(__QNX__)` branch.", ""},
+   "This file has a __linux__ branch but never mentions __QNX__. Check that the fallback path builds on QNX, or add an explicit `#elif defined(__QNX__)` branch.", "", true},
   {"QP051", Kind::Preprocessor, Severity::Error, "#error reached when building for QNX",
-   "This platform check falls through to #error on QNX (__QNX__ is defined; __linux__, __APPLE__, _WIN32 are not). Add a `defined(__QNX__)` branch to the platform detection.", ""},
-  // ---- build system ----
+   "This platform check falls through to #error on QNX (__QNX__ is defined; __linux__, __APPLE__, _WIN32 are not). Add a `defined(__QNX__)` branch.", "", true},
+  {"QP044", Kind::Preprocessor, Severity::Warning, "Socket API used without <sys/socket.h>",
+   "glibc pulls <sys/socket.h> in through other headers; QNX does not, so socket()/send()/recv() become implicit declarations. Include <sys/socket.h> directly.", "", true},
+  // ---------------------------------------------------------------- build system
   {"QP060", Kind::Build, Severity::Error, "Sockets used but libsocket not linked",
-   "On QNX the BSD socket API lives in libsocket. Add `-lsocket` (CMake: `if(CMAKE_SYSTEM_NAME STREQUAL \"QNX\") target_link_libraries(<tgt> socket) endif()`).", ""},
+   "On QNX the BSD socket API lives in libsocket. Add -lsocket (CMake: `if(CMAKE_SYSTEM_NAME STREQUAL \"QNX\") target_link_libraries(<tgt> socket) endif()`).", "", true},
   {"QP061", Kind::Build, Severity::Info, "Explicit pthread / dl / rt library",
-   "On QNX threads, dlopen and realtime functions are in libc. These libraries are usually unnecessary; prefer CMake `find_package(Threads)` + `Threads::Threads`.", ""},
+   "On QNX threads, dlopen and realtime functions are in libc, so these libraries are unnecessary. Prefer CMake find_package(Threads) + Threads::Threads.", "", false},
   {"QP062", Kind::Build, Severity::Warning, "`if(UNIX AND NOT APPLE)` is also true on QNX",
-   "This CMake branch is usually meant for Linux, but CMake sets UNIX on QNX too. Test `CMAKE_SYSTEM_NAME STREQUAL \"Linux\"` instead, or add a `CMAKE_SYSTEM_NAME STREQUAL \"QNX\"` branch first.", ""},
+   "This CMake branch is usually meant for Linux, but CMake sets UNIX on QNX too. Test `CMAKE_SYSTEM_NAME STREQUAL \"Linux\"`, or add a QNX branch first.", "", false},
   {"QP063", Kind::Build, Severity::Error, "config.sub does not recognise QNX",
-   "This autotools config.sub predates QNX support, so ./configure --host=aarch64-unknown-nto-qnx8.0.0 will fail. Replace config.sub and config.guess with current copies from GNU config (https://git.savannah.gnu.org/cgit/config.git).", ""},
+   "This autotools config.sub predates QNX support, so ./configure --host=aarch64-unknown-nto-qnx8.0.0 fails. Replace config.sub and config.guess with current copies from GNU config.", "", false},
+  {"QP064", Kind::Build, Severity::Error, "GCC driver option that qcc rejects",
+   "qcc/q++ is not the gcc driver: it fails with `unknown option` on -static-libstdc++ and -static-libgcc. Guard the flag with `if(NOT CMAKE_SYSTEM_NAME STREQUAL \"QNX\")`.", "", false},
+  {"QP065", Kind::Build, Severity::Error, "inotify used but libfsnotify not linked",
+   "QNX 8.0 has inotify, but it lives in libfsnotify (and needs the fsevmgr service). Link -lfsnotify on QNX.", "", true},
 };
 // clang-format on
 

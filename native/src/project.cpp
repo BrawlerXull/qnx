@@ -68,7 +68,15 @@ Finding buildFinding(const char* id, const std::string& file, int line, int col,
   return f;
 }
 
-void buildRules(const std::vector<BuildFile>& files, const FileResult* socketUser, const std::string& socketFile, std::vector<Finding>& out) {
+struct LibUse { const FileResult* user = nullptr; std::string file; int line = -1; };
+
+void buildRules(const std::vector<BuildFile>& files, const FileResult* socketUser, const std::string& socketFile, const LibUse& inotify,
+                std::vector<Finding>& out) {
+  // QP065: inotify used but libfsnotify never linked
+  if (inotify.user && !files.empty()) {
+    bool linked = std::any_of(files.begin(), files.end(), [](const BuildFile& b) { return b.text.find("fsnotify") != std::string::npos; });
+    if (!linked) out.push_back(buildFinding("QP065", inotify.file, inotify.line, 0, 1));
+  }
   // QP060: sockets used but libsocket never linked
   if (socketUser && !files.empty()) {
     bool linked = std::any_of(files.begin(), files.end(), [](const BuildFile& b) {
@@ -103,6 +111,11 @@ void buildRules(const std::vector<BuildFile>& files, const FileResult* socketUse
             }
           }
         }
+      }
+      // QP064: gcc-driver options qcc rejects
+      for (const char* opt : {"-static-libstdc++", "-static-libgcc"}) {
+        size_t p = line.find(opt);
+        if (p != std::string::npos) { out.push_back(buildFinding("QP064", b.rel, ln, int(p), int(std::char_traits<char>::length(opt)))); break; }
       }
       // QP062: if(UNIX AND NOT APPLE)
       if (cmake) {
@@ -239,12 +252,14 @@ ProjectScan scanProject(const std::string& root, unsigned threads) {
   // 3. Merge, then project-level rules.
   const FileResult* socketUser = nullptr;
   std::string socketFile;
+  LibUse inotify;
   for (size_t i = 0; i < results.size(); ++i) {
     auto& r = results[i];
     if (!socketUser && r.socketIncludeLine >= 0 && r.platformFile.empty()) { socketUser = &r; socketFile = sources[i].first; }
+    if (!inotify.user && r.inotifyIncludeLine >= 0 && r.platformFile.empty()) inotify = {&r, sources[i].first, r.inotifyIncludeLine};
     for (auto& f : r.findings) scan.findings.push_back(std::move(f));
   }
-  buildRules(buildFiles, socketUser, socketFile, scan.findings);
+  buildRules(buildFiles, socketUser, socketFile, inotify, scan.findings);
   sortFindings(scan.findings);
 
   scan.filesScanned = int(sources.size());

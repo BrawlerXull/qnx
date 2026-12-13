@@ -1,0 +1,60 @@
+name: qnxport — QNX 8.0 portability check
+description: Find C/C++ code that will not build or behave the same on QNX 8.0, with results in GitHub code scanning.
+branding:
+  icon: cpu
+  color: blue
+inputs:
+  path:
+    description: Directory to scan
+    default: "."
+  min-severity:
+    description: Lowest severity to report (info, warning, error)
+    default: warning
+  fail-on:
+    description: Fail the job when findings of this severity exist (error, warning, never)
+    default: error
+  upload-sarif:
+    description: Upload results to GitHub code scanning (needs `security-events: write`)
+    default: "true"
+outputs:
+  errors:
+    description: Number of error findings
+    value: ${{ steps.scan.outputs.errors }}
+  warnings:
+    description: Number of warning findings
+    value: ${{ steps.scan.outputs.warnings }}
+runs:
+  using: composite
+  steps:
+    - name: Build qnxport
+      shell: bash
+      run: make -C "${{ github.action_path }}/native" -s
+    - name: Scan
+      id: scan
+      shell: bash
+      run: |
+        Q="${{ github.action_path }}/native/build/qnxport"
+        "$Q" scan "${{ inputs.path }}" --min=${{ inputs.min-severity }} --no-color || true
+        "$Q" scan "${{ inputs.path }}" --min=${{ inputs.min-severity }} --format=sarif > qnxport.sarif || true
+        "$Q" scan "${{ inputs.path }}" --min=${{ inputs.min-severity }} --format=json > qnxport.json || true
+        E=$(python3 -c "import json;print(json.load(open('qnxport.json'))['summary']['error'])")
+        W=$(python3 -c "import json;print(json.load(open('qnxport.json'))['summary']['warning'])")
+        echo "errors=$E" >> "$GITHUB_OUTPUT"; echo "warnings=$W" >> "$GITHUB_OUTPUT"
+        {
+          echo "## QNX 8.0 portability"
+          echo "| Errors | Warnings |"; echo "|---|---|"; echo "| $E | $W |"
+          echo; "$Q" scan "${{ inputs.path }}" --format=markdown | sed -n '/## Checklist/,$p' | head -200
+        } >> "$GITHUB_STEP_SUMMARY"
+    - name: Upload to code scanning
+      if: inputs.upload-sarif == 'true'
+      uses: github/codeql-action/upload-sarif@v3
+      with:
+        sarif_file: qnxport.sarif
+        category: qnxport
+    - name: Gate
+      shell: bash
+      run: |
+        case "${{ inputs.fail-on }}" in
+          error)   [ "${{ steps.scan.outputs.errors }}" = 0 ] || { echo "::error::qnxport found ${{ steps.scan.outputs.errors }} QNX portability errors"; exit 1; } ;;
+          warning) [ "$(( ${{ steps.scan.outputs.errors }} + ${{ steps.scan.outputs.warnings }} ))" = 0 ] || { echo "::error::qnxport found portability issues"; exit 1; } ;;
+        esac

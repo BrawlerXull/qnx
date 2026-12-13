@@ -36,11 +36,23 @@ const std::unordered_set<std::string_view>& linuxMacros() {
   return s;
 }
 
-// Linux-only flags (also used by the QP027 rule).
-const std::unordered_set<std::string_view>& linuxFlags() {
-  static const std::unordered_set<std::string_view> s = {"MAP_POPULATE", "MAP_HUGETLB", "O_DIRECT",  "O_TMPFILE", "O_NOATIME",
-                                                         "MADV_DONTDUMP", "MFD_CLOEXEC", "MSG_MORE", "TCP_CORK"};
-  return s;
+// Constants that are NOT defined on QNX 8.0 (each verified with a qcc probe), mapped to their rule.
+const std::unordered_map<std::string_view, const char*>& flagRules() {
+  static const std::unordered_map<std::string_view, const char*> m = [] {
+    std::unordered_map<std::string_view, const char*> m;
+    for (auto n : {"MAP_POPULATE", "MAP_HUGETLB", "MAP_NORESERVE", "MAP_GROWSDOWN", "O_DIRECT", "O_TMPFILE", "O_NOATIME", "O_PATH",
+                   "MADV_DONTDUMP", "MADV_HUGEPAGE", "MADV_HWPOISON", "MFD_CLOEXEC", "MSG_MORE", "TCP_CORK", "SO_BINDTODEVICE",
+                   "SO_PEERCRED", "IP_FREEBIND", "IP_TRANSPARENT", "AF_PACKET", "PF_PACKET", "F_SETPIPE_SZ", "F_GETPIPE_SZ",
+                   "CLONE_NEWNS", "CLONE_NEWPID", "CLONE_NEWNET", "CLONE_NEWIPC", "CLONE_NEWUTS", "CLONE_NEWUSER", "CLONE_NEWCGROUP"})
+      m[n] = "QP027";
+    for (auto n : {"CLOCK_MONOTONIC_RAW", "CLOCK_BOOTTIME", "CLOCK_REALTIME_COARSE", "CLOCK_MONOTONIC_COARSE", "CLOCK_BOOTTIME_ALARM",
+                   "CLOCK_REALTIME_ALARM"})
+      m[n] = "QP043";
+    m["UNIX_PATH_MAX"] = "QP046";
+    for (auto n : {"DT_DIR", "DT_REG", "DT_LNK", "DT_UNKNOWN", "DT_FIFO", "DT_SOCK", "DT_CHR", "DT_BLK"}) m[n] = "QP047";
+    return m;
+  }();
+  return m;
 }
 
 // Macros that are certainly NOT defined when compiling for QNX.
@@ -90,7 +102,7 @@ bool foreignMacroName(std::string_view id) {
 
 Tri definedOnQnx(std::string_view id) {
   if (qnxDefined().count(id)) return Tri::T;
-  if (qnxUndefinedOs().count(id) || linuxFlags().count(id)) return Tri::F;
+  if (qnxUndefinedOs().count(id) || flagRules().count(id)) return Tri::F;
   if (id.substr(0, 4) == "SYS_" || id.substr(0, 5) == "__NR_") return Tri::F;  // Linux syscall numbers
   if (foreignMacroName(id)) return Tri::F;
   return Tri::U;
@@ -120,18 +132,32 @@ const Rule* R(std::string_view id) { return ruleById(id); }
 
 const Rule* matchInclude(std::string_view h) {
   auto starts = [&](std::string_view p) { return h.substr(0, p.size()) == p; };
-  if (starts("linux/")) return R("QP001");
+  // Every header listed here was verified absent from QNX SDP 8.0 (tools/verify).
+  if (starts("linux/") || starts("asm/") || starts("asm-generic/")) return R("QP001");
   if (h == "sys/epoll.h") return R("QP002");
   if (h == "sys/prctl.h") return R("QP003");
   if (h == "sys/sysinfo.h") return R("QP004");
-  if (h == "sys/inotify.h") return R("QP005");
   if (h == "sys/eventfd.h" || h == "sys/timerfd.h" || h == "sys/signalfd.h") return R("QP006");
   if (h == "sys/vfs.h" || h == "sys/statfs.h") return R("QP007");
   if (h == "sys/sendfile.h") return R("QP008");
   if (h == "execinfo.h") return R("QP009");
-  if (h == "malloc.h") return R("QP010");
   if (h == "features.h" || starts("gnu/") || starts("bits/")) return R("QP011");
+  if (h == "sys/fanotify.h") return R("QP012");
+  if (h == "sys/capability.h") return R("QP013");
+  if (h == "error.h") return R("QP014");
+  if (h == "argp.h") return R("QP015");
+  if (h == "liburing.h" || starts("liburing/")) return R("QP016");
+  if (starts("systemd/")) return R("QP017");
+  if (h == "sys/random.h") return R("QP018");
+  if (h == "mntent.h") return R("QP019");
   return nullptr;
+}
+
+bool isSocketCall(std::string_view n) {
+  static const std::unordered_set<std::string_view> s = {"socket", "bind", "listen", "accept", "connect", "send", "recv", "sendto",
+                                                         "recvfrom", "sendmsg", "recvmsg", "setsockopt", "getsockopt", "shutdown",
+                                                         "socketpair", "getsockname", "getpeername"};
+  return s.count(n) > 0;
 }
 
 bool isSocketHeader(std::string_view h) {
@@ -144,9 +170,22 @@ const std::unordered_map<std::string_view, const Rule*>& callRules() {
     for (auto n : {"epoll_create", "epoll_create1", "epoll_ctl", "epoll_wait", "epoll_pwait", "epoll_pwait2"}) m[n] = R("QP021");
     for (auto n : {"eventfd", "eventfd_read", "eventfd_write", "timerfd_create", "timerfd_settime", "timerfd_gettime", "signalfd"}) m[n] = R("QP022");
     for (auto n : {"sched_setaffinity", "sched_getaffinity", "pthread_setaffinity_np", "pthread_getaffinity_np"}) m[n] = R("QP023");
-    for (auto n : {"getrandom"}) m[n] = R("QP024");
-    for (auto n : {"mallinfo", "mallinfo2", "malloc_usable_size", "malloc_trim"}) m[n] = R("QP025");
+    for (auto n : {"getrandom", "getentropy", "arc4random", "arc4random_buf", "arc4random_uniform"}) m[n] = R("QP024");
+    for (auto n : {"malloc_trim", "malloc_info", "malloc_stats"}) m[n] = R("QP025");
     for (auto n : {"clone", "clone3", "unshare", "setns", "pivot_root"}) m[n] = R("QP026");
+    for (auto n : {"memfd_create"}) m[n] = R("QP028");
+    for (auto n : {"fallocate", "fallocate64"}) m[n] = R("QP029");
+    for (auto n : {"sched_getcpu", "getcpu"}) m[n] = R("QP030");
+    for (auto n : {"getauxval"}) m[n] = R("QP031");
+    for (auto n : {"splice", "vmsplice", "copy_file_range"}) m[n] = R("QP032");
+    for (auto n : {"pidfd_open", "pidfd_send_signal", "pidfd_getfd"}) m[n] = R("QP033");
+    for (auto n : {"dup3"}) m[n] = R("QP034");
+    for (auto n : {"preadv", "pwritev", "preadv2", "pwritev2"}) m[n] = R("QP035");
+    for (auto n : {"syncfs"}) m[n] = R("QP036");
+    for (auto n : {"readahead"}) m[n] = R("QP037");
+    for (auto n : {"capset", "capget", "cap_get_proc", "cap_set_proc"}) m[n] = R("QP038");
+    for (auto n : {"sd_notify", "sd_notifyf", "sd_journal_print", "sd_journal_send", "sd_booted"}) m[n] = R("QP039");
+    for (auto n : {"FD_SET"}) m[n] = R("QP045");
     return m;
   }();
   return m;
@@ -311,6 +350,14 @@ class Analyzer {
       if (toks_[i].kind == Tok::Hash) i = directive(i);
       else { code(i, i + 1); ++i; }
     }
+    // QP044: socket calls in a file that never includes <sys/socket.h> itself.
+    if (socketCallPos_ != std::string_view::npos && !includesSysSocket_) {
+      add(R("QP044"), socketCallPos_, socketCallLen_);
+      if (hasLocalIncludes_) {  // it may arrive through a project header: lower confidence
+        res_.findings.back().severity = Severity::Info;
+        res_.findings.back().note = "this file includes project headers; check whether one of them includes <sys/socket.h>";
+      }
+    }
     applySuppressions();
     if (std::string w = platformFileWord(file_); !w.empty()) {
       res_.platformFile = w;
@@ -333,6 +380,10 @@ class Analyzer {
   std::vector<Frame> stack_;
   bool mentionsQnx_ = false;
   bool reportedGuard_ = false;
+  bool inDefine_ = false;
+  bool includesSysSocket_ = false;
+  bool hasLocalIncludes_ = false;
+  size_t socketCallPos_ = std::string_view::npos, socketCallLen_ = 0;
   FileResult res_;
 
   // ---- suppression comments ---------------------------------------------------------
@@ -398,6 +449,18 @@ class Analyzer {
     res_.findings.push_back(std::move(f));
   }
 
+  // `sun_path` used with the Linux size 108 in the same statement.
+  void sunPath(size_t k) {
+    for (size_t m = k; m < toks_.size() && m < k + 24; ++m) {
+      if (toks_[m].kind == Tok::Punct && (toks_[m].text == ";" || toks_[m].text == "{")) break;
+      if (toks_[m].kind == Tok::Number && toks_[m].text == "108") { add(R("QP046"), toks_[k].pos, toks_[k].text.size()); return; }
+    }
+    for (size_t m = k; m > 0 && m + 24 > k; --m) {
+      if (toks_[m - 1].kind == Tok::Punct && (toks_[m - 1].text == ";" || toks_[m - 1].text == "{" || toks_[m - 1].text == "}")) break;
+      if (toks_[m - 1].kind == Tok::Number && toks_[m - 1].text == "108") { add(R("QP046"), toks_[k].pos, toks_[k].text.size()); return; }
+    }
+  }
+
   static bool isMemberAccess(const Token& t) { return t.kind == Tok::Punct && (t.text == "." || t.text == "->" || t.text == "::"); }
 
   /** Apply code rules to tokens [i, j) (j == i+1 for ordinary code; directive bodies for #define). */
@@ -408,15 +471,22 @@ class Analyzer {
         const bool call = k + 1 < toks_.size() && toks_[k + 1].kind == Tok::Punct && toks_[k + 1].text == "(";
         const bool member = k > 0 && isMemberAccess(toks_[k - 1]);
         if (call && !member) {
-          if (t.text == "syscall" && k + 2 < toks_.size() && toks_[k + 2].kind == Tok::Ident) {
-            auto a = toks_[k + 2].text;
-            size_t pre = a.substr(0, 4) == "SYS_" ? 4 : a.substr(0, 5) == "__NR_" ? 5 : 0;
-            if (pre) add(R("QP020"), t.pos, toks_[k + 2].pos + pre - t.pos);
+          if (t.text == "syscall") {
+            add(R("QP020"), t.pos, t.text.size());
           } else if (auto it = callRules().find(t.text); it != callRules().end()) {
             add(it->second, t.pos, t.text.size());
+          } else if (isSocketCall(t.text) && socketCallPos_ == std::string_view::npos && state() != Tri::F && !inDefine_) {
+            socketCallPos_ = t.pos;
+            socketCallLen_ = t.text.size();
           }
         }
-        if (!member && linuxFlags().count(t.text)) add(R("QP027"), t.pos, t.text.size());
+        if (member) {
+          if (t.text == "d_type") add(R("QP047"), t.pos, t.text.size());
+          else if (t.text == "domainname" && k >= 2 && toks_[k - 1].text == ".") add(R("QP048"), t.pos, t.text.size());
+          else if (t.text == "sun_path") sunPath(k);
+        } else if (auto f = flagRules().find(t.text); f != flagRules().end()) {
+          add(R(f->second), t.pos, t.text.size());
+        }
       } else if (t.kind == Tok::String) {
         const size_t q = t.text.find('"');  // skips any u8/L/u/U prefix
         if (q == std::string_view::npos) continue;
@@ -426,9 +496,11 @@ class Analyzer {
           if (paren == std::string_view::npos) continue;
           body = body.substr(paren + 1);
         }
+        bool hit = false;
         for (const auto& p : PATHS) {
-          if (body.substr(0, p.prefix.size()) == p.prefix) { add(R(p.rule), t.pos + q, t.text.size() - q); break; }
+          if (body.substr(0, p.prefix.size()) == p.prefix) { add(R(p.rule), t.pos + q, t.text.size() - q); hit = true; break; }
         }
+        if (!hit && body.find("io-pkt") != std::string_view::npos) add(R("QP049"), t.pos + q, t.text.size() - q);
       }
     }
   }
@@ -486,10 +558,15 @@ class Analyzer {
       if (cb < end && toks_[cb].kind == Tok::HeaderName) {
         const Token& h = toks_[cb];
         if (const Rule* r = matchInclude(h.text)) add(r, h.pos, h.text.size());
+        if (h.text == "sys/socket.h") includesSysSocket_ = true;
+        if (h.pos > 0 && text_[h.pos - 1] == '"') hasLocalIncludes_ = true;
+        if (h.text == "sys/inotify.h" && state() != Tri::F && res_.inotifyIncludeLine < 0) res_.inotifyIncludeLine = lines_.line(h.pos);
         if (isSocketHeader(h.text) && state() != Tri::F && res_.socketIncludeLine < 0) res_.socketIncludeLine = lines_.line(h.pos);
       }
     } else if (name == "define") {
+      inDefine_ = true;
       code(cb + 1 < end ? cb + 1 : end, end);  // macro body (skip the macro name)
+      inDefine_ = false;
     } else if (name == "error") {
       const Tri s = state();
       bool platformCheck = std::any_of(stack_.begin(), stack_.end(), [](const Frame& f) { return f.mentionsPlatform; });

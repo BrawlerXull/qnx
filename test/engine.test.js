@@ -54,6 +54,22 @@ const CASES = [
   ['feature macros (HAVE_SYS_EPOLL_H) are false on QNX', '#ifdef HAVE_SYS_EPOLL_H\n#include <sys/epoll.h>\n#endif\n', ['2:QP002:info']],
   ['#ifndef of a platform macro is live', '#ifndef NGX_LINUX\n#include <sys/prctl.h>\n#endif\n', ['2:QP003:error']],
   ['QNX-named macros are never guessed', '#ifdef HAVE_QNX_EPOLL\n#include <sys/epoll.h>\n#endif\n', ['2:QP002:error']],
+  // ---- rules verified against QNX SDP 8.0 headers (tools/verify)
+  ['inotify and malloc.h exist on QNX: not flagged', '#include <sys/inotify.h>\n#include <malloc.h>\nstruct mallinfo m;\n', []],
+  ['any syscall() is an error (QNX has none)', 'long r = syscall(n, a);\n', ['1:QP020:error']],
+  ['new missing headers', '#include <sys/random.h>\n#include <error.h>\n#include <asm/types.h>\n#include <systemd/sd-daemon.h>\n',
+    ['1:QP018:error', '2:QP014:error', '3:QP001:error', '4:QP017:error']],
+  ['getentropy/arc4random are missing on QNX 8.0', 'getentropy(b, 16); arc4random_buf(b, 16);\n', ['1:QP024:warning', '1:QP024:warning']],
+  ['memfd/dup3/preadv', 'int a = memfd_create("x", 0); dup3(1, 2, 0); preadv(f, v, 1, 0);\n', ['1:QP028:warning', '1:QP034:warning', '1:QP035:warning']],
+  ['Linux-only clock ids', 'clock_gettime(CLOCK_BOOTTIME, &t);\n', ['1:QP043:error']],
+  ['d_type and domainname members', 'if (e->d_type == DT_DIR) {}\nputs(u.domainname);\n', ['1:QP047:error', '1:QP047:error', '2:QP048:error']],
+  ['sun_path with 108', 'strncpy(a.sun_path, p, 108);\n', ['1:QP046:warning']],
+  ['sun_path with sizeof is fine', 'strncpy(a.sun_path, p, sizeof(a.sun_path) - 1);\n', []],
+  ['socket call without <sys/socket.h>', '#include <stdio.h>\nint s = socket(AF_INET, SOCK_STREAM, 0);\n', ['2:QP044:warning']],
+  ['socket call with <sys/socket.h>', '#include <sys/socket.h>\nint s = socket(AF_INET, SOCK_STREAM, 0);\n', []],
+  ['socket call with a local header is lower confidence', '#include "net.h"\nint s = socket(AF_INET, SOCK_STREAM, 0);\n', ['2:QP044:info']],
+  ['QNX 7 io-pkt in strings', 'system("slay io-pkt-v6-hc");\n', ['1:QP049:warning']],
+  ['FD_SET is info (FD_SETSIZE 256)', 'FD_SET(fd, &rd);\n', ['1:QP045:info']],
   ['qnxport-ignore on the same line', '#include <sys/epoll.h> // qnxport-ignore\n', []],
   ['qnxport-ignore-next-line with a rule id', '// qnxport-ignore-next-line QP002\n#include <sys/epoll.h>\n#include <sys/prctl.h>\n', ['3:QP003:error']],
   ['ignore with a different rule id keeps the finding', '#include <sys/epoll.h> // qnxport-ignore QP040\n', ['1:QP002:error']],
@@ -61,12 +77,13 @@ const CASES = [
   ['ignore-file', '/* qnxport-ignore-file */\n#include <sys/epoll.h>\n#include <sys/prctl.h>\n', []],
 ];
 
+const SKIP_WASM = !!process.env.QNXPORT_SKIP_WASM;
 for (const [name, src, expected] of CASES) {
   test(`native: ${name}`, () => assert.deepStrictEqual(brief(nativeScanText(src)), expected));
-  test(`wasm:   ${name}`, async () => assert.deepStrictEqual(brief(await wasmScanText(src)), expected));
+  test(`wasm:   ${name}`, { skip: SKIP_WASM }, async () => assert.deepStrictEqual(brief(await wasmScanText(src)), expected));
 }
 
-test('UTF-16 columns (matches VS Code)', async () => {
+test('UTF-16 columns (matches VS Code)', { skip: SKIP_WASM }, async () => {
   const src = 'const char *s = "é😀"; f = fopen("/proc/stat", "r");\n';
   const [n] = nativeScanText(src);
   const [w] = await wasmScanText(src);
@@ -90,7 +107,7 @@ test('project: CMake UNIX-AND-NOT-APPLE, old config.sub', () => {
   assert.strictEqual(s.buildSystem, 'cmake');
 });
 
-test('fixture: native and wasm agree file-by-file', async () => {
+test('fixture: native and wasm agree file-by-file', { skip: SKIP_WASM }, async () => {
   const fs = require('fs');
   for (const f of ['linuxy/server.c', 'platform/detect.c']) {
     const text = fs.readFileSync(path.join(FIX, f), 'utf8');
@@ -98,7 +115,7 @@ test('fixture: native and wasm agree file-by-file', async () => {
   }
 });
 
-test('platform-specific files are downgraded', async () => {
+test('platform-specific files are downgraded', { skip: SKIP_WASM }, async () => {
   for (const name of ['src/unix/linux.c', 'src/ae_epoll.c', 'os/ngx_darwin_config.h', 'msvc_compat/stdint.h']) {
     const fs = nativeScanText('#include <sys/epoll.h>\n', name);
     assert.strictEqual(fs[0].severity, 'info', name);
@@ -122,4 +139,27 @@ test('.qnxportignore excludes paths', () => {
   assert.deepStrictEqual(s.findings.map(f => f.file), ['src/b.c']);
   assert.strictEqual(s.filesScanned, 1);
   fs.rmSync(d, { recursive: true });
+});
+
+test('project: inotify needs libfsnotify', () => {
+  const fs = require('fs'), os = require('os');
+  const d = fs.mkdtempSync(path.join(os.tmpdir(), 'qp-'));
+  fs.writeFileSync(path.join(d, 'w.c'), '#include <sys/inotify.h>\nint main(void){return inotify_init();}\n');
+  fs.writeFileSync(path.join(d, 'CMakeLists.txt'), 'add_executable(w w.c)\n');
+  assert.ok(nativeScanDir(d).findings.some(f => f.ruleId === 'QP065'));
+  fs.writeFileSync(path.join(d, 'CMakeLists.txt'), 'add_executable(w w.c)\ntarget_link_libraries(w fsnotify)\n');
+  assert.ok(!nativeScanDir(d).findings.some(f => f.ruleId === 'QP065'));
+  fs.rmSync(d, { recursive: true });
+});
+
+test('every rule has an id, title, suggestion and a unique id', () => {
+  const rules = JSON.parse(execFileSync(BIN, ['rules', '--json']));
+  const ids = new Set();
+  for (const r of rules) {
+    assert.match(r.id, /^QP\d{3}$/);
+    assert.ok(r.title && r.suggestion, r.id);
+    assert.ok(!ids.has(r.id), 'duplicate ' + r.id);
+    ids.add(r.id);
+  }
+  assert.ok(rules.length >= 50);
 });

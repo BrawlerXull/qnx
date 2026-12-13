@@ -1,0 +1,1971 @@
+{
+ "qcc": "cc: targets available in /root/qnx800/host/linux/x86_64/etc/qcc:\n\t12.2.0,gcc_ntoaarch64le_gpp\n\t12.2.0,gcc_ntoaarch64le",
+ "probes": [
+  {
+   "rule": "QP001",
+   "expect": "missing",
+   "what": "<linux/limits.h>",
+   "results": {
+    "aarch64le": {
+     "builds": false,
+     "why": "/tmp/tmpsuyebptf/p0.c:1:10: fatal error: linux/limits.h: No such file or directory"
+    },
+    "x86_64": {
+     "builds": false,
+     "why": "/tmp/tmpsuyebptf/p0.c:1:10: fatal error: linux/limits.h: No such file or directory"
+    }
+   }
+  },
+  {
+   "rule": "QP001",
+   "expect": "missing",
+   "what": "<asm/types.h>",
+   "results": {
+    "aarch64le": {
+     "builds": false,
+     "why": "/tmp/tmpsuyebptf/p1.c:1:10: fatal error: asm/types.h: No such file or directory"
+    },
+    "x86_64": {
+     "builds": false,
+     "why": "/tmp/tmpsuyebptf/p1.c:1:10: fatal error: asm/types.h: No such file or directory"
+    }
+   }
+  },
+  {
+   "rule": "QP002",
+   "expect": "missing",
+   "what": "<sys/epoll.h>",
+   "results": {
+    "aarch64le": {
+     "builds": false,
+     "why": "/tmp/tmpsuyebptf/p2.c:1:10: fatal error: sys/epoll.h: No such file or directory"
+    },
+    "x86_64": {
+     "builds": false,
+     "why": "/tmp/tmpsuyebptf/p2.c:1:10: fatal error: sys/epoll.h: No such file or directory"
+    }
+   }
+  },
+  {
+   "rule": "QP003",
+   "expect": "missing",
+   "what": "<sys/prctl.h>",
+   "results": {
+    "aarch64le": {
+     "builds": false,
+     "why": "/tmp/tmpsuyebptf/p3.c:1:10: fatal error: sys/prctl.h: No such file or directory"
+    },
+    "x86_64": {
+     "builds": false,
+     "why": "/tmp/tmpsuyebptf/p3.c:1:10: fatal error: sys/prctl.h: No such file or directory"
+    }
+   }
+  },
+  {
+   "rule": "QP004",
+   "expect": "missing",
+   "what": "<sys/sysinfo.h>",
+   "results": {
+    "aarch64le": {
+     "builds": false,
+     "why": "/tmp/tmpsuyebptf/p4.c:1:10: fatal error: sys/sysinfo.h: No such file or directory"
+    },
+    "x86_64": {
+     "builds": false,
+     "why": "/tmp/tmpsuyebptf/p4.c:1:10: fatal error: sys/sysinfo.h: No such file or directory"
+    }
+   }
+  },
+  {
+   "rule": "QP006",
+   "expect": "missing",
+   "what": "<sys/eventfd.h>",
+   "results": {
+    "aarch64le": {
+     "builds": false,
+     "why": "/tmp/tmpsuyebptf/p5.c:1:10: fatal error: sys/eventfd.h: No such file or directory"
+    },
+    "x86_64": {
+     "builds": false,
+     "why": "/tmp/tmpsuyebptf/p5.c:1:10: fatal error: sys/eventfd.h: No such file or directory"
+    }
+   }
+  },
+  {
+   "rule": "QP006",
+   "expect": "missing",
+   "what": "<sys/timerfd.h>",
+   "results": {
+    "aarch64le": {
+     "builds": false,
+     "why": "/tmp/tmpsuyebptf/p6.c:1:10: fatal error: sys/timerfd.h: No such file or directory"
+    },
+    "x86_64": {
+     "builds": false,
+     "why": "/tmp/tmpsuyebptf/p6.c:1:10: fatal error: sys/timerfd.h: No such file or directory"
+    }
+   }
+  },
+  {
+   "rule": "QP006",
+   "expect": "missing",
+   "what": "<sys/signalfd.h>",
+   "results": {
+    "aarch64le": {
+     "builds": false,
+     "why": "/tmp/tmpsuyebptf/p7.c:1:10: fatal error: sys/signalfd.h: No such file or directory"
+    },
+    "x86_64": {
+     "builds": false,
+     "why": "/tmp/tmpsuyebptf/p7.c:1:10: fatal error: sys/signalfd.h: No such file or directory"
+    }
+   }
+  },
+  {
+   "rule": "QP007",
+   "expect": "missing",
+   "what": "<sys/vfs.h>",
+   "results": {
+    "aarch64le": {
+     "builds": false,
+     "why": "/tmp/tmpsuyebptf/p8.c:1:10: fatal error: sys/vfs.h: No such file or directory"
+    },
+    "x86_64": {
+     "builds": false,
+     "why": "/tmp/tmpsuyebptf/p8.c:1:10: fatal error: sys/vfs.h: No such file or directory"
+    }
+   }
+  },
+  {
+   "rule": "QP007",
+   "expect": "missing",
+   "what": "<sys/statfs.h>",
+   "results": {
+    "aarch64le": {
+     "builds": false,
+     "why": "/tmp/tmpsuyebptf/p9.c:1:10: fatal error: sys/statfs.h: No such file or directory"
+    },
+    "x86_64": {
+     "builds": false,
+     "why": "/tmp/tmpsuyebptf/p9.c:1:10: fatal error: sys/statfs.h: No such file or directory"
+    }
+   }
+  },
+  {
+   "rule": "QP008",
+   "expect": "missing",
+   "what": "<sys/sendfile.h>",
+   "results": {
+    "aarch64le": {
+     "builds": false,
+     "why": "/tmp/tmpsuyebptf/p10.c:1:10: fatal error: sys/sendfile.h: No such file or directory"
+    },
+    "x86_64": {
+     "builds": false,
+     "why": "/tmp/tmpsuyebptf/p10.c:1:10: fatal error: sys/sendfile.h: No such file or directory"
+    }
+   }
+  },
+  {
+   "rule": "QP009",
+   "expect": "missing",
+   "what": "<execinfo.h>",
+   "results": {
+    "aarch64le": {
+     "builds": false,
+     "why": "/tmp/tmpsuyebptf/p11.c:1:10: fatal error: execinfo.h: No such file or directory"
+    },
+    "x86_64": {
+     "builds": false,
+     "why": "/tmp/tmpsuyebptf/p11.c:1:10: fatal error: execinfo.h: No such file or directory"
+    }
+   }
+  },
+  {
+   "rule": "QP011",
+   "expect": "missing",
+   "what": "<features.h>",
+   "results": {
+    "aarch64le": {
+     "builds": false,
+     "why": "/tmp/tmpsuyebptf/p12.c:1:10: fatal error: features.h: No such file or directory"
+    },
+    "x86_64": {
+     "builds": false,
+     "why": "/tmp/tmpsuyebptf/p12.c:1:10: fatal error: features.h: No such file or directory"
+    }
+   }
+  },
+  {
+   "rule": "QP011",
+   "expect": "missing",
+   "what": "<gnu/libc-version.h>",
+   "results": {
+    "aarch64le": {
+     "builds": false,
+     "why": "/tmp/tmpsuyebptf/p13.c:1:10: fatal error: gnu/libc-version.h: No such file or directory"
+    },
+    "x86_64": {
+     "builds": false,
+     "why": "/tmp/tmpsuyebptf/p13.c:1:10: fatal error: gnu/libc-version.h: No such file or directory"
+    }
+   }
+  },
+  {
+   "rule": "QP012",
+   "expect": "missing",
+   "what": "<sys/fanotify.h>",
+   "results": {
+    "aarch64le": {
+     "builds": false,
+     "why": "/tmp/tmpsuyebptf/p14.c:1:10: fatal error: sys/fanotify.h: No such file or directory"
+    },
+    "x86_64": {
+     "builds": false,
+     "why": "/tmp/tmpsuyebptf/p14.c:1:10: fatal error: sys/fanotify.h: No such file or directory"
+    }
+   }
+  },
+  {
+   "rule": "QP013",
+   "expect": "missing",
+   "what": "<sys/capability.h>",
+   "results": {
+    "aarch64le": {
+     "builds": false,
+     "why": "/tmp/tmpsuyebptf/p15.c:1:10: fatal error: sys/capability.h: No such file or directory"
+    },
+    "x86_64": {
+     "builds": false,
+     "why": "/tmp/tmpsuyebptf/p15.c:1:10: fatal error: sys/capability.h: No such file or directory"
+    }
+   }
+  },
+  {
+   "rule": "QP014",
+   "expect": "missing",
+   "what": "<error.h>",
+   "results": {
+    "aarch64le": {
+     "builds": false,
+     "why": "/tmp/tmpsuyebptf/p16.c:1:10: fatal error: error.h: No such file or directory"
+    },
+    "x86_64": {
+     "builds": false,
+     "why": "/tmp/tmpsuyebptf/p16.c:1:10: fatal error: error.h: No such file or directory"
+    }
+   }
+  },
+  {
+   "rule": "QP015",
+   "expect": "missing",
+   "what": "<argp.h>",
+   "results": {
+    "aarch64le": {
+     "builds": false,
+     "why": "/tmp/tmpsuyebptf/p17.c:1:10: fatal error: argp.h: No such file or directory"
+    },
+    "x86_64": {
+     "builds": false,
+     "why": "/tmp/tmpsuyebptf/p17.c:1:10: fatal error: argp.h: No such file or directory"
+    }
+   }
+  },
+  {
+   "rule": "QP016",
+   "expect": "missing",
+   "what": "<liburing.h>",
+   "results": {
+    "aarch64le": {
+     "builds": false,
+     "why": "/tmp/tmpsuyebptf/p18.c:1:10: fatal error: liburing.h: No such file or directory"
+    },
+    "x86_64": {
+     "builds": false,
+     "why": "/tmp/tmpsuyebptf/p18.c:1:10: fatal error: liburing.h: No such file or directory"
+    }
+   }
+  },
+  {
+   "rule": "QP017",
+   "expect": "missing",
+   "what": "<systemd/sd-daemon.h>",
+   "results": {
+    "aarch64le": {
+     "builds": false,
+     "why": "/tmp/tmpsuyebptf/p19.c:1:10: fatal error: systemd/sd-daemon.h: No such file or directory"
+    },
+    "x86_64": {
+     "builds": false,
+     "why": "/tmp/tmpsuyebptf/p19.c:1:10: fatal error: systemd/sd-daemon.h: No such file or directory"
+    }
+   }
+  },
+  {
+   "rule": "QP018",
+   "expect": "missing",
+   "what": "<sys/random.h>",
+   "results": {
+    "aarch64le": {
+     "builds": false,
+     "why": "/tmp/tmpsuyebptf/p20.c:1:10: fatal error: sys/random.h: No such file or directory"
+    },
+    "x86_64": {
+     "builds": false,
+     "why": "/tmp/tmpsuyebptf/p20.c:1:10: fatal error: sys/random.h: No such file or directory"
+    }
+   }
+  },
+  {
+   "rule": "QP019",
+   "expect": "missing",
+   "what": "<mntent.h>",
+   "results": {
+    "aarch64le": {
+     "builds": false,
+     "why": "/tmp/tmpsuyebptf/p21.c:1:10: fatal error: mntent.h: No such file or directory"
+    },
+    "x86_64": {
+     "builds": false,
+     "why": "/tmp/tmpsuyebptf/p21.c:1:10: fatal error: mntent.h: No such file or directory"
+    }
+   }
+  },
+  {
+   "rule": "QP005",
+   "expect": "check",
+   "what": "<sys/inotify.h>",
+   "results": {
+    "aarch64le": {
+     "builds": true,
+     "why": ""
+    },
+    "x86_64": {
+     "builds": true,
+     "why": ""
+    }
+   }
+  },
+  {
+   "rule": "QP065",
+   "expect": "missing",
+   "what": "inotify_init1() without -lfsnotify",
+   "results": {
+    "aarch64le": {
+     "builds": false,
+     "why": "/root/qnx800/host/linux/x86_64/usr/bin/aarch64-unknown-nto-qnx8.0.0-ld: p23.c:(.text+0x8): undefined reference to `inotify_init1'"
+    },
+    "x86_64": {
+     "builds": false,
+     "why": "p23.c:(.text+0x7): undefined reference to `inotify_init1'"
+    }
+   }
+  },
+  {
+   "rule": "QP065",
+   "expect": "present",
+   "what": "inotify_init1() with -lfsnotify",
+   "results": {
+    "aarch64le": {
+     "builds": true,
+     "why": ""
+    },
+    "x86_64": {
+     "builds": true,
+     "why": ""
+    }
+   }
+  },
+  {
+   "rule": "QP010",
+   "expect": "check",
+   "what": "<malloc.h>",
+   "results": {
+    "aarch64le": {
+     "builds": true,
+     "why": ""
+    },
+    "x86_64": {
+     "builds": true,
+     "why": ""
+    }
+   }
+  },
+  {
+   "rule": "QP025",
+   "expect": "check",
+   "what": "mallinfo()",
+   "results": {
+    "aarch64le": {
+     "builds": true,
+     "why": ""
+    },
+    "x86_64": {
+     "builds": true,
+     "why": ""
+    }
+   }
+  },
+  {
+   "rule": "QP025",
+   "expect": "check",
+   "what": "malloc_usable_size()",
+   "results": {
+    "aarch64le": {
+     "builds": true,
+     "why": ""
+    },
+    "x86_64": {
+     "builds": true,
+     "why": ""
+    }
+   }
+  },
+  {
+   "rule": "QP025",
+   "expect": "missing",
+   "what": "malloc_trim()",
+   "results": {
+    "aarch64le": {
+     "builds": false,
+     "why": "/tmp/tmpsuyebptf/p28.c:2:45: error: 'malloc_trim' undeclared (first use in this function); did you mean 'malloc_stats'?"
+    },
+    "x86_64": {
+     "builds": false,
+     "why": "/tmp/tmpsuyebptf/p28.c:2:45: error: 'malloc_trim' undeclared (first use in this function); did you mean 'malloc_stats'?"
+    }
+   }
+  },
+  {
+   "rule": "QP025",
+   "expect": "check",
+   "what": "mallopt()",
+   "results": {
+    "aarch64le": {
+     "builds": true,
+     "why": ""
+    },
+    "x86_64": {
+     "builds": true,
+     "why": ""
+    }
+   }
+  },
+  {
+   "rule": "QP008",
+   "expect": "check",
+   "what": "sendfile() in <sys/socket.h>",
+   "results": {
+    "aarch64le": {
+     "builds": false,
+     "why": "/root/qnx800/host/linux/x86_64/usr/bin/aarch64-unknown-nto-qnx8.0.0-ld: p30.c:(.text+0x8): undefined reference to `sendfile'"
+    },
+    "x86_64": {
+     "builds": false,
+     "why": "p30.c:(.text+0x7): undefined reference to `sendfile'"
+    }
+   }
+  },
+  {
+   "rule": "QP020",
+   "expect": "missing",
+   "what": "syscall()",
+   "results": {
+    "aarch64le": {
+     "builds": false,
+     "why": "/tmp/tmpsuyebptf/p31.c:2:45: error: 'syscall' undeclared (first use in this function)"
+    },
+    "x86_64": {
+     "builds": false,
+     "why": "/tmp/tmpsuyebptf/p31.c:2:45: error: 'syscall' undeclared (first use in this function)"
+    }
+   }
+  },
+  {
+   "rule": "QP021",
+   "expect": "missing",
+   "what": "epoll_wait()",
+   "results": {
+    "aarch64le": {
+     "builds": false,
+     "why": "/tmp/tmpsuyebptf/p32.c:2:45: error: 'epoll_wait' undeclared (first use in this function)"
+    },
+    "x86_64": {
+     "builds": false,
+     "why": "/tmp/tmpsuyebptf/p32.c:2:45: error: 'epoll_wait' undeclared (first use in this function)"
+    }
+   }
+  },
+  {
+   "rule": "QP022",
+   "expect": "missing",
+   "what": "eventfd()",
+   "results": {
+    "aarch64le": {
+     "builds": false,
+     "why": "/tmp/tmpsuyebptf/p33.c:2:45: error: 'eventfd' undeclared (first use in this function)"
+    },
+    "x86_64": {
+     "builds": false,
+     "why": "/tmp/tmpsuyebptf/p33.c:2:45: error: 'eventfd' undeclared (first use in this function)"
+    }
+   }
+  },
+  {
+   "rule": "QP022",
+   "expect": "missing",
+   "what": "timerfd_create()",
+   "results": {
+    "aarch64le": {
+     "builds": false,
+     "why": "/tmp/tmpsuyebptf/p34.c:2:45: error: 'timerfd_create' undeclared (first use in this function)"
+    },
+    "x86_64": {
+     "builds": false,
+     "why": "/tmp/tmpsuyebptf/p34.c:2:45: error: 'timerfd_create' undeclared (first use in this function)"
+    }
+   }
+  },
+  {
+   "rule": "QP023",
+   "expect": "missing",
+   "what": "sched_setaffinity()",
+   "results": {
+    "aarch64le": {
+     "builds": false,
+     "why": "/tmp/tmpsuyebptf/p35.c:2:45: error: 'sched_setaffinity' undeclared (first use in this function)"
+    },
+    "x86_64": {
+     "builds": false,
+     "why": "/tmp/tmpsuyebptf/p35.c:2:45: error: 'sched_setaffinity' undeclared (first use in this function)"
+    }
+   }
+  },
+  {
+   "rule": "QP023",
+   "expect": "missing",
+   "what": "pthread_setaffinity_np()",
+   "results": {
+    "aarch64le": {
+     "builds": false,
+     "why": "/tmp/tmpsuyebptf/p36.c:2:45: error: 'pthread_setaffinity_np' undeclared (first use in this function); did you mean 'pthread_setname_np'?"
+    },
+    "x86_64": {
+     "builds": false,
+     "why": "/tmp/tmpsuyebptf/p36.c:2:45: error: 'pthread_setaffinity_np' undeclared (first use in this function); did you mean 'pthread_setname_np'?"
+    }
+   }
+  },
+  {
+   "rule": "QP024",
+   "expect": "missing",
+   "what": "getrandom()",
+   "results": {
+    "aarch64le": {
+     "builds": false,
+     "why": "/tmp/tmpsuyebptf/p37.c:3:45: error: 'getrandom' undeclared (first use in this function); did you mean 'srandom'?"
+    },
+    "x86_64": {
+     "builds": false,
+     "why": "/tmp/tmpsuyebptf/p37.c:3:45: error: 'getrandom' undeclared (first use in this function); did you mean 'srandom'?"
+    }
+   }
+  },
+  {
+   "rule": "QP024",
+   "expect": "missing",
+   "what": "getentropy()",
+   "results": {
+    "aarch64le": {
+     "builds": false,
+     "why": "/tmp/tmpsuyebptf/p38.c:2:45: error: 'getentropy' undeclared (first use in this function)"
+    },
+    "x86_64": {
+     "builds": false,
+     "why": "/tmp/tmpsuyebptf/p38.c:2:45: error: 'getentropy' undeclared (first use in this function)"
+    }
+   }
+  },
+  {
+   "rule": "QP026",
+   "expect": "missing",
+   "what": "unshare()",
+   "results": {
+    "aarch64le": {
+     "builds": false,
+     "why": "/tmp/tmpsuyebptf/p39.c:2:45: error: 'unshare' undeclared (first use in this function)"
+    },
+    "x86_64": {
+     "builds": false,
+     "why": "/tmp/tmpsuyebptf/p39.c:2:45: error: 'unshare' undeclared (first use in this function)"
+    }
+   }
+  },
+  {
+   "rule": "QP026",
+   "expect": "missing",
+   "what": "setns()",
+   "results": {
+    "aarch64le": {
+     "builds": false,
+     "why": "/tmp/tmpsuyebptf/p40.c:2:45: error: 'setns' undeclared (first use in this function)"
+    },
+    "x86_64": {
+     "builds": false,
+     "why": "/tmp/tmpsuyebptf/p40.c:2:45: error: 'setns' undeclared (first use in this function)"
+    }
+   }
+  },
+  {
+   "rule": "QP028",
+   "expect": "missing",
+   "what": "memfd_create()",
+   "results": {
+    "aarch64le": {
+     "builds": false,
+     "why": "/tmp/tmpsuyebptf/p41.c:2:45: error: 'memfd_create' undeclared (first use in this function)"
+    },
+    "x86_64": {
+     "builds": false,
+     "why": "/tmp/tmpsuyebptf/p41.c:2:45: error: 'memfd_create' undeclared (first use in this function)"
+    }
+   }
+  },
+  {
+   "rule": "QP029",
+   "expect": "missing",
+   "what": "fallocate()",
+   "results": {
+    "aarch64le": {
+     "builds": false,
+     "why": "/tmp/tmpsuyebptf/p42.c:2:45: error: 'fallocate' undeclared (first use in this function)"
+    },
+    "x86_64": {
+     "builds": false,
+     "why": "/tmp/tmpsuyebptf/p42.c:2:45: error: 'fallocate' undeclared (first use in this function)"
+    }
+   }
+  },
+  {
+   "rule": "QP030",
+   "expect": "missing",
+   "what": "sched_getcpu()",
+   "results": {
+    "aarch64le": {
+     "builds": false,
+     "why": "/tmp/tmpsuyebptf/p43.c:2:45: error: 'sched_getcpu' undeclared (first use in this function); did you mean 'sched_getparam'?"
+    },
+    "x86_64": {
+     "builds": false,
+     "why": "/tmp/tmpsuyebptf/p43.c:2:45: error: 'sched_getcpu' undeclared (first use in this function); did you mean 'sched_getparam'?"
+    }
+   }
+  },
+  {
+   "rule": "QP031",
+   "expect": "missing",
+   "what": "getauxval()",
+   "results": {
+    "aarch64le": {
+     "builds": false,
+     "why": "/tmp/tmpsuyebptf/p44.c:2:45: error: 'getauxval' undeclared (first use in this function)"
+    },
+    "x86_64": {
+     "builds": false,
+     "why": "/tmp/tmpsuyebptf/p44.c:2:45: error: 'getauxval' undeclared (first use in this function)"
+    }
+   }
+  },
+  {
+   "rule": "QP032",
+   "expect": "missing",
+   "what": "splice()",
+   "results": {
+    "aarch64le": {
+     "builds": false,
+     "why": "/tmp/tmpsuyebptf/p45.c:2:45: error: 'splice' undeclared (first use in this function)"
+    },
+    "x86_64": {
+     "builds": false,
+     "why": "/tmp/tmpsuyebptf/p45.c:2:45: error: 'splice' undeclared (first use in this function)"
+    }
+   }
+  },
+  {
+   "rule": "QP033",
+   "expect": "missing",
+   "what": "pidfd_open()",
+   "results": {
+    "aarch64le": {
+     "builds": false,
+     "why": "/tmp/tmpsuyebptf/p46.c:2:45: error: 'pidfd_open' undeclared (first use in this function)"
+    },
+    "x86_64": {
+     "builds": false,
+     "why": "/tmp/tmpsuyebptf/p46.c:2:45: error: 'pidfd_open' undeclared (first use in this function)"
+    }
+   }
+  },
+  {
+   "rule": "QP034",
+   "expect": "missing",
+   "what": "dup3()",
+   "results": {
+    "aarch64le": {
+     "builds": false,
+     "why": "/tmp/tmpsuyebptf/p47.c:3:45: error: 'dup3' undeclared (first use in this function); did you mean 'dup2'?"
+    },
+    "x86_64": {
+     "builds": false,
+     "why": "/tmp/tmpsuyebptf/p47.c:3:45: error: 'dup3' undeclared (first use in this function); did you mean 'dup2'?"
+    }
+   }
+  },
+  {
+   "rule": "QP035",
+   "expect": "missing",
+   "what": "preadv()",
+   "results": {
+    "aarch64le": {
+     "builds": false,
+     "why": "/tmp/tmpsuyebptf/p48.c:2:45: error: 'preadv' undeclared (first use in this function); did you mean 'readv'?"
+    },
+    "x86_64": {
+     "builds": false,
+     "why": "/tmp/tmpsuyebptf/p48.c:2:45: error: 'preadv' undeclared (first use in this function); did you mean 'readv'?"
+    }
+   }
+  },
+  {
+   "rule": "QP035",
+   "expect": "missing",
+   "what": "pwritev()",
+   "results": {
+    "aarch64le": {
+     "builds": false,
+     "why": "/tmp/tmpsuyebptf/p49.c:2:45: error: 'pwritev' undeclared (first use in this function); did you mean 'writev'?"
+    },
+    "x86_64": {
+     "builds": false,
+     "why": "/tmp/tmpsuyebptf/p49.c:2:45: error: 'pwritev' undeclared (first use in this function); did you mean 'writev'?"
+    }
+   }
+  },
+  {
+   "rule": "QP036",
+   "expect": "missing",
+   "what": "syncfs()",
+   "results": {
+    "aarch64le": {
+     "builds": false,
+     "why": "/tmp/tmpsuyebptf/p50.c:2:45: error: 'syncfs' undeclared (first use in this function); did you mean 'sync'?"
+    },
+    "x86_64": {
+     "builds": false,
+     "why": "/tmp/tmpsuyebptf/p50.c:2:45: error: 'syncfs' undeclared (first use in this function); did you mean 'sync'?"
+    }
+   }
+  },
+  {
+   "rule": "QP037",
+   "expect": "missing",
+   "what": "readahead()",
+   "results": {
+    "aarch64le": {
+     "builds": false,
+     "why": "/tmp/tmpsuyebptf/p51.c:2:45: error: 'readahead' undeclared (first use in this function)"
+    },
+    "x86_64": {
+     "builds": false,
+     "why": "/tmp/tmpsuyebptf/p51.c:2:45: error: 'readahead' undeclared (first use in this function)"
+    }
+   }
+  },
+  {
+   "rule": "QP038",
+   "expect": "missing",
+   "what": "capset()",
+   "results": {
+    "aarch64le": {
+     "builds": false,
+     "why": "/tmp/tmpsuyebptf/p52.c:2:45: error: 'capset' undeclared (first use in this function)"
+    },
+    "x86_64": {
+     "builds": false,
+     "why": "/tmp/tmpsuyebptf/p52.c:2:45: error: 'capset' undeclared (first use in this function)"
+    }
+   }
+  },
+  {
+   "rule": "QP039",
+   "expect": "missing",
+   "what": "sd_notify()",
+   "results": {
+    "aarch64le": {
+     "builds": false,
+     "why": "/tmp/tmpsuyebptf/p53.c:2:45: error: 'sd_notify' undeclared (first use in this function)"
+    },
+    "x86_64": {
+     "builds": false,
+     "why": "/tmp/tmpsuyebptf/p53.c:2:45: error: 'sd_notify' undeclared (first use in this function)"
+    }
+   }
+  },
+  {
+   "rule": "QP027",
+   "expect": "missing",
+   "what": "MAP_POPULATE",
+   "results": {
+    "aarch64le": {
+     "builds": false,
+     "why": "/tmp/tmpsuyebptf/p54.c:10:2: error: #error MAP_POPULATE not defined"
+    },
+    "x86_64": {
+     "builds": false,
+     "why": "/tmp/tmpsuyebptf/p54.c:10:2: error: #error MAP_POPULATE not defined"
+    }
+   }
+  },
+  {
+   "rule": "QP027",
+   "expect": "missing",
+   "what": "MAP_HUGETLB",
+   "results": {
+    "aarch64le": {
+     "builds": false,
+     "why": "/tmp/tmpsuyebptf/p55.c:10:2: error: #error MAP_HUGETLB not defined"
+    },
+    "x86_64": {
+     "builds": false,
+     "why": "/tmp/tmpsuyebptf/p55.c:10:2: error: #error MAP_HUGETLB not defined"
+    }
+   }
+  },
+  {
+   "rule": "QP027",
+   "expect": "missing",
+   "what": "MAP_NORESERVE",
+   "results": {
+    "aarch64le": {
+     "builds": false,
+     "why": "/tmp/tmpsuyebptf/p56.c:10:2: error: #error MAP_NORESERVE not defined"
+    },
+    "x86_64": {
+     "builds": false,
+     "why": "/tmp/tmpsuyebptf/p56.c:10:2: error: #error MAP_NORESERVE not defined"
+    }
+   }
+  },
+  {
+   "rule": "QP027",
+   "expect": "missing",
+   "what": "MAP_GROWSDOWN",
+   "results": {
+    "aarch64le": {
+     "builds": false,
+     "why": "/tmp/tmpsuyebptf/p57.c:10:2: error: #error MAP_GROWSDOWN not defined"
+    },
+    "x86_64": {
+     "builds": false,
+     "why": "/tmp/tmpsuyebptf/p57.c:10:2: error: #error MAP_GROWSDOWN not defined"
+    }
+   }
+  },
+  {
+   "rule": "QP027",
+   "expect": "missing",
+   "what": "O_DIRECT",
+   "results": {
+    "aarch64le": {
+     "builds": false,
+     "why": "/tmp/tmpsuyebptf/p58.c:10:2: error: #error O_DIRECT not defined"
+    },
+    "x86_64": {
+     "builds": false,
+     "why": "/tmp/tmpsuyebptf/p58.c:10:2: error: #error O_DIRECT not defined"
+    }
+   }
+  },
+  {
+   "rule": "QP027",
+   "expect": "missing",
+   "what": "O_TMPFILE",
+   "results": {
+    "aarch64le": {
+     "builds": false,
+     "why": "/tmp/tmpsuyebptf/p59.c:10:2: error: #error O_TMPFILE not defined"
+    },
+    "x86_64": {
+     "builds": false,
+     "why": "/tmp/tmpsuyebptf/p59.c:10:2: error: #error O_TMPFILE not defined"
+    }
+   }
+  },
+  {
+   "rule": "QP027",
+   "expect": "missing",
+   "what": "O_NOATIME",
+   "results": {
+    "aarch64le": {
+     "builds": false,
+     "why": "/tmp/tmpsuyebptf/p60.c:10:2: error: #error O_NOATIME not defined"
+    },
+    "x86_64": {
+     "builds": false,
+     "why": "/tmp/tmpsuyebptf/p60.c:10:2: error: #error O_NOATIME not defined"
+    }
+   }
+  },
+  {
+   "rule": "QP027",
+   "expect": "missing",
+   "what": "O_PATH",
+   "results": {
+    "aarch64le": {
+     "builds": false,
+     "why": "/tmp/tmpsuyebptf/p61.c:10:2: error: #error O_PATH not defined"
+    },
+    "x86_64": {
+     "builds": false,
+     "why": "/tmp/tmpsuyebptf/p61.c:10:2: error: #error O_PATH not defined"
+    }
+   }
+  },
+  {
+   "rule": "QP027",
+   "expect": "missing",
+   "what": "MADV_DONTDUMP",
+   "results": {
+    "aarch64le": {
+     "builds": false,
+     "why": "/tmp/tmpsuyebptf/p62.c:10:2: error: #error MADV_DONTDUMP not defined"
+    },
+    "x86_64": {
+     "builds": false,
+     "why": "/tmp/tmpsuyebptf/p62.c:10:2: error: #error MADV_DONTDUMP not defined"
+    }
+   }
+  },
+  {
+   "rule": "QP027",
+   "expect": "missing",
+   "what": "MADV_HUGEPAGE",
+   "results": {
+    "aarch64le": {
+     "builds": false,
+     "why": "/tmp/tmpsuyebptf/p63.c:10:2: error: #error MADV_HUGEPAGE not defined"
+    },
+    "x86_64": {
+     "builds": false,
+     "why": "/tmp/tmpsuyebptf/p63.c:10:2: error: #error MADV_HUGEPAGE not defined"
+    }
+   }
+  },
+  {
+   "rule": "QP027",
+   "expect": "missing",
+   "what": "MSG_MORE",
+   "results": {
+    "aarch64le": {
+     "builds": false,
+     "why": "/tmp/tmpsuyebptf/p64.c:10:2: error: #error MSG_MORE not defined"
+    },
+    "x86_64": {
+     "builds": false,
+     "why": "/tmp/tmpsuyebptf/p64.c:10:2: error: #error MSG_MORE not defined"
+    }
+   }
+  },
+  {
+   "rule": "QP027",
+   "expect": "missing",
+   "what": "TCP_CORK",
+   "results": {
+    "aarch64le": {
+     "builds": false,
+     "why": "/tmp/tmpsuyebptf/p65.c:10:2: error: #error TCP_CORK not defined"
+    },
+    "x86_64": {
+     "builds": false,
+     "why": "/tmp/tmpsuyebptf/p65.c:10:2: error: #error TCP_CORK not defined"
+    }
+   }
+  },
+  {
+   "rule": "QP027",
+   "expect": "missing",
+   "what": "SO_BINDTODEVICE",
+   "results": {
+    "aarch64le": {
+     "builds": false,
+     "why": "/tmp/tmpsuyebptf/p66.c:10:2: error: #error SO_BINDTODEVICE not defined"
+    },
+    "x86_64": {
+     "builds": false,
+     "why": "/tmp/tmpsuyebptf/p66.c:10:2: error: #error SO_BINDTODEVICE not defined"
+    }
+   }
+  },
+  {
+   "rule": "QP027",
+   "expect": "missing",
+   "what": "IP_FREEBIND",
+   "results": {
+    "aarch64le": {
+     "builds": false,
+     "why": "/tmp/tmpsuyebptf/p67.c:10:2: error: #error IP_FREEBIND not defined"
+    },
+    "x86_64": {
+     "builds": false,
+     "why": "/tmp/tmpsuyebptf/p67.c:10:2: error: #error IP_FREEBIND not defined"
+    }
+   }
+  },
+  {
+   "rule": "QP027",
+   "expect": "missing",
+   "what": "IP_TRANSPARENT",
+   "results": {
+    "aarch64le": {
+     "builds": false,
+     "why": "/tmp/tmpsuyebptf/p68.c:10:2: error: #error IP_TRANSPARENT not defined"
+    },
+    "x86_64": {
+     "builds": false,
+     "why": "/tmp/tmpsuyebptf/p68.c:10:2: error: #error IP_TRANSPARENT not defined"
+    }
+   }
+  },
+  {
+   "rule": "QP027",
+   "expect": "missing",
+   "what": "AF_PACKET",
+   "results": {
+    "aarch64le": {
+     "builds": false,
+     "why": "/tmp/tmpsuyebptf/p69.c:10:2: error: #error AF_PACKET not defined"
+    },
+    "x86_64": {
+     "builds": false,
+     "why": "/tmp/tmpsuyebptf/p69.c:10:2: error: #error AF_PACKET not defined"
+    }
+   }
+  },
+  {
+   "rule": "QP027",
+   "expect": "missing",
+   "what": "F_GETPIPE_SZ",
+   "results": {
+    "aarch64le": {
+     "builds": false,
+     "why": "/tmp/tmpsuyebptf/p70.c:10:2: error: #error F_GETPIPE_SZ not defined"
+    },
+    "x86_64": {
+     "builds": false,
+     "why": "/tmp/tmpsuyebptf/p70.c:10:2: error: #error F_GETPIPE_SZ not defined"
+    }
+   }
+  },
+  {
+   "rule": "QP027",
+   "expect": "missing",
+   "what": "CLONE_NEWNS",
+   "results": {
+    "aarch64le": {
+     "builds": false,
+     "why": "/tmp/tmpsuyebptf/p71.c:10:2: error: #error CLONE_NEWNS not defined"
+    },
+    "x86_64": {
+     "builds": false,
+     "why": "/tmp/tmpsuyebptf/p71.c:10:2: error: #error CLONE_NEWNS not defined"
+    }
+   }
+  },
+  {
+   "rule": "QP027",
+   "expect": "missing",
+   "what": "CLONE_NEWPID",
+   "results": {
+    "aarch64le": {
+     "builds": false,
+     "why": "/tmp/tmpsuyebptf/p72.c:10:2: error: #error CLONE_NEWPID not defined"
+    },
+    "x86_64": {
+     "builds": false,
+     "why": "/tmp/tmpsuyebptf/p72.c:10:2: error: #error CLONE_NEWPID not defined"
+    }
+   }
+  },
+  {
+   "rule": "QP027",
+   "expect": "missing",
+   "what": "CLONE_NEWNET",
+   "results": {
+    "aarch64le": {
+     "builds": false,
+     "why": "/tmp/tmpsuyebptf/p73.c:10:2: error: #error CLONE_NEWNET not defined"
+    },
+    "x86_64": {
+     "builds": false,
+     "why": "/tmp/tmpsuyebptf/p73.c:10:2: error: #error CLONE_NEWNET not defined"
+    }
+   }
+  },
+  {
+   "rule": "QP027",
+   "expect": "missing",
+   "what": "MADV_HWPOISON",
+   "results": {
+    "aarch64le": {
+     "builds": false,
+     "why": "/tmp/tmpsuyebptf/p74.c:10:2: error: #error MADV_HWPOISON not defined"
+    },
+    "x86_64": {
+     "builds": false,
+     "why": "/tmp/tmpsuyebptf/p74.c:10:2: error: #error MADV_HWPOISON not defined"
+    }
+   }
+  },
+  {
+   "rule": "QP027",
+   "expect": "missing",
+   "what": "SO_PEERCRED",
+   "results": {
+    "aarch64le": {
+     "builds": false,
+     "why": "/tmp/tmpsuyebptf/p75.c:10:2: error: #error SO_PEERCRED not defined"
+    },
+    "x86_64": {
+     "builds": false,
+     "why": "/tmp/tmpsuyebptf/p75.c:10:2: error: #error SO_PEERCRED not defined"
+    }
+   }
+  },
+  {
+   "rule": "QP027",
+   "expect": "missing",
+   "what": "F_SETPIPE_SZ",
+   "results": {
+    "aarch64le": {
+     "builds": false,
+     "why": "/tmp/tmpsuyebptf/p76.c:10:2: error: #error F_SETPIPE_SZ not defined"
+    },
+    "x86_64": {
+     "builds": false,
+     "why": "/tmp/tmpsuyebptf/p76.c:10:2: error: #error F_SETPIPE_SZ not defined"
+    }
+   }
+  },
+  {
+   "rule": "QP027",
+   "expect": "missing",
+   "what": "CLOCK_MONOTONIC_RAW",
+   "results": {
+    "aarch64le": {
+     "builds": false,
+     "why": "/tmp/tmpsuyebptf/p77.c:10:2: error: #error CLOCK_MONOTONIC_RAW not defined"
+    },
+    "x86_64": {
+     "builds": false,
+     "why": "/tmp/tmpsuyebptf/p77.c:10:2: error: #error CLOCK_MONOTONIC_RAW not defined"
+    }
+   }
+  },
+  {
+   "rule": "QP027",
+   "expect": "missing",
+   "what": "CLOCK_BOOTTIME",
+   "results": {
+    "aarch64le": {
+     "builds": false,
+     "why": "/tmp/tmpsuyebptf/p78.c:10:2: error: #error CLOCK_BOOTTIME not defined"
+    },
+    "x86_64": {
+     "builds": false,
+     "why": "/tmp/tmpsuyebptf/p78.c:10:2: error: #error CLOCK_BOOTTIME not defined"
+    }
+   }
+  },
+  {
+   "rule": "QP027",
+   "expect": "missing",
+   "what": "CLOCK_REALTIME_COARSE",
+   "results": {
+    "aarch64le": {
+     "builds": false,
+     "why": "/tmp/tmpsuyebptf/p79.c:10:2: error: #error CLOCK_REALTIME_COARSE not defined"
+    },
+    "x86_64": {
+     "builds": false,
+     "why": "/tmp/tmpsuyebptf/p79.c:10:2: error: #error CLOCK_REALTIME_COARSE not defined"
+    }
+   }
+  },
+  {
+   "rule": "QP027",
+   "expect": "missing",
+   "what": "CLOCK_MONOTONIC_COARSE",
+   "results": {
+    "aarch64le": {
+     "builds": false,
+     "why": "/tmp/tmpsuyebptf/p80.c:10:2: error: #error CLOCK_MONOTONIC_COARSE not defined"
+    },
+    "x86_64": {
+     "builds": false,
+     "why": "/tmp/tmpsuyebptf/p80.c:10:2: error: #error CLOCK_MONOTONIC_COARSE not defined"
+    }
+   }
+  },
+  {
+   "rule": "QP027",
+   "expect": "check",
+   "what": "TCP_CONGESTION",
+   "results": {
+    "aarch64le": {
+     "builds": true,
+     "why": ""
+    },
+    "x86_64": {
+     "builds": true,
+     "why": ""
+    }
+   }
+  },
+  {
+   "rule": "QP027",
+   "expect": "check",
+   "what": "MFD_CLOEXEC",
+   "results": {
+    "aarch64le": {
+     "builds": false,
+     "why": "/tmp/tmpsuyebptf/p82.c:9:2: error: #error MFD_CLOEXEC not defined"
+    },
+    "x86_64": {
+     "builds": false,
+     "why": "/tmp/tmpsuyebptf/p82.c:9:2: error: #error MFD_CLOEXEC not defined"
+    }
+   }
+  },
+  {
+   "rule": "QP027",
+   "expect": "check",
+   "what": "MSG_NOSIGNAL",
+   "results": {
+    "aarch64le": {
+     "builds": true,
+     "why": ""
+    },
+    "x86_64": {
+     "builds": true,
+     "why": ""
+    }
+   }
+  },
+  {
+   "rule": "QP027",
+   "expect": "check",
+   "what": "SOCK_CLOEXEC",
+   "results": {
+    "aarch64le": {
+     "builds": true,
+     "why": ""
+    },
+    "x86_64": {
+     "builds": true,
+     "why": ""
+    }
+   }
+  },
+  {
+   "rule": "QP027",
+   "expect": "check",
+   "what": "SOCK_NONBLOCK",
+   "results": {
+    "aarch64le": {
+     "builds": true,
+     "why": ""
+    },
+    "x86_64": {
+     "builds": true,
+     "why": ""
+    }
+   }
+  },
+  {
+   "rule": "QP027",
+   "expect": "check",
+   "what": "AF_NETLINK",
+   "results": {
+    "aarch64le": {
+     "builds": true,
+     "why": ""
+    },
+    "x86_64": {
+     "builds": true,
+     "why": ""
+    }
+   }
+  },
+  {
+   "rule": "QP027",
+   "expect": "check",
+   "what": "SO_REUSEPORT",
+   "results": {
+    "aarch64le": {
+     "builds": true,
+     "why": ""
+    },
+    "x86_64": {
+     "builds": true,
+     "why": ""
+    }
+   }
+  },
+  {
+   "rule": "QP027",
+   "expect": "check",
+   "what": "TCP_FASTOPEN",
+   "results": {
+    "aarch64le": {
+     "builds": true,
+     "why": ""
+    },
+    "x86_64": {
+     "builds": true,
+     "why": ""
+    }
+   }
+  },
+  {
+   "rule": "QP045",
+   "expect": "check",
+   "what": "FD_SETSIZE == 256",
+   "results": {
+    "aarch64le": {
+     "builds": true,
+     "why": ""
+    },
+    "x86_64": {
+     "builds": true,
+     "why": ""
+    }
+   }
+  },
+  {
+   "rule": "QP046",
+   "expect": "check",
+   "what": "sizeof(sun_path) == 104",
+   "results": {
+    "aarch64le": {
+     "builds": true,
+     "why": ""
+    },
+    "x86_64": {
+     "builds": true,
+     "why": ""
+    }
+   }
+  },
+  {
+   "rule": "QP047",
+   "expect": "missing",
+   "what": "struct dirent.d_type",
+   "results": {
+    "aarch64le": {
+     "builds": false,
+     "why": "/tmp/tmpsuyebptf/p91.c:2:41: error: 'struct dirent' has no member named 'd_type'"
+    },
+    "x86_64": {
+     "builds": false,
+     "why": "/tmp/tmpsuyebptf/p91.c:2:41: error: 'struct dirent' has no member named 'd_type'"
+    }
+   }
+  },
+  {
+   "rule": "QP048",
+   "expect": "missing",
+   "what": "struct utsname.domainname",
+   "results": {
+    "aarch64le": {
+     "builds": false,
+     "why": "/tmp/tmpsuyebptf/p92.c:2:42: error: 'struct utsname' has no member named 'domainname'"
+    },
+    "x86_64": {
+     "builds": false,
+     "why": "/tmp/tmpsuyebptf/p92.c:2:42: error: 'struct utsname' has no member named 'domainname'"
+    }
+   }
+  },
+  {
+   "rule": "advice",
+   "expect": "present",
+   "what": "poll()",
+   "results": {
+    "aarch64le": {
+     "builds": true,
+     "why": ""
+    },
+    "x86_64": {
+     "builds": true,
+     "why": ""
+    }
+   }
+  },
+  {
+   "rule": "advice",
+   "expect": "present",
+   "what": "ionotify()",
+   "results": {
+    "aarch64le": {
+     "builds": true,
+     "why": ""
+    },
+    "x86_64": {
+     "builds": true,
+     "why": ""
+    }
+   }
+  },
+  {
+   "rule": "advice",
+   "expect": "present",
+   "what": "MsgSendPulse()",
+   "results": {
+    "aarch64le": {
+     "builds": true,
+     "why": ""
+    },
+    "x86_64": {
+     "builds": true,
+     "why": ""
+    }
+   }
+  },
+  {
+   "rule": "advice",
+   "expect": "present",
+   "what": "timer_create()",
+   "results": {
+    "aarch64le": {
+     "builds": true,
+     "why": ""
+    },
+    "x86_64": {
+     "builds": true,
+     "why": ""
+    }
+   }
+  },
+  {
+   "rule": "advice",
+   "expect": "present",
+   "what": "ThreadCtl()",
+   "results": {
+    "aarch64le": {
+     "builds": true,
+     "why": ""
+    },
+    "x86_64": {
+     "builds": true,
+     "why": ""
+    }
+   }
+  },
+  {
+   "rule": "advice",
+   "expect": "present",
+   "what": "procmgr_ability()",
+   "results": {
+    "aarch64le": {
+     "builds": true,
+     "why": ""
+    },
+    "x86_64": {
+     "builds": true,
+     "why": ""
+    }
+   }
+  },
+  {
+   "rule": "advice",
+   "expect": "present",
+   "what": "pthread_setname_np()",
+   "results": {
+    "aarch64le": {
+     "builds": true,
+     "why": ""
+    },
+    "x86_64": {
+     "builds": true,
+     "why": ""
+    }
+   }
+  },
+  {
+   "rule": "advice",
+   "expect": "present",
+   "what": "statvfs()",
+   "results": {
+    "aarch64le": {
+     "builds": true,
+     "why": ""
+    },
+    "x86_64": {
+     "builds": true,
+     "why": ""
+    }
+   }
+  },
+  {
+   "rule": "advice",
+   "expect": "present",
+   "what": "posix_spawn()",
+   "results": {
+    "aarch64le": {
+     "builds": true,
+     "why": ""
+    },
+    "x86_64": {
+     "builds": true,
+     "why": ""
+    }
+   }
+  },
+  {
+   "rule": "advice",
+   "expect": "present",
+   "what": "posix_fallocate()",
+   "results": {
+    "aarch64le": {
+     "builds": true,
+     "why": ""
+    },
+    "x86_64": {
+     "builds": true,
+     "why": ""
+    }
+   }
+  },
+  {
+   "rule": "advice",
+   "expect": "present",
+   "what": "shm_open()",
+   "results": {
+    "aarch64le": {
+     "builds": true,
+     "why": ""
+    },
+    "x86_64": {
+     "builds": true,
+     "why": ""
+    }
+   }
+  },
+  {
+   "rule": "QP024",
+   "expect": "missing",
+   "what": "arc4random_buf()",
+   "results": {
+    "aarch64le": {
+     "builds": false,
+     "why": "/tmp/tmpsuyebptf/p104.c:2:45: error: 'arc4random_buf' undeclared (first use in this function)"
+    },
+    "x86_64": {
+     "builds": false,
+     "why": "/tmp/tmpsuyebptf/p104.c:2:45: error: 'arc4random_buf' undeclared (first use in this function)"
+    }
+   }
+  },
+  {
+   "rule": "advice",
+   "expect": "present",
+   "what": "gettid()",
+   "results": {
+    "aarch64le": {
+     "builds": true,
+     "why": ""
+    },
+    "x86_64": {
+     "builds": true,
+     "why": ""
+    }
+   }
+  },
+  {
+   "rule": "advice",
+   "expect": "present",
+   "what": "sysconf(_SC_NPROCESSORS_ONLN)",
+   "results": {
+    "aarch64le": {
+     "builds": true,
+     "why": ""
+    },
+    "x86_64": {
+     "builds": true,
+     "why": ""
+    }
+   }
+  },
+  {
+   "rule": "advice",
+   "expect": "present",
+   "what": "getifaddrs()",
+   "results": {
+    "aarch64le": {
+     "builds": true,
+     "why": ""
+    },
+    "x86_64": {
+     "builds": true,
+     "why": ""
+    }
+   }
+  },
+  {
+   "rule": "advice",
+   "expect": "present",
+   "what": "slog2f()",
+   "results": {
+    "aarch64le": {
+     "builds": true,
+     "why": ""
+    },
+    "x86_64": {
+     "builds": true,
+     "why": ""
+    }
+   }
+  },
+  {
+   "rule": "advice",
+   "expect": "present",
+   "what": "_cmdname() in <process.h>",
+   "results": {
+    "aarch64le": {
+     "builds": true,
+     "why": ""
+    },
+    "x86_64": {
+     "builds": true,
+     "why": ""
+    }
+   }
+  },
+  {
+   "rule": "QP065",
+   "expect": "present",
+   "what": "inotify_init() with -lfsnotify",
+   "results": {
+    "aarch64le": {
+     "builds": true,
+     "why": ""
+    },
+    "x86_64": {
+     "builds": true,
+     "why": ""
+    }
+   }
+  },
+  {
+   "rule": "advice",
+   "expect": "present",
+   "what": "shm_open(SHM_ANON)",
+   "results": {
+    "aarch64le": {
+     "builds": true,
+     "why": ""
+    },
+    "x86_64": {
+     "builds": true,
+     "why": ""
+    }
+   }
+  },
+  {
+   "rule": "advice",
+   "expect": "present",
+   "what": "SYSPAGE_ENTRY (sys/syspage.h)",
+   "results": {
+    "aarch64le": {
+     "builds": true,
+     "why": ""
+    },
+    "x86_64": {
+     "builds": true,
+     "why": ""
+    }
+   }
+  },
+  {
+   "rule": "advice",
+   "expect": "present",
+   "what": "readv()/writev()",
+   "results": {
+    "aarch64le": {
+     "builds": true,
+     "why": ""
+    },
+    "x86_64": {
+     "builds": true,
+     "why": ""
+    }
+   }
+  },
+  {
+   "rule": "advice",
+   "expect": "present",
+   "what": "dup2()",
+   "results": {
+    "aarch64le": {
+     "builds": true,
+     "why": ""
+    },
+    "x86_64": {
+     "builds": true,
+     "why": ""
+    }
+   }
+  },
+  {
+   "rule": "advice",
+   "expect": "present",
+   "what": "slog2 (sys/slog2.h)",
+   "results": {
+    "aarch64le": {
+     "builds": true,
+     "why": ""
+    },
+    "x86_64": {
+     "builds": true,
+     "why": ""
+    }
+   }
+  },
+  {
+   "rule": "advice",
+   "expect": "present",
+   "what": "TimerTimeout()",
+   "results": {
+    "aarch64le": {
+     "builds": true,
+     "why": ""
+    },
+    "x86_64": {
+     "builds": true,
+     "why": ""
+    }
+   }
+  },
+  {
+   "rule": "advice",
+   "expect": "present",
+   "what": "name_attach()",
+   "results": {
+    "aarch64le": {
+     "builds": true,
+     "why": ""
+    },
+    "x86_64": {
+     "builds": true,
+     "why": ""
+    }
+   }
+  },
+  {
+   "rule": "advice",
+   "expect": "present",
+   "what": "in8() (hw/inout.h)",
+   "results": {
+    "aarch64le": {
+     "builds": true,
+     "why": ""
+    },
+    "x86_64": {
+     "builds": true,
+     "why": ""
+    }
+   }
+  },
+  {
+   "rule": "advice",
+   "expect": "present",
+   "what": "pthread_mutexattr_setprotocol()",
+   "results": {
+    "aarch64le": {
+     "builds": true,
+     "why": ""
+    },
+    "x86_64": {
+     "builds": true,
+     "why": ""
+    }
+   }
+  },
+  {
+   "rule": "QP049",
+   "expect": "check",
+   "what": "legacy <sys/slog.h> (QNX 7 slogger)",
+   "results": {
+    "aarch64le": {
+     "builds": true,
+     "why": ""
+    },
+    "x86_64": {
+     "builds": true,
+     "why": ""
+    }
+   }
+  },
+  {
+   "rule": "QP049",
+   "expect": "check",
+   "what": "slogf() (QNX 7 slogger)",
+   "results": {
+    "aarch64le": {
+     "builds": true,
+     "why": ""
+    },
+    "x86_64": {
+     "builds": true,
+     "why": ""
+    }
+   }
+  },
+  {
+   "rule": "QP046",
+   "expect": "missing",
+   "what": "UNIX_PATH_MAX",
+   "results": {
+    "aarch64le": {
+     "builds": false,
+     "why": "/tmp/tmpsuyebptf/p122.c:3:2: error: #error UNIX_PATH_MAX not defined"
+    },
+    "x86_64": {
+     "builds": false,
+     "why": "/tmp/tmpsuyebptf/p122.c:3:2: error: #error UNIX_PATH_MAX not defined"
+    }
+   }
+  },
+  {
+   "rule": "QP047",
+   "expect": "check",
+   "what": "DT_DIR",
+   "results": {
+    "aarch64le": {
+     "builds": false,
+     "why": "/tmp/tmpsuyebptf/p123.c:3:2: error: #error DT_DIR not defined"
+    },
+    "x86_64": {
+     "builds": false,
+     "why": "/tmp/tmpsuyebptf/p123.c:3:2: error: #error DT_DIR not defined"
+    }
+   }
+  },
+  {
+   "rule": "advice",
+   "expect": "present",
+   "what": "backtrace (libbacktrace)",
+   "results": {
+    "aarch64le": {
+     "builds": true,
+     "why": ""
+    },
+    "x86_64": {
+     "builds": true,
+     "why": ""
+    }
+   }
+  },
+  {
+   "rule": "advice",
+   "expect": "present",
+   "what": "pipe2()",
+   "results": {
+    "aarch64le": {
+     "builds": true,
+     "why": ""
+    },
+    "x86_64": {
+     "builds": true,
+     "why": ""
+    }
+   }
+  },
+  {
+   "rule": "advice",
+   "expect": "present",
+   "what": "accept4()",
+   "results": {
+    "aarch64le": {
+     "builds": true,
+     "why": ""
+    },
+    "x86_64": {
+     "builds": true,
+     "why": ""
+    }
+   }
+  },
+  {
+   "rule": "advice",
+   "expect": "present",
+   "what": "clock_nanosleep()",
+   "results": {
+    "aarch64le": {
+     "builds": true,
+     "why": ""
+    },
+    "x86_64": {
+     "builds": true,
+     "why": ""
+    }
+   }
+  },
+  {
+   "rule": "advice",
+   "expect": "present",
+   "what": "err()/warn()",
+   "results": {
+    "aarch64le": {
+     "builds": true,
+     "why": ""
+    },
+    "x86_64": {
+     "builds": true,
+     "why": ""
+    }
+   }
+  },
+  {
+   "rule": "advice",
+   "expect": "present",
+   "what": "getopt_long()",
+   "results": {
+    "aarch64le": {
+     "builds": true,
+     "why": ""
+    },
+    "x86_64": {
+     "builds": true,
+     "why": ""
+    }
+   }
+  },
+  {
+   "rule": "advice",
+   "expect": "present",
+   "what": "posix_fadvise()",
+   "results": {
+    "aarch64le": {
+     "builds": true,
+     "why": ""
+    },
+    "x86_64": {
+     "builds": true,
+     "why": ""
+    }
+   }
+  }
+ ],
+ "date": "2026-12-13"
+}
