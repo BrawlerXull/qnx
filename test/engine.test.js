@@ -100,6 +100,16 @@ const CASES = [
   ['fork() with pthread_atfork() handlers', 'void d(void) { pthread_atfork(a, b, c); pthread_mutex_lock(&m); fork(); }\n', []],
   ['sysconf(_SC_PHYS_PAGES) builds but returns -1 on QNX', 'long p = sysconf(_SC_PHYS_PAGES);\n#ifdef _SC_PHYS_PAGES\n#endif\n', ['1:QP070:warning']],
     ['system headers alone do not', '#include <stdio.h>\n#include <netinet/in.h>\nint s = socket(AF_INET, SOCK_STREAM, 0);\n', ['3:QP044:warning']],
+  // Found by the qnx-ports evaluation (docs/EVAL.md)
+  ['<pty.h>, <elf.h>, <endian.h>; quoted project headers are left alone', '#include <pty.h>\n#include <elf.h>\n#include <endian.h>\n#include "util.h"\n',
+    ['1:QP005:error', '2:QP010:error', '3:QP052:error']],
+  ['struct timeval with only <time.h>', '#include <time.h>\nstruct timeval tv;\n', ['2:QP054:warning']],
+  ['struct timeval with <sys/time.h>', '#include <sys/time.h>\nstruct timeval tv;\n', []],
+  ['SOL_TCP, IP_PKTINFO, SA_RESTART', 'int s = SOL_TCP;\nint p = IP_PKTINFO;\nint f = SA_RESTART;\n', ['1:QP027:error', '2:QP027:error', '3:QP071:error']],
+  ['own SA_RESTART fallback is respected', '#ifndef SA_RESTART\n#define SA_RESTART 0\n#endif\nint f = SA_RESTART;\n', []],
+  ['Unix platform list without QNX', '#if defined(__APPLE__) || defined(__FreeBSD__)\n#include <unistd.h>\n#endif\n', ['1:QP053:info']],
+  ['platform list that covers __unix__', '#if defined(__APPLE__) || defined(__FreeBSD__) || defined(__unix__)\n#endif\n', []],
+  ['C function min() clashes with the <stdlib.h> macro', '#include <stdlib.h>\nstatic int min(int a, int b) { return a < b ? a : b; }\n', ['2:QP085:error']],
 ];
 
 const SKIP_WASM = !!process.env.QNXPORT_SKIP_WASM;
@@ -395,5 +405,20 @@ test('project: QNX 8.0 dropped 32-bit targets and the _cpp variant', () => {
   fs.writeFileSync(path.join(d, 'm.c'), 'int main(void){return 0;}\n');
   fs.writeFileSync(path.join(d, 'Makefile'), 'A=qcc -Vgcc_ntoarmv7le\nB=q++ -Vgcc_ntox86_cpp\nC=qcc -Vgcc_ntox86_64\nD=q++ -Vgcc_ntoaarch64le_cxx\nE=q++ -Vgcc_ntoaarch64le_gpp\n');
   assert.deepStrictEqual(nativeScanDir(d).findings.filter(f => f.ruleId === 'QP066').map(f => f.line + 1), [1, 2]);
+  fs.rmSync(d, { recursive: true });
+});
+
+test('evaluation rules: fixes, regcomp without libregex, CMake platform lists', () => {
+  const fs = require('fs'), os = require('os');
+  const d = fs.mkdtempSync(path.join(os.tmpdir(), 'qp-'));
+  fs.writeFileSync(path.join(d, 'x.c'), '#include <pty.h>\n#include <elf.h>\n#include <time.h>\nstruct timeval tv;\nint s = SOL_TCP;\n');
+  const diff = execFileSync(BIN, ['fix', d]).toString();
+  for (const l of ['+#include <unix.h>', '+#include <sys/elf.h>', '+#include <sys/time.h>', '+int s = IPPROTO_TCP;']) assert.ok(diff.includes(l), l);
+  fs.rmSync(path.join(d, 'x.c'));
+  fs.writeFileSync(path.join(d, 'r.c'), '#include <regex.h>\nint main(void){regex_t r; return regcomp(&r, "a", 0);}\n');
+  fs.writeFileSync(path.join(d, 'CMakeLists.txt'), 'project(r C)\nadd_executable(r r.c)\nif(CMAKE_SYSTEM_NAME MATCHES "Linux|Darwin|FreeBSD")\nendif()\n');
+  assert.deepStrictEqual(brief(nativeScanDir(d).findings).sort(), ['2:QP069:error', '3:QP068:warning']);
+  fs.writeFileSync(path.join(d, 'CMakeLists.txt'), 'project(r C)\nadd_executable(r r.c)\ntarget_link_libraries(r regex)\nif(CMAKE_SYSTEM_NAME MATCHES "Linux|Darwin|FreeBSD|QNX")\nendif()\n');
+  assert.deepStrictEqual(brief(nativeScanDir(d).findings), []);
   fs.rmSync(d, { recursive: true });
 });

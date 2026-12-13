@@ -50,6 +50,8 @@ inline constexpr Rule RULES[] = {
   {"QP004", Kind::Include, Severity::Error, "sysinfo() / get_nprocs() are Linux-only",
    "CPU count: sysconf(_SC_NPROCESSORS_ONLN). Total RAM: sum the \"ram\" entries of SYSPAGE_ENTRY(asinfo) (<sys/syspage.h>) — "
    "sysconf(_SC_PHYS_PAGES) returns -1 on QNX. Free memory: st_size of stat(\"/proc\").", "", false},
+  {"QP005", Kind::Include, Severity::Error, "<pty.h> / <util.h> / <libutil.h> do not exist on QNX",
+   "QNX declares forkpty(), openpty() and login_tty() in <unix.h>.", "", true},
   {"QP006", Kind::Include, Severity::Error, "eventfd / timerfd / signalfd headers do not exist",
    "Wake-ups: pipe() or MsgSendPulse(). Timers: timer_create() with SIGEV_PULSE (or TimerTimeout()). Signals: sigwaitinfo() in a dedicated thread.", QDOCS "/t/timer_create.html", false},
   {"QP007", Kind::Include, Severity::Error, "statfs headers do not exist",
@@ -58,6 +60,8 @@ inline constexpr Rule RULES[] = {
    "QNX's sendfile() is the 7-argument BSD form in <sys/socket.h> (socket-only). Use a read()/write() loop for the Linux semantics.", "", false},
   {"QP009", Kind::Include, Severity::Error, "<execinfo.h> (glibc backtrace) does not exist",
    "Use QNX's backtrace library: <backtrace.h>, bt_get_backtrace(), link -lbacktrace.", "", false},
+  {"QP010", Kind::Include, Severity::Error, "<elf.h> / <link.h> are under sys/ on QNX",
+   "QNX ships them as <sys/elf.h> and <sys/link.h> (dl_iterate_phdr() is in <sys/link.h>).", "", true},
   {"QP011", Kind::Include, Severity::Error, "glibc internal header",
    "<features.h>, <gnu/…> and <bits/…> are glibc internals. Include the public POSIX header instead.", "", false},
   {"QP012", Kind::Include, Severity::Error, "fanotify is Linux-only",
@@ -120,7 +124,8 @@ inline constexpr Rule RULES[] = {
    "QNX's FD_SETSIZE is 256 (Linux: 1024). FD_SET() on a larger fd corrupts memory. Prefer poll(), or bounds-check fds.", "", false},
   // ---------------------------------------------------------------- flags / constants
   {"QP027", Kind::Flag, Severity::Error, "Linux-only flag or constant",
-   "This constant is not defined on QNX 8.0. Guard its use with `#ifdef <NAME>` so the code still builds.", "", false},
+   "This constant is not defined on QNX 8.0. Guard its use with `#ifdef <NAME>` so the code still builds. "
+   "SOL_TCP: use IPPROTO_TCP. IP_PKTINFO: QNX has IP_RECVDSTADDR (BSD style).", "", false},
   {"QP043", Kind::Flag, Severity::Error, "Linux-only clock id",
    "CLOCK_BOOTTIME / CLOCK_MONOTONIC_RAW / *_COARSE do not exist on QNX. Use CLOCK_MONOTONIC (or CLOCK_REALTIME for *_REALTIME_COARSE).", "", true},
   {"QP046", Kind::Flag, Severity::Warning, "Linux sun_path size assumption",
@@ -149,6 +154,15 @@ inline constexpr Rule RULES[] = {
   {"QP044", Kind::Preprocessor, Severity::Warning, "Socket API used without <sys/socket.h>",
    "glibc pulls <sys/socket.h> in through other headers; QNX does not, so socket()/send()/recv() become implicit declarations. Include <sys/socket.h> directly.", "", true},
   // ---------------------------------------------------------------- build system
+  {"QP052", Kind::Include, Severity::Error, "<endian.h> / <byteswap.h> do not exist on QNX",
+   "Use <gulliver.h> (ENDIAN_LE32(), ENDIAN_BE16(), ENDIAN_RET32() ...) or <net/netbyte.h> (bswap16/32/64, htobe32 ...); "
+   "for byte-order tests, __LITTLEENDIAN__ / __BIGENDIAN__ are predefined by qcc.", "", false},
+  {"QP053", Kind::Preprocessor, Severity::Info, "Platform list without QNX",
+   "This #if names several Unix systems but not QNX, so QNX takes the other branch. Ports of real projects usually add "
+   "`|| defined(__QNX__)` here (QNX behaves like the BSDs for most of these choices) or `&& !defined(__QNX__)` to an exclusion list.", "", false},
+  {"QP054", Kind::Flag, Severity::Warning, "struct timeval / fd_set without the header that declares them",
+   "glibc pulls struct timeval, gettimeofday() and fd_set in through <time.h>, <unistd.h> or <sys/types.h>; QNX does not. "
+   "Include <sys/time.h> (or <sys/select.h>).", "", true},
   {"QP060", Kind::Build, Severity::Error, "Sockets used but libsocket not linked",
    "On QNX the BSD socket API lives in libsocket. Add -lsocket (CMake: `if(CMAKE_SYSTEM_NAME STREQUAL \"QNX\") target_link_libraries(<tgt> socket) endif()`).", "", true},
   {"QP061", Kind::Build, Severity::Info, "Explicit pthread / dl / rt library",
@@ -169,10 +183,18 @@ inline constexpr Rule RULES[] = {
    "links without it fails, and the feature behind it is silently switched off. CMake: `list(APPEND CMAKE_REQUIRED_LIBRARIES socket)` "
    "on QNX before the checks; autotools: `AC_SEARCH_LIBS([socket], [socket])` first; meson: pass `dependencies: cc.find_library('socket')`.",
    "", true},
+  {"QP068", Kind::Build, Severity::Warning, "CMake platform list without QNX",
+   "`CMAKE_SYSTEM_NAME MATCHES \"Linux|Darwin|...\"` leaves QNX out, so QNX gets the fallback branch. Add QNX to the list "
+   "if it should take this path (ports of real projects usually do).", "", false},
+  {"QP069", Kind::Build, Severity::Error, "regcomp() used but libregex not linked",
+   "QNX keeps the POSIX regex functions (regcomp, regexec, regfree) in libregex. Link -lregex on QNX.", "", true},
   // ---------------------------------------------------------------- builds, but behaves differently at run time
   {"QP070", Kind::Flag, Severity::Warning, "sysconf(_SC_PHYS_PAGES) returns -1 on QNX",
    "_SC_PHYS_PAGES and _SC_AVPHYS_PAGES compile on QNX 8.0, but sysconf() returns -1 for them. Total RAM: sum the \"ram\" entries of "
    "SYSPAGE_ENTRY(asinfo) (<sys/syspage.h>). Free memory: st_size of stat(\"/proc\").", "", false},
+  {"QP071", Kind::Flag, Severity::Error, "SA_RESTART is not supported on QNX 8.0",
+   "QNX's <signal.h> lists SA_RESTART as \"not supported yet\": interrupted calls return EINTR. Drop the flag and retry the call "
+   "on EINTR (a loop around read/write/accept/poll).", "", false},
   // ---------------------------------------------------------------- older QNX code moving to 8.0
   {"QP080", Kind::Call, Severity::Error, "QNX 6 PCI server API was removed",
    "<hw/pci.h>, pci_attach(), pci_attach_device() and pci_find_device() are gone. Use libpci: <pci/pci.h> with pci_device_find(), "

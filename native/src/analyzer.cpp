@@ -43,12 +43,13 @@ const std::unordered_map<std::string_view, const char*>& flagRules() {
     for (auto n : {"MAP_POPULATE", "MAP_HUGETLB", "MAP_NORESERVE", "MAP_GROWSDOWN", "O_DIRECT", "O_TMPFILE", "O_NOATIME", "O_PATH",
                    "MADV_DONTDUMP", "MADV_HUGEPAGE", "MADV_HWPOISON", "MFD_CLOEXEC", "MSG_MORE", "TCP_CORK", "SO_BINDTODEVICE",
                    "SO_PEERCRED", "IP_FREEBIND", "IP_TRANSPARENT", "AF_PACKET", "PF_PACKET", "F_SETPIPE_SZ", "F_GETPIPE_SZ",
-                   "CLONE_NEWNS", "CLONE_NEWPID", "CLONE_NEWNET", "CLONE_NEWIPC", "CLONE_NEWUTS", "CLONE_NEWUSER", "CLONE_NEWCGROUP"})
+                   "SOL_TCP", "IP_PKTINFO", "CLONE_NEWNS", "CLONE_NEWPID", "CLONE_NEWNET", "CLONE_NEWIPC", "CLONE_NEWUTS", "CLONE_NEWUSER", "CLONE_NEWCGROUP"})
       m[n] = "QP027";
     for (auto n : {"CLOCK_MONOTONIC_RAW", "CLOCK_BOOTTIME", "CLOCK_REALTIME_COARSE", "CLOCK_MONOTONIC_COARSE", "CLOCK_BOOTTIME_ALARM",
                    "CLOCK_REALTIME_ALARM"})
       m[n] = "QP043";
     m["UNIX_PATH_MAX"] = "QP046";
+    m["SA_RESTART"] = "QP071";
     for (auto n : {"DT_DIR", "DT_REG", "DT_LNK", "DT_UNKNOWN", "DT_FIFO", "DT_SOCK", "DT_CHR", "DT_BLK"}) m[n] = "QP047";
     return m;
   }();
@@ -60,6 +61,7 @@ const char* clockReplacement(std::string_view id) {
   if (id == "CLOCK_MONOTONIC_RAW" || id == "CLOCK_BOOTTIME" || id == "CLOCK_MONOTONIC_COARSE" || id == "CLOCK_BOOTTIME_ALARM")
     return "CLOCK_MONOTONIC";
   if (id == "CLOCK_REALTIME_COARSE" || id == "CLOCK_REALTIME_ALARM") return "CLOCK_REALTIME";
+  if (id == "SOL_TCP") return "IPPROTO_TCP";
   return nullptr;
 }
 
@@ -149,6 +151,9 @@ const Rule* matchInclude(std::string_view h) {
   // Every header listed here was verified absent from QNX SDP 8.0 (tools/verify).
   if (starts("linux/") || starts("asm/") || starts("asm-generic/")) return R("QP001");
   if (h == "sys/epoll.h") return R("QP002");
+  if (h == "pty.h" || h == "util.h" || h == "libutil.h") return R("QP005");
+  if (h == "elf.h" || h == "link.h") return R("QP010");
+  if (h == "endian.h" || h == "byteswap.h") return R("QP052");
   if (h == "sys/prctl.h") return R("QP003");
   if (h == "sys/sysinfo.h") return R("QP004");
   if (h == "sys/syscall.h") return R("QP020");
@@ -183,6 +188,8 @@ bool isSystemHeader(std::string_view h) {
       "setjmp.h", "signal.h", "stdalign.h", "stdarg.h", "stdatomic.h", "stdbool.h", "stddef.h", "stdint.h", "stdio.h", "stdlib.h",
       "stdnoreturn.h", "string.h", "tgmath.h", "threads.h", "time.h", "uchar.h", "wchar.h", "wctype.h",
       // POSIX and common OS headers
+      "pty.h", "util.h", "libutil.h", "elf.h", "link.h", "endian.h", "byteswap.h", "regex.h", "unix.h", "gulliver.h", "process.h",
+      "glob.h", "fnmatch.h", "wordexp.h", "spawn.h", "sched.h", "semaphore.h", "mqueue.h", "aio.h", "iconv.h", "langinfo.h", "libgen.h",
       "aio.h", "cpio.h", "dirent.h", "dlfcn.h", "fcntl.h", "fnmatch.h", "ftw.h", "glob.h", "grp.h", "iconv.h", "langinfo.h", "libgen.h",
       "monetary.h", "mqueue.h", "netdb.h", "nl_types.h", "poll.h", "pthread.h", "pwd.h", "regex.h", "sched.h", "search.h", "semaphore.h",
       "spawn.h", "strings.h", "syslog.h", "tar.h", "termios.h", "ulimit.h", "unistd.h", "utime.h", "utmp.h", "utmpx.h", "wordexp.h",
@@ -435,6 +442,7 @@ class Analyzer {
         if (t.text == "MIN" || t.text == "MAX") definesMinMax_ = true;
         if (t.text == "FD_SETSIZE") definesFdSetsize_ = true;
         if (t.text == "IOV_MAX") res_.definesIovMax = true;
+        definedNames_.insert(t.text);
       }
       // `size_t splice(size_t k)` declares a function; calls to a function this file declares are calls to that function.
       if (k > 0 && k + 1 < toks_.size() && toks_[k + 1].text == "(" && toks_[k - 1].kind == Tok::Ident && !isStatementKeyword(toks_[k - 1].text))
@@ -454,6 +462,18 @@ class Analyzer {
       if (hasLocalIncludes_) {  // it may arrive through a project header: lower confidence
         res_.findings.back().severity = Severity::Info;
         res_.findings.back().note = "this file includes project headers; check whether one of them includes <sys/socket.h>";
+      }
+    }
+    // QP054: struct timeval / fd_set with none of the QNX headers that declare them
+    if (timevalPos_ != std::string_view::npos && !includesTimeval_) {
+      add(R("QP054"), timevalPos_, timevalLen_);
+      const bool atEof = includeInsertPos_ == text_.size() && !text_.empty() && text_.back() != '\n';
+      fix("Add #include <sys/time.h>", includeInsertPos_, includeInsertPos_, std::string(atEof ? "\n" : "") + "#include <sys/time.h>\n");
+      auto ends = [&](std::string_view e) { return file_.size() >= e.size() && file_.compare(file_.size() - e.size(), e.size(), e) == 0; };
+      const bool header = ends(".h") || ends(".hpp") || ends(".hh") || ends(".hxx");
+      if (hasLocalIncludes_ || header) {
+        res_.findings.back().severity = Severity::Info;
+        res_.findings.back().note = header ? "a header may rely on the file that includes it" : "this file includes project headers; check whether one of them includes <sys/time.h>";
       }
     }
     // QP087: MIN()/MAX() expected from <sys/param.h>
@@ -495,7 +515,10 @@ class Analyzer {
   size_t socketCallPos_ = std::string_view::npos, socketCallLen_ = 0;
   size_t minMaxPos_ = std::string_view::npos, forkPos_ = std::string_view::npos;
   bool includesSysParam_ = false, definesMinMax_ = false, definesFdSetsize_ = false;
-  bool reportedFdSetsize_ = false;
+  bool reportedFdSetsize_ = false, includesTimeval_ = false;
+  std::unordered_set<std::string_view> definedNames_;  // every macro this file #defines (a fallback for a missing constant)
+  bool isC_ = file_.size() >= 2 && file_.compare(file_.size() - 2, 2, ".c") == 0;
+  size_t timevalPos_ = std::string_view::npos, timevalLen_ = 0;
   bool locksMutex_ = false, hasAtfork_ = false, mentionsQnxSource_ = false, reportedStrict_ = false;
   FileResult res_;
 
@@ -636,6 +659,38 @@ class Analyzer {
     }
   }
 
+  // QP053: `#if defined(__APPLE__) || defined(__FreeBSD__) || defined(__linux__)`: a Unix list that leaves QNX out.
+  void platformList(size_t i, size_t cb, size_t end, Tri c) {
+    static const std::unordered_set<std::string_view> unixes = {
+        "__linux__", "__linux", "linux", "__gnu_linux__", "__APPLE__", "__MACH__", "__FreeBSD__", "__NetBSD__", "__OpenBSD__",
+        "__DragonFly__", "__sun", "__sun__", "_AIX", "__hpux", "__CYGWIN__", "__HAIKU__", "__GNU__", "__ANDROID__", "__FreeBSD_kernel__"};
+    if (c != Tri::F) return;
+    bool orOp = false;
+    std::vector<std::string_view> named;
+    for (size_t k = cb; k < end; ++k) {
+      const auto& t = toks_[k];
+      if (t.kind == Tok::Punct && t.text == "||") orOp = true;
+      if (t.kind != Tok::Ident) continue;
+      if (t.text == "__QNX__" || t.text == "__QNXNTO__" || t.text == "__unix__" || t.text == "__unix" || t.text == "unix" ||
+          t.text == "_POSIX_VERSION")
+        return;
+      if (unixes.count(t.text) && std::find(named.begin(), named.end(), t.text) == named.end()) named.push_back(t.text);
+    }
+    if (!orOp || named.size() < 2) return;
+    if (!res_.findings.empty() && res_.findings.back().rule->id == std::string_view("QP050") &&
+        res_.findings.back().line == lines_.line(toks_[i].pos))
+      return;  // QP050 already speaks for this line
+    auto lt = lines_.lineText(lines_.line(toks_[i].pos));
+    while (!lt.empty() && (lt.back() == ' ' || lt.back() == '\t' || lt.back() == '\\')) lt.remove_suffix(1);
+    const size_t lineStart = size_t(lt.data() - text_.data());
+    std::string list;
+    for (auto n : named) list += (list.empty() ? "" : ", ") + std::string(n);
+    add(R("QP053"), toks_[i].pos, lineStart + lt.size() - toks_[i].pos, "names " + list + "; QNX takes the other branch");
+    res_.findings.back().inactive = false;
+    res_.findings.back().why = Why::None;
+    res_.findings.back().severity = R("QP053")->severity;
+  }
+
   // `#define _XOPEN_SOURCE` / `_POSIX_C_SOURCE`: QP083 (value QNX rejects), QP090 (hides QNX extensions).
   void featureMacro(size_t i, size_t cb, size_t end) {
     if (cb >= end || toks_[cb].kind != Tok::Ident) return;
@@ -678,6 +733,8 @@ class Analyzer {
             if (minMaxPos_ == std::string_view::npos && featureGuard(t.pos, 3).empty()) minMaxPos_ = t.pos;
           } else if (t.text == "fork" && state() != Tri::F && !inDefine_) {
             if (forkPos_ == std::string_view::npos) forkPos_ = t.pos;
+          } else if ((t.text == "regcomp" || t.text == "regexec") && state() != Tri::F && res_.regexLine < 0) {
+            res_.regexLine = lines_.line(t.pos);
           } else if (t.text == "pthread_mutex_lock" && state() != Tri::F) {
             locksMutex_ = true;
           } else if (auto it = callRules().find(t.text); it != callRules().end()) {
@@ -687,11 +744,17 @@ class Analyzer {
             socketCallLen_ = t.text.size();
           }
         }
+        if (!member && state() != Tri::F && timevalPos_ == std::string_view::npos &&
+            ((t.text == "timeval" && k > 0 && toks_[k - 1].text == "struct") || t.text == "fd_set" || t.text == "FD_ZERO" ||
+             (call && (t.text == "gettimeofday" || t.text == "settimeofday" || t.text == "timersub" || t.text == "timeradd")))) {
+          timevalPos_ = t.pos;
+          timevalLen_ = t.text.size();
+        }
         if (member) {
           if (t.text == "d_type") add(R("QP047"), t.pos, t.text.size());
           else if (t.text == "domainname" && k >= 2 && toks_[k - 1].text == ".") add(R("QP048"), t.pos, t.text.size());
           else if (t.text == "sun_path") sunPath(k);
-        } else if (auto f = flagRules().find(t.text); f != flagRules().end()) {
+        } else if (auto f = flagRules().find(t.text); f != flagRules().end() && !definedNames_.count(t.text)) {
           add(R(f->second), t.pos, t.text.size());
           if (const char* rep = clockReplacement(t.text)) fix(std::string("Use ") + rep, t.pos, t.pos + t.text.size(), rep);
         } else if (t.text == "_SC_PHYS_PAGES" || t.text == "_SC_AVPHYS_PAGES") {
@@ -705,6 +768,9 @@ class Analyzer {
           add(R("QP088"), t.pos, t.text.size());
         } else if (k > 0 && toks_[k - 1].text == "struct" && t.text == "malloc_stats" && k + 1 < toks_.size() && toks_[k + 1].text == "{") {
           add(R("QP085"), t.pos, t.text.size(), "<malloc.h> on QNX already defines struct malloc_stats");
+        } else if (call && (t.text == "min" || t.text == "max") && isC_ && k > 0 && toks_[k - 1].kind == Tok::Ident &&
+                   !isStatementKeyword(toks_[k - 1].text)) {
+          add(R("QP085"), t.pos, t.text.size(), "QNX <stdlib.h> defines " + std::string(t.text) + "() as a macro for C; name yours differently or #undef it after the includes");
         } else if (call && (t.text == "bswap16" || t.text == "bswap32" || t.text == "bswap64") && k > 0 &&
                    toks_[k - 1].kind == Tok::Ident && !isStatementKeyword(toks_[k - 1].text)) {
           add(R("QP085"), t.pos, t.text.size(), "<net/netbyte.h> on QNX defines " + std::string(t.text) + "() as a macro");
@@ -762,6 +828,7 @@ class Analyzer {
       stack_.push_back(Frame{c, c, false, {}});
       if (c != Tri::F) stack_.back().tested = positiveTests(name, cb, end);
       scanMentions(stack_.back());
+      if (name == "if") platformList(i, cb, end, c);
     } else if (name == "elif" || name == "elifdef" || name == "elifndef") {
       if (stack_.empty()) return next;
       Frame& f = stack_.back();
@@ -772,6 +839,7 @@ class Analyzer {
       f.tested.clear();
       if (f.cur != Tri::F) f.tested = positiveTests(name, cb, end);
       scanMentions(f);
+      if (name == "elif") platformList(i, cb, end, c);
     } else if (name == "else") {
       if (stack_.empty()) return next;
       Frame& f = stack_.back();
@@ -783,9 +851,19 @@ class Analyzer {
     } else if (name == "include" || name == "include_next" || name == "import") {
       if (cb < end && toks_[cb].kind == Tok::HeaderName) {
         const Token& h = toks_[cb];
-        if (const Rule* r = matchInclude(h.text)) {
+        const bool quoted = h.pos > 0 && text_[h.pos - 1] == '"';
+        const Rule* r = matchInclude(h.text);
+        // "util.h", "elf.h", "endian.h": common names for a project's own headers; only <...> means the system one
+        if (r && quoted && (r->id == std::string_view("QP005") || r->id == std::string_view("QP010") || r->id == std::string_view("QP052")))
+          r = nullptr;
+        if (r) {
           add(r, h.pos, h.text.size());
           if (r->id == std::string_view("QP007")) fix("Include <sys/statvfs.h>", h.pos, h.pos + h.text.size(), "sys/statvfs.h");
+          if (r->id == std::string_view("QP005")) fix("Include <unix.h>", h.pos, h.pos + h.text.size(), "unix.h");
+          if (r->id == std::string_view("QP010")) {
+            const std::string to = "sys/" + std::string(h.text);
+            fix("Include <" + to + ">", h.pos, h.pos + h.text.size(), to);
+          }
         }
         // A missing #include goes after the last active one at the shallowest nesting (header guards count as one level).
         if (state() != Tri::F && stack_.size() <= includeDepth_) {
@@ -794,6 +872,7 @@ class Analyzer {
           includeInsertPos_ = nl == std::string_view::npos ? text_.size() : nl + 1;
         }
         if (h.text == "sys/socket.h") includesSysSocket_ = true;
+        if (h.text == "sys/time.h" || h.text == "sys/select.h" || h.text == "sys/resource.h" || h.text == "sys/socket.h") includesTimeval_ = true;
         if (h.text == "sys/param.h" && state() != Tri::F) includesSysParam_ = true;
         // A project header may include <sys/socket.h> for us: quoted includes, and <name.h> that is no system header (nginx style).
         if ((h.pos > 0 && text_[h.pos - 1] == '"') || !isSystemHeader(h.text)) hasLocalIncludes_ = true;

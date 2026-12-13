@@ -1,0 +1,26 @@
+{
+ "_comment": "Hand-mapped build-files patches -> upstream source. ROS 2 Jazzy patches are mapped automatically from ports/ros2/ros2-jazzy/scripts/patch.sh + *.repos. 'submodule' resolves the pinned submodule commit of a parent repo via the GitHub API.",
+ "ports": [
+  {"name": "picocom", "patches": ["ports/picocom/0001-qnx-compat.patch"], "repo": "npat-efault/picocom", "ref": "3.1"},
+  {"name": "foonathan-memory", "patches": ["ports/memory/memory_0.7-3_patch.patch"], "repo": "foonathan/memory", "ref": "v0.7-3", "strip_extra": 1},
+  {"name": "boost-asio", "patches": ["ports/boost/asio_1.82.0_qnx.patch"], "repo": "boostorg/asio", "ref": "boost-1.82.0"},
+  {"name": "boost-interprocess", "patches": ["ports/boost/interprocess_1.78.0_qnx_7.1.patch"], "repo": "boostorg/interprocess", "ref": "boost-1.78.0"},
+  {"name": "boost-build", "patches": ["ports/boost/tools_qnx.patch"], "repo": "boostorg/build", "ref": "boost-1.82.0"},
+  {"name": "GKlib", "patches": ["ports/METIS/patches/GKlib.patch"], "repo": "KarypisLab/GKlib", "ref": "8bd6bad750b2b0d90800c632cf18e8ee93ad72d7"},
+  {"name": "glib", "patches": ["ports/glib/001-skip-detecting-latomic.patch"], "repo": "GNOME/glib", "ref": "2.84.3"},
+  {"name": "pytorch/cpuinfo", "patches": ["ports/pytorch/patches/v2.3.1/cpuinfo.patch"], "submodule": ["pytorch/pytorch", "v2.3.1", "third_party/cpuinfo"]},
+  {"name": "pytorch/kineto", "patches": ["ports/pytorch/patches/v2.3.1/kineto.patch"], "submodule": ["pytorch/pytorch", "v2.3.1", "third_party/kineto"]},
+  {"name": "pytorch/XNNPACK", "patches": ["ports/pytorch/patches/v2.3.1/XNNPACK.patch"], "submodule": ["pytorch/pytorch", "v2.3.1", "third_party/XNNPACK"]},
+  {"name": "pytorch/benchmark", "patches": ["ports/pytorch/patches/v2.3.1/benchmark.patch"], "submodule": ["pytorch/pytorch", "v2.3.1", "third_party/benchmark"]},
+  {"name": "pytorch/googletest", "patches": ["ports/pytorch/patches/v2.3.1/googletest.patch"], "submodule": ["pytorch/pytorch", "v2.3.1", "third_party/googletest"]},
+  {"name": "pytorch/foxi", "patches": ["ports/pytorch/patches/v2.3.1/foxi.patch"], "submodule": ["pytorch/pytorch", "v2.3.1", "third_party/foxi"]},
+  {"name": "pytorch/QNNPACK", "patches": ["ports/pytorch/patches/QNNPACK.patch"], "submodule": ["pytorch/pytorch", "v2.3.1", "third_party/QNNPACK"]},
+  {"name": "pytorch/fbgemm", "patches": ["ports/pytorch/patches/fbgemm.patch"], "submodule": ["pytorch/pytorch", "v2.3.1", "third_party/fbgemm"]},
+  {"name": "aws-c-common", "patches": ["ports/aws-crt-cpp/patches/aws-c-common.patch"], "submodule": ["qnx-ports/aws-crt-cpp", "qnx-0.30.1", "crt/aws-c-common"]},
+  {"name": "aws-c-io", "patches": ["ports/aws-crt-cpp/patches/aws-c-io.patch"], "submodule": ["qnx-ports/aws-crt-cpp", "qnx-0.30.1", "crt/aws-c-io"]},
+  {"name": "s2n-tls", "patches": ["ports/aws-crt-cpp/patches/s2n.patch"], "submodule": ["qnx-ports/aws-crt-cpp", "qnx-0.30.1", "crt/s2n"]},
+  {"name": "azure-c-utility", "patches": ["ports/azure-iot-sdk-c/patches/c-utility.patch"], "submodule": ["qnx-ports/azure-iot-sdk-c", "qnx-LTS_08_2024", "c-utility"]},
+  {"name": "azure-ctest", "patches": ["ports/azure-iot-sdk-c/patches/azure-ctest.patch"], "submodule": ["qnx-ports/azure-iot-sdk-c", "qnx-LTS_08_2024", "deps/azure-ctest"]},
+  {"name": "azure-utpm", "patches": ["ports/azure-iot-sdk-c/patches/utpm.patch"], "submodule": ["qnx-ports/azure-iot-sdk-c", "qnx-LTS_08_2024", "provisioning_client/deps/utpm"]}
+ ]
+}

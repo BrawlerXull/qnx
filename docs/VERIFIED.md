@@ -8,7 +8,7 @@ cc: targets available in /root/qnx800/host/linux/x86_64/etc/qcc:
 	12.2.0,gcc_ntoaarch64le
 ```
 
-**203 / 203 probes match the rules.**
+**228 / 228 probes match the rules.**
 
 | Rule | Probe | Result on QNX 8.0 |
 |---|---|---|
@@ -215,6 +215,31 @@ cc: targets available in /root/qnx800/host/linux/x86_64/etc/qcc:
 | QP089 | `-DFD_SETSIZE=4096 is honoured` | ✅ available |
 | QP090 | `asprintf() under _XOPEN_SOURCE 700` | ✅ absent on QNX |
 | QP090 | `asprintf() with _QNX_SOURCE too` | ✅ available |
+| QP005 | `<pty.h>` | ✅ absent on QNX |
+| QP005 | `<util.h>` | ✅ absent on QNX |
+| QP005 | `<libutil.h>` | ✅ absent on QNX |
+| QP005 | `forkpty() from <unix.h>` | ✅ available |
+| QP005 | `openpty() from <unix.h>` | ✅ available |
+| QP010 | `<elf.h>` | ✅ absent on QNX |
+| QP010 | `<link.h>` | ✅ absent on QNX |
+| QP010 | `<sys/elf.h>` | ✅ available |
+| QP010 | `<sys/link.h>` | ✅ available |
+| QP052 | `<endian.h>` | ✅ absent on QNX |
+| QP052 | `<byteswap.h>` | ✅ absent on QNX |
+| QP052 | `<gulliver.h> ENDIAN_LE32()` | ✅ available |
+| QP054 | `struct timeval with only <time.h>` | ✅ absent on QNX |
+| QP054 | `fd_set with only <unistd.h>` | ✅ absent on QNX |
+| QP054 | `struct timeval with <sys/time.h>` | ✅ available |
+| QP054 | `gettimeofday() with <sys/time.h>` | ✅ available |
+| QP069 | `regcomp() linked without -lregex` | ✅ absent on QNX |
+| QP069 | `regcomp() linked with -lregex` | ✅ available |
+| QP027 | `SOL_TCP` | ✅ absent on QNX |
+| QP027 | `IP_PKTINFO` | ✅ absent on QNX |
+| QP027 | `IPPROTO_TCP` | ✅ available |
+| QP027 | `IP_RECVDSTADDR` | ✅ available |
+| QP071 | `SA_RESTART` | ✅ absent on QNX |
+| QP071 | `SA_RESTART with _QNX_SOURCE` | ✅ absent on QNX |
+| QP085 | `C function min() after <stdlib.h>` | ✅ absent on QNX |
 
 ## Run-time checks on a QNX 8.0 target
 

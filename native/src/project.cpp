@@ -199,13 +199,23 @@ void silentChecks(const std::vector<BuildFile>& files, std::vector<Finding>& out
 }
 
 void buildRules(const std::vector<BuildFile>& files, const FileResult* socketUser, const std::string& socketFile, const LibUse& inotify,
-                std::vector<Finding>& out) {
+                const LibUse& regex, std::vector<Finding>& out) {
   // QP065: inotify used but libfsnotify never linked
   if (inotify.user && !files.empty()) {
     bool linked = std::any_of(files.begin(), files.end(), [](const BuildFile& b) { return b.text.find("fsnotify") != std::string::npos; });
     if (!linked) {
       out.push_back(buildFinding("QP065", inotify.file, inotify.line, 0, 1));
       cmakeLinkFix(files, "fsnotify", out.back());
+    }
+  }
+  // QP069: POSIX regex used but libregex never linked
+  if (regex.user && !files.empty()) {
+    bool linked = std::any_of(files.begin(), files.end(), [](const BuildFile& b) {
+      return b.name != "config.sub" && (b.text.find("-lregex") != std::string::npos || containsWord(b.text, "regex"));
+    });
+    if (!linked) {
+      out.push_back(buildFinding("QP069", regex.file, regex.line, 0, 1));
+      cmakeLinkFix(files, "regex", out.back());
     }
   }
   // QP060: sockets used but libsocket never linked
@@ -253,6 +263,17 @@ void buildRules(const std::vector<BuildFile>& files, const FileResult* socketUse
       for (const char* opt : {"-static-libstdc++", "-static-libgcc"}) {
         size_t p = line.find(opt);
         if (p != std::string::npos) { out.push_back(buildFinding("QP064", b.rel, ln, int(p), int(std::char_traits<char>::length(opt)))); break; }
+      }
+      // QP068: CMAKE_SYSTEM_NAME MATCHES "Linux|Darwin|FreeBSD" without QNX
+      if (cmake && line.find("CMAKE_SYSTEM_NAME") != std::string::npos) {
+        const size_t m = line.find("MATCHES");
+        // a generic Unix list (Linux plus Darwin or a BSD) in a build file that never considers QNX
+        if (m != std::string::npos && b.text.find("QNX") == std::string::npos) {
+          const bool lin = line.find("Linux", m) != std::string::npos;
+          bool other = false;
+          for (const char* os : {"Darwin", "FreeBSD", "NetBSD", "OpenBSD", "DragonFly", "SunOS"}) other |= line.find(os, m) != std::string::npos;
+          if (lin && other) out.push_back(buildFinding("QP068", b.rel, ln, int(m), 7));
+        }
       }
       // QP062: if(UNIX AND NOT APPLE)
       if (cmake) {
@@ -394,14 +415,15 @@ ProjectScan scanProject(const std::string& root, unsigned threads) {
   // 3. Merge, then project-level rules.
   const FileResult* socketUser = nullptr;
   std::string socketFile;
-  LibUse inotify;
+  LibUse inotify, regex;
   for (size_t i = 0; i < results.size(); ++i) {
     auto& r = results[i];
     if (!socketUser && r.socketIncludeLine >= 0 && r.platformFile.empty()) { socketUser = &r; socketFile = sources[i].first; }
     if (!inotify.user && r.inotifyIncludeLine >= 0 && r.platformFile.empty()) inotify = {&r, sources[i].first, r.inotifyIncludeLine};
+    if (!regex.user && r.regexLine >= 0 && r.platformFile.empty()) regex = {&r, sources[i].first, r.regexLine};
     for (auto& f : r.findings) scan.findings.push_back(std::move(f));
   }
-  buildRules(buildFiles, socketUser, socketFile, inotify, scan.findings);
+  buildRules(buildFiles, socketUser, socketFile, inotify, regex, scan.findings);
   // QP084: a project that defines IOV_MAX itself (nginx's ngx_posix_config.h) already handles QNX.
   for (size_t i = 0; i < results.size(); ++i) {
     if (!results[i].definesIovMax) continue;

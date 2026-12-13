@@ -1,0 +1,872 @@
+[
+ {
+  "name": "tinyxml2",
+  "upstream": "leethomason/tinyxml2",
+  "base": "10.0.0",
+  "head": "qnx_10.0.0",
+  "base_sha": "321ea883b7190d4e85cae5512a12e5eaa8f8731f",
+  "head_sha": "9dadb75f769c71562278ab5d3c2185041f3d337d",
+  "ahead_by": 3,
+  "files_changed": 2
+ },
+ {
+  "name": "boost",
+  "upstream": "boostorg/boost",
+  "base": "boost-1.82.0",
+  "head": "qnx_v1.82.0",
+  "base_sha": "b6928ae5c92e21a04bbe17a558e6e066dbe632f6",
+  "head_sha": "7e5b2c30557de50c2717cbfa32e70691145ecbf3",
+  "ahead_by": 1,
+  "files_changed": 1
+ },
+ {
+  "name": "benchmark",
+  "upstream": "google/benchmark",
+  "base": "v1.8.3",
+  "head": "qnx_v1.8.3",
+  "base_sha": "344117638c8ff7e239044fd0fa7085839fc03021",
+  "head_sha": "85c35154ee9e8272ec5c83ffe251601acbd4371e",
+  "ahead_by": 3,
+  "files_changed": 16
+ },
+ {
+  "name": "abseil-cpp",
+  "upstream": "abseil/abseil-cpp",
+  "base": "20250814.1",
+  "head": "qnx_20250814.1",
+  "base_sha": "d38452e1ee03523a208362186fd42248ff2609f6",
+  "head_sha": "c1aef379f25086bc25050c3741db95e55fd6dcb1",
+  "ahead_by": 3,
+  "files_changed": 6
+ },
+ {
+  "name": "googletest",
+  "upstream": "google/googletest",
+  "base": "v1.14.0",
+  "head": "qnx_v1.14.0",
+  "base_sha": "f8d7d77c06936315286eb55f8de22cd23c188571",
+  "head_sha": "d32d2d47741ec30777fe475df1aa37ef92a441b9",
+  "ahead_by": 1,
+  "files_changed": 2
+ },
+ {
+  "name": "lighttpd1.4",
+  "upstream": "lighttpd/lighttpd1.4",
+  "base": "lighttpd-1.4.81",
+  "head": "qnx-1.4.81",
+  "base_sha": "89ecb4e81aabbba65f0ce890a8e31206358e6f53",
+  "head_sha": "2da6f34cdb8388889bc71626351e4c3aa0ff393c",
+  "ahead_by": 2,
+  "files_changed": 1
+ },
+ {
+  "name": "mosquitto",
+  "upstream": "eclipse-mosquitto/mosquitto",
+  "base": "v2.0.15",
+  "head": "qnx_v2.0.15",
+  "base_sha": "b0277869d9806f6fab8e1bc11c4a4987c9a79ded",
+  "head_sha": "35aa903edcceedc2c8010c4c47c7a316a89c9725",
+  "ahead_by": 6,
+  "files_changed": 19
+ },
+ {
+  "name": "vsomeip",
+  "upstream": "COVESA/vsomeip",
+  "base": "3.5.5",
+  "head": "qnx_3.5.5",
+  "base_sha": "dd25ea14051e383f31c7f8a2418edb476209faeb",
+  "head_sha": "3e01c2b669c103e68419245a7a54d34359bb830a",
+  "ahead_by": 16,
+  "files_changed": 29
+ },
+ {
+  "name": "cJSON",
+  "upstream": "DaveGamble/cJSON",
+  "base": "v1.7.18",
+  "head": "draft-qnx-v1.7.18",
+  "base_sha": "acc76239bee01d8e9c858ae2cab296704e52d916",
+  "head_sha": "552fdcd9d6781806a8ff6eadcd0bb9e0e3b10e8a",
+  "ahead_by": 3,
+  "files_changed": 2
+ },
+ {
+  "name": "Fast-CDR",
+  "upstream": "eProsima/Fast-CDR",
+  "base": "2.2.3",
+  "head": "qnx_v2.2.3",
+  "base_sha": "455a4e7e6267631bc1313203ebed489b72c48009",
+  "head_sha": "80e4f7dbb7a79a8ccd9a79bc629bea8998fa2001",
+  "ahead_by": 3,
+  "files_changed": 9
+ },
+ {
+  "name": "c-ares",
+  "upstream": "c-ares/c-ares",
+  "base": "v1.34",
+  "head": "qnx_v1.34",
+  "base_sha": "6508d6ad270eeedbbece3f07f0e6d7ee244b8589",
+  "head_sha": "341b3c9561d492c30ea4475e2800f08ac52170bf",
+  "ahead_by": 2,
+  "files_changed": 13
+ },
+ {
+  "name": "clapack",
+  "upstream": "hunter-packages/clapack",
+  "base": "v3.2.1",
+  "head": "qnx_v3.2.1",
+  "base_sha": "3cb7c7c0fccf2480c292875c2d1f099deedd1c41",
+  "head_sha": "6dce4ab6fcabff8af5d5b3feaab213ef1f20eb4b",
+  "ahead_by": 1,
+  "files_changed": 5
+ },
+ {
+  "name": "gtsam",
+  "upstream": "borglab/gtsam",
+  "base": "4.1.1",
+  "head": "qnx_v4.1.1_SYSTEM_METIS",
+  "base_sha": "69a3a75195b65356d6e56669e5199d325c7962c9",
+  "head_sha": "aacd2090f981b97420c957abd2dcab5172ad1ff6",
+  "ahead_by": 6,
+  "files_changed": 37
+ },
+ {
+  "name": "METIS",
+  "upstream": "KarypisLab/METIS",
+  "base": "v5.2.1",
+  "head": "qnx_v5.2.1",
+  "base_sha": "f5ae915a84d3bbf1508b529af90292dd7085b9ec",
+  "head_sha": "a0fc61093e341a28ca70879e85ce243750603d86",
+  "ahead_by": 3,
+  "files_changed": 4
+ },
+ {
+  "name": "gflags",
+  "upstream": "gflags/gflags",
+  "base": "v2.2.2",
+  "head": "qnx_v2.2.2",
+  "base_sha": "e171aa2d15ed9eb17054558e0b3a6a413bb01067",
+  "head_sha": "6c059177ca1b82ba54ff5b6be74349008169d9f5",
+  "ahead_by": 54,
+  "files_changed": 27
+ },
+ {
+  "name": "glog",
+  "upstream": "google/glog",
+  "base": "v0.6.0",
+  "head": "qnx-v0.6.0",
+  "base_sha": "b33e3bad4c46c8a6345525fd822af355e5ef9446",
+  "head_sha": "a527632506d63fac2eb835dfd742897cea0a056f",
+  "ahead_by": 4,
+  "files_changed": 11
+ },
+ {
+  "name": "SuiteSparse",
+  "upstream": "DrTimothyAldenDavis/SuiteSparse",
+  "base": "v7.11.0",
+  "head": "qnx-v7.11.0",
+  "base_sha": "b35a1f9318f4bd42085f4b5ea56f29c89d342d4d",
+  "head_sha": "61c287e938e84f15b891fd66875dfe8d77849ea7",
+  "ahead_by": 5,
+  "files_changed": 176
+ },
+ {
+  "name": "OpenBLAS",
+  "upstream": "OpenMathLib/OpenBLAS",
+  "base": "v0.3.28",
+  "head": "qnx-0.3.28",
+  "base_sha": "5ef8b1964658f9cb6a6324a06f6a1a022609b0c5",
+  "head_sha": "2897e36407339266789b2b4bc720d2f5c27aee0f",
+  "ahead_by": 6,
+  "files_changed": 9
+ },
+ {
+  "name": "aws-crt-cpp",
+  "upstream": "awslabs/aws-crt-cpp",
+  "base": "v0.30.1",
+  "head": "qnx-0.30.1",
+  "base_sha": "9a820b302264b2bfe2e3f61a443fb1c652e6bd79",
+  "head_sha": "de9fccad86b959907103e5f710359d5e559e5e77",
+  "ahead_by": 1,
+  "files_changed": 4
+ },
+ {
+  "name": "dlt-daemon",
+  "upstream": "COVESA/dlt-daemon",
+  "base": "v3.0.0",
+  "head": "qnx-v3.0.0",
+  "base_sha": "f595ea29d1007ca1c3b2d1fd3a88adf7d3db6320",
+  "head_sha": "4c0dfc686f81c9dc4d041dd19886ae518bf97b0d",
+  "ahead_by": 2,
+  "files_changed": 6
+ },
+ {
+  "name": "nghttp2",
+  "upstream": "nghttp2/nghttp2",
+  "base": "v1.64.0",
+  "head": "qnx-1.64.0",
+  "base_sha": "526ff38e0249acbcc4d0e8958c12cdeae9960cfe",
+  "head_sha": "56d4a4a8d40e5ff5b1259b5ba8effd0d2aba60d2",
+  "ahead_by": 2,
+  "files_changed": 2
+ },
+ {
+  "name": "jansson",
+  "upstream": "akheron/jansson",
+  "base": "v2.14",
+  "head": "qnx-v2.14",
+  "base_sha": "684e18c927e89615c2d501737e90018f4930d6c5",
+  "head_sha": "bbf20222758941f7678d36cca53a092ff6420114",
+  "ahead_by": 1,
+  "files_changed": 1
+ },
+ {
+  "name": "graphene",
+  "upstream": "ebassi/graphene",
+  "base": "1.10.8",
+  "head": "qnx-1.10.8",
+  "base_sha": "4e2578450809c2099400cf85caf18eafcd7100aa",
+  "head_sha": "dc331e2a0476bb8c32f46f51c32534191de667c8",
+  "ahead_by": 3,
+  "files_changed": 3
+ },
+ {
+  "name": "rapidjson",
+  "upstream": "Tencent/rapidjson",
+  "base": "v1.1.0",
+  "head": "qnx-v1.1.0",
+  "base_sha": "f54b0e47a08782a6131cc3d60f94d038fa6e0a51",
+  "head_sha": "6c152429fedd7e1701ec23efcea20fd607bce065",
+  "ahead_by": 1,
+  "files_changed": 3
+ },
+ {
+  "name": "fribidi",
+  "upstream": "fribidi/fribidi",
+  "base": "v1.0.16",
+  "head": "qnx_v1.0.16",
+  "base_sha": "68162babff4f39c4e2dc164a5e825af93bda9983",
+  "head_sha": "3297df003a0d1dc86278a9da2481b8594e543719",
+  "ahead_by": 1,
+  "files_changed": 1
+ },
+ {
+  "name": "Catch2",
+  "upstream": "catchorg/Catch2",
+  "base": "v3.6.0",
+  "head": "qnx-v3.6.0",
+  "base_sha": "4e8d92bf02f7d1c8006a0e7a5ecabd8e62d98502",
+  "head_sha": "5ed4b70e2273eff469d7d1dca5fec089223768de",
+  "ahead_by": 3,
+  "files_changed": 6
+ },
+ {
+  "name": "SDL",
+  "upstream": "libsdl-org/SDL",
+  "base": "release-3.4.18",
+  "head": "qnx-release-3.4.18",
+  "base_sha": "829a65d769d935c4852f8159e964312c0957260a",
+  "head_sha": "fbf86b345f61533f045b3e0a2bf02a4ee4065e38",
+  "ahead_by": 7,
+  "files_changed": 17
+ },
+ {
+  "name": "pistache",
+  "upstream": "pistacheio/pistache",
+  "base": "v0.4.26",
+  "head": "qnx-v0.4.26",
+  "base_sha": "ddffda861aa49012dcda28f1362d0339e718cd52",
+  "head_sha": "9dc3359fba4f6e82842b9ea80744558321361fc1",
+  "ahead_by": 2,
+  "files_changed": 14
+ },
+ {
+  "name": "libmetal",
+  "upstream": "OpenAMP/libmetal",
+  "base": "v2025.10.1",
+  "head": "qnx-v2025.10.1",
+  "base_sha": "12b07f618c34d5e93f9d127c5bf7c927e4540469",
+  "head_sha": "efa2978e07d330cf89af1e1eda1b2ca37c9179fa",
+  "ahead_by": 1,
+  "files_changed": 33
+ },
+ {
+  "name": "libuv",
+  "upstream": "libuv/libuv",
+  "base": "v1.51.0",
+  "head": "qnx-v1.51.0",
+  "base_sha": "5152db2cbfeb5582e9c27c5ea1dba2cd9e10759b",
+  "head_sha": "f0b6e4b5dc26de68c60ff526faf9e8bbd20c79f6",
+  "ahead_by": 4,
+  "files_changed": 16
+ },
+ {
+  "name": "restbed",
+  "upstream": "Corvusoft/restbed",
+  "base": "4.8",
+  "head": "qnx-4.8-conan",
+  "base_sha": "5817f080886ce72b91afe390aa9c274b5a8b0da1",
+  "head_sha": "dbd1fbc1720a1307d4d81ffcd7ea4bede0de610f",
+  "ahead_by": 2,
+  "files_changed": 6
+ },
+ {
+  "name": "up-cpp",
+  "upstream": "eclipse-uprotocol/up-cpp",
+  "base": "v1.0.1",
+  "head": "mr-qnx-v1.0.1",
+  "base_sha": "0001b9fe68a03598ff95825def130261bbfe6ef7",
+  "head_sha": "498caee5bdcf1494190162058423558742b93d46",
+  "ahead_by": 45,
+  "files_changed": 76
+ },
+ {
+  "name": "zenoh-pico",
+  "upstream": "eclipse-zenoh/zenoh-pico",
+  "base": "1.5.0",
+  "head": "qnx-1.5.0",
+  "base_sha": "5e4c6c22e80f868c49a03bc7755f8b9889078549",
+  "head_sha": "18958d763fa2da6de6fe15d252510687ef36cddf",
+  "ahead_by": 1,
+  "files_changed": 4
+ },
+ {
+  "name": "zenoh-cpp",
+  "upstream": "eclipse-zenoh/zenoh-cpp",
+  "base": "1.5.0",
+  "head": "qnx-1.5.0",
+  "base_sha": "a96589bfabce428fca1f915a8aa51dc4340545f9",
+  "head_sha": "ac4f18922c9fd137e24da8f08e901e64d9f4bcd2",
+  "ahead_by": 1,
+  "files_changed": 1
+ },
+ {
+  "name": "libxml2",
+  "upstream": "GNOME/libxml2",
+  "base": "v2.14.4",
+  "head": "qnx-2.14.4",
+  "base_sha": "4c6b2c3096b1da0d0780fe0b4f147e837140468d",
+  "head_sha": "fd882852e2026d0d4a59329b7a0ea3afd2f0ee5e",
+  "ahead_by": 1,
+  "files_changed": 2
+ },
+ {
+  "name": "lldpd",
+  "upstream": "lldpd/lldpd",
+  "base": "1.0.22",
+  "head": "qnx-1.0.22",
+  "base_sha": "df8d7298598f4ff4cbb20957ccb4e8e2bde96f06",
+  "head_sha": "0a25c86fb509e8c568e14e6fdf9858c625620ff2",
+  "ahead_by": 9,
+  "files_changed": 10
+ },
+ {
+  "name": "check",
+  "upstream": "libcheck/check",
+  "base": "0.15.2",
+  "head": "qnx-0.15.2",
+  "base_sha": "11970a7e112dfe243a2e68773f014687df2900e8",
+  "head_sha": "0968283990a551084306ee56223292e55765f26a",
+  "ahead_by": 3,
+  "files_changed": 2
+ },
+ {
+  "name": "gnutls",
+  "upstream": "gnutls/gnutls",
+  "base": "3.6.15",
+  "head": "qnx-3.6.15",
+  "base_sha": "5dd9a55040da54371807471bf3169d7a9a1f527e",
+  "head_sha": "b57078e47bee94beb27cb81452c75bec298ed327",
+  "ahead_by": 1,
+  "files_changed": 1
+ },
+ {
+  "name": "g3log",
+  "upstream": "KjellKod/g3log",
+  "base": "2.6",
+  "head": "qnx-2.6",
+  "base_sha": "38dbddc7071666ef6cc02f24ff30a8773ee4222f",
+  "head_sha": "456fcc94ba8e7fe0ccba3f326562af71867b3fb1",
+  "ahead_by": 3,
+  "files_changed": 6
+ },
+ {
+  "name": "s2n-tls",
+  "upstream": "aws/s2n-tls",
+  "base": "v1.5.25",
+  "head": "qnx-v1.5.25",
+  "base_sha": "a7862238a9d6703e0a3e2d7ea4341de8d57429bd",
+  "head_sha": "76466302298aee279692bee38fd61ffd0128799d",
+  "ahead_by": 1,
+  "files_changed": 32
+ },
+ {
+  "name": "aws-c-common",
+  "upstream": "awslabs/aws-c-common",
+  "base": "v0.12.4",
+  "head": "qnx-v0.12.4",
+  "base_sha": "2b67a658e461520f1de20d64342b91ddcedc7ebb",
+  "head_sha": "f8abf334260c020f13979202d92d15731325ee23",
+  "ahead_by": 1,
+  "files_changed": 1
+ },
+ {
+  "name": "aws-c-io",
+  "upstream": "awslabs/aws-c-io",
+  "base": "v0.26.1",
+  "head": "qnx-v0.26.1",
+  "base_sha": "bfb0819d3906502483611ce832a5ec6b897c8421",
+  "head_sha": "fd881c1f7d14c3593065c71d4d4bc5f1a22e0cc1",
+  "ahead_by": 1,
+  "files_changed": 5
+ },
+ {
+  "name": "open-amp",
+  "upstream": "OpenAMP/open-amp",
+  "base": "v2025.04.0",
+  "head": "qnx-v2025.04.0",
+  "base_sha": "604cdf9a4561bda7c2274fee64c0f5c90933b9d4",
+  "head_sha": "742c97bfea28044e24018e4f97a7de7b676c9be6",
+  "ahead_by": 1,
+  "files_changed": 3
+ },
+ {
+  "name": "onnx",
+  "upstream": "onnx/onnx",
+  "base": "v1.20.1",
+  "head": "qnx-v1.20.1",
+  "base_sha": "d3f6b795aedb48eaecc881bf5e8f5dd6efbe25b3",
+  "head_sha": "4f34350057f89a8a1cb7bb6c6d36cfaa16d53d85",
+  "ahead_by": 1,
+  "files_changed": 2
+ },
+ {
+  "name": "SDL_ttf",
+  "upstream": "libsdl-org/SDL_ttf",
+  "base": "release-2.0.18",
+  "head": "qnx-release-2.0.18",
+  "base_sha": "3e702ed9bf400b0a72534f144b8bec46ee0416cb",
+  "head_sha": "2add136bc553b813b41cd307ce5cb96d9284ba84",
+  "ahead_by": 1,
+  "files_changed": 1
+ },
+ {
+  "name": "unbound",
+  "upstream": "NLnetLabs/unbound",
+  "base": "release-1.24.1",
+  "head": "murthy-qnx-release-1.24.1",
+  "base_sha": "a33f0638e1dacf2633cf2292078a674576bca852",
+  "head_sha": "e120a59ab72faab731ee22d3d28941557ef14665",
+  "ahead_by": 2,
+  "files_changed": 10
+ },
+ {
+  "name": "openssl",
+  "upstream": "openssl/openssl",
+  "base": "openssl-3.6.0",
+  "head": "qnx-openssl-3.6.0",
+  "base_sha": "7b371d80d959ec9ab4139d09d78e83c090de9779",
+  "head_sha": "527e321e02133be68637435ce60d4d8fb5a7cdab",
+  "ahead_by": 2,
+  "files_changed": 2
+ },
+ {
+  "name": "AMQP-CPP",
+  "upstream": "CopernicaMarketingSoftware/AMQP-CPP",
+  "base": "v4.3.27",
+  "head": "qnx-v4.3.27",
+  "base_sha": "ca49382bfc5bc165dfb7988b891bb010a939a786",
+  "head_sha": "7a1ae88b3296345e8134047470e32b424ed607d7",
+  "ahead_by": 2,
+  "files_changed": 2
+ },
+ {
+  "name": "flatbuffers",
+  "upstream": "google/flatbuffers",
+  "base": "v25.9.23",
+  "head": "qnx-v25.9.23",
+  "base_sha": "187240970746d00bbd26b0f5873ed54d2477f9f3",
+  "head_sha": "f5dcfc8813b35d52325511f2f481ff700ec3f678",
+  "ahead_by": 1,
+  "files_changed": 1
+ },
+ {
+  "name": "rtl-sdr",
+  "upstream": "osmocom/rtl-sdr",
+  "base": "v2.0.2",
+  "head": "qnx_2.0.2",
+  "base_sha": "619ac3186ea0ffc092615e1f59f7397e5e6f668c",
+  "head_sha": "795060005979facfedd7332e0354306753c06dce",
+  "ahead_by": 8,
+  "files_changed": 4
+ },
+ {
+  "name": "mimalloc",
+  "upstream": "microsoft/mimalloc",
+  "base": "v3.1.5",
+  "head": "qnx-v3.1.5",
+  "base_sha": "dfa50c37d951128b1e77167dd9291081aa88eea4",
+  "head_sha": "bae49cac8b8972ceda785b110e34132d9316c3bf",
+  "ahead_by": 1,
+  "files_changed": 2
+ },
+ {
+  "name": "sdl2-compat",
+  "upstream": "libsdl-org/sdl2-compat",
+  "base": "release-2.32.60",
+  "head": "qnx-release-2.32.60",
+  "base_sha": "9831c2e1fcf0a115a351339dfa29d7f32e202f36",
+  "head_sha": "5619d399ea1904099e995ec0da959428c677a032",
+  "ahead_by": 3,
+  "files_changed": 4
+ },
+ {
+  "name": "apk-tools",
+  "upstream": "alpinelinux/apk-tools",
+  "base": "v3.0.0",
+  "head": "qnx_3.0.0_rc5",
+  "base_sha": "9331888de6bd5b280d75112e5b2f7b55684db0ec",
+  "head_sha": "51c838fcb334a57ee65c43d8b162288079151078",
+  "ahead_by": 1,
+  "files_changed": 6
+ },
+ {
+  "name": "libssh2",
+  "upstream": "libssh2/libssh2",
+  "base": "libssh2-1.11.1",
+  "head": "qnx-libssh2-1.11.1",
+  "base_sha": "a312b43325e3383c865a87bb1d26cb52e3292641",
+  "head_sha": "d46b6893399d5a09b4e6a53b0ba8cd1230299a76",
+  "ahead_by": 1,
+  "files_changed": 8
+ },
+ {
+  "name": "neovim",
+  "upstream": "neovim/neovim",
+  "base": "v0.11.4",
+  "head": "qnx-v0.11.4",
+  "base_sha": "cec0ecabd8f47ff81dcb52e8fc9003e365563a84",
+  "head_sha": "a31806e899c149577ca17bfef7a874387f30d139",
+  "ahead_by": 1,
+  "files_changed": 4
+ },
+ {
+  "name": "dnsmasq",
+  "upstream": "imp/dnsmasq",
+  "base": "v2.92",
+  "head": "qnx-v2.92",
+  "base_sha": "d8f66f4fda02ca50616f428d9c161c8ca1a0cb70",
+  "head_sha": "54dc09186eda564ad5321afa45dd3af395fc126f",
+  "ahead_by": 31,
+  "files_changed": 18
+ },
+ {
+  "name": "libusb",
+  "upstream": "libusb/libusb",
+  "base": "v1.0.23",
+  "head": "qnx-1.0.23",
+  "base_sha": "e782eeb2514266f6738e242cdcb18e3ae1ed06fa",
+  "head_sha": "4a7f548b901470bd9bb602feeee02ace96c4f1b4",
+  "ahead_by": 6,
+  "files_changed": 9
+ },
+ {
+  "name": "xtl",
+  "upstream": "xtensor-stack/xtl",
+  "base": "0.7.7",
+  "head": "qnx-0.7.7",
+  "base_sha": "a7c1c5444dfc57f76620391af4c94785ff82c8d6",
+  "head_sha": "02eb4bcc62d4db2640e458c35d75b08abde4efee",
+  "ahead_by": 1,
+  "files_changed": 1
+ },
+ {
+  "name": "skalibs",
+  "upstream": "skarnet/skalibs",
+  "base": "v2.14.5.1",
+  "head": "qnx-release-v2.14.5.1",
+  "base_sha": "8d27271baa96c8c8eed9c6f6330b64c042392ce9",
+  "head_sha": "d9a27fa825be9d8eb50b448095f921e442e2d922",
+  "ahead_by": 1,
+  "files_changed": 1
+ },
+ {
+  "name": "mosh",
+  "upstream": "mobile-shell/mosh",
+  "base": "mosh-1.4.0",
+  "head": "qnx-v1.4.0",
+  "base_sha": "bc73a26316ede2a79259d859f8ee309b32412420",
+  "head_sha": "5d4b3382cb7178bf66d81f38667b658e35129a0b",
+  "ahead_by": 3,
+  "files_changed": 5
+ },
+ {
+  "name": "btop",
+  "upstream": "aristocratos/btop",
+  "base": "v1.4.6",
+  "head": "qnx-1.4.6",
+  "base_sha": "975e3951daa7d3114112d2cd4ee689cf5ee38745",
+  "head_sha": "6aaf30bcdb6b7f0e156758bbdc40df9b11ab3a3e",
+  "ahead_by": 4,
+  "files_changed": 12
+ },
+ {
+  "name": "htop",
+  "upstream": "htop-dev/htop",
+  "base": "3.5.0",
+  "head": "qnx-3.5.0",
+  "base_sha": "a21f043b253a6dfa89df1ff4130fe7d2e505000f",
+  "head_sha": "9e4426f1e31fa8a62e1d5dad941a21ba6edf47ba",
+  "ahead_by": 3,
+  "files_changed": 11
+ },
+ {
+  "name": "libyaml",
+  "upstream": "yaml/libyaml",
+  "base": "0.2.5",
+  "head": "qnx-0.2.5",
+  "base_sha": "2c891fc7a770e8ba2fec34fc6b545c672beb37e6",
+  "head_sha": "66e65e9309a02e90f7e752bc033775aaa3744039",
+  "ahead_by": 1,
+  "files_changed": 2
+ },
+ {
+  "name": "MPItrampoline",
+  "upstream": "eschnett/MPItrampoline",
+  "base": "v5.3.1",
+  "head": "qnx-v5.3.1",
+  "base_sha": "25efb0f7a4cd00ed82bafb8b1a6285fc50d297ed",
+  "head_sha": "ba3786b67762be53bb12a712cdb3366e3e117c21",
+  "ahead_by": 1,
+  "files_changed": 1
+ },
+ {
+  "name": "sscep",
+  "upstream": "certnanny/sscep",
+  "base": "v0.10.0",
+  "head": "qnx-v0.10.0",
+  "base_sha": "b3f9798d56d0f6474b491204ff426d80fd4010a7",
+  "head_sha": "1a8ee339336275c29298ad096a984259d9ecbb2c",
+  "ahead_by": 1,
+  "files_changed": 3
+ },
+ {
+  "name": "ggml",
+  "upstream": "ggml-org/ggml",
+  "base": "v0.14.0",
+  "head": "qnx-0.14.0",
+  "base_sha": "7142aa6bf9fcaeec0fef8d80fcd90afe4268adf1",
+  "head_sha": "66165e04bdfd1dbe33a0085db0faf3282fdfcb13",
+  "ahead_by": 14,
+  "files_changed": 9
+ },
+ {
+  "name": "strongswan",
+  "upstream": "strongswan/strongswan",
+  "base": "6.1.0",
+  "head": "qnx-6.1.0",
+  "base_sha": "b43f6bfeed34b4afc8a7eb0c0de38e6e70177847",
+  "head_sha": "de0ac3eb008577bea2aa081bbb545022daa03f4d",
+  "ahead_by": 1,
+  "files_changed": 14
+ },
+ {
+  "name": "openrc",
+  "upstream": "OpenRC/openrc",
+  "base": "0.63.1",
+  "head": "qnx-0.63.1",
+  "base_sha": "3cc2d650bbba9420392af7ec78269399c5bdaf43",
+  "head_sha": "a6d643662da93efb0c99b0916b5d895073718ab8",
+  "ahead_by": 4,
+  "files_changed": 11
+ },
+ {
+  "name": "c-blosc",
+  "upstream": "Blosc/c-blosc",
+  "base": "v1.21.6",
+  "head": "qnx-v1.21.6-r0",
+  "base_sha": "616f4b7343a8479f7e71dd3d7025bd92c9a6bbd0",
+  "head_sha": "37d4b861e11ff00e9af1d81d2254ce8723aa0c8e",
+  "ahead_by": 2,
+  "files_changed": 3
+ },
+ {
+  "name": "sudo",
+  "upstream": "sudo-project/sudo",
+  "base": "v1.9.17p2",
+  "head": "qnx-v1.9.17p2",
+  "base_sha": "d1b48c651cec19fe37d1f0d3299d2283fb0f88e4",
+  "head_sha": "fa7ba6fa62b9cb56df598ecfc185bd2082570cb2",
+  "ahead_by": 1,
+  "files_changed": 15
+ },
+ {
+  "name": "libwebsockets",
+  "upstream": "warmcat/libwebsockets",
+  "base": "v4.5.8",
+  "head": "nnarayanamurthy-qnx-v4.5.8",
+  "base_sha": "fbb0baf6af9c4324f0f1591734c78b0089b599d4",
+  "head_sha": "0db6f1a571a903b49eccecd1e795893da2094ff0",
+  "ahead_by": 2,
+  "files_changed": 4
+ },
+ {
+  "name": "libffi",
+  "upstream": "libffi/libffi",
+  "base": "v3.8.0",
+  "head": "qnx-v3.8.0",
+  "base_sha": "12ffd1f9dc56fcea79d2f742f424301ae668d663",
+  "head_sha": "7204bc5febf6ce7ec83efee3efd37094426025b4",
+  "ahead_by": 1,
+  "files_changed": 3
+ },
+ {
+  "name": "labwc",
+  "upstream": "labwc/labwc",
+  "base": "0.20.2",
+  "head": "qnx-0.20.2",
+  "base_sha": "97f28877a343e062f3178d201f0248cd9c2610cf",
+  "head_sha": "5f4c032a3cd8652d3cef652ca83bb12d79d13570",
+  "ahead_by": 1,
+  "files_changed": 5
+ },
+ {
+  "name": "iperf3",
+  "upstream": "esnet/iperf",
+  "base": "3.7",
+  "head": "qnx-3.7",
+  "base_sha": "dfcea9f6a09ead01089a3c9d20c7032f2c0af2c1",
+  "head_sha": "a5416aebaff3851feca5cc8809b7a53372b8be92",
+  "ahead_by": 3,
+  "files_changed": 3
+ },
+ {
+  "name": "ode",
+  "upstream": "odedevs/ode",
+  "base": "0.16.2",
+  "head": "qnx-0.16.2",
+  "base_sha": "0b5080331d9551e5e6689ebe6eb899809b5ba392",
+  "head_sha": "84f61968e4621db3e7c98d1c42add101ffb24cd1",
+  "ahead_by": 1,
+  "files_changed": 2
+ },
+ {
+  "name": "gdal",
+  "upstream": "OSGeo/gdal",
+  "base": "v3.5.3",
+  "head": "qnx-v3.5.3",
+  "base_sha": "d85335fa1a39f723ac5fde83d22b0a616e8349b6",
+  "head_sha": "59488ef87223023e21b8036b762fb61b98e9cb44",
+  "ahead_by": 1,
+  "files_changed": 7
+ },
+ {
+  "name": "OpenSceneGraph",
+  "upstream": "openscenegraph/OpenSceneGraph",
+  "base": "OpenSceneGraph-3.6.5",
+  "head": "qnx-OpenSceneGraph-3.6.5",
+  "base_sha": "a827840baf0786d72e11ac16d5338a4ee25779db",
+  "head_sha": "71f961ace346f45c8750c36dc55cccf026ee3640",
+  "ahead_by": 3,
+  "files_changed": 8
+ },
+ {
+  "name": "dart",
+  "upstream": "dartsim/dart",
+  "base": "v6.20.2",
+  "head": "qnx-v6.20.2",
+  "base_sha": "2558a3de1466fb1ecbc7eb60e3e72ca66bfec612",
+  "head_sha": "f677217deadf0fb7002580553bd264ca91a6443b",
+  "ahead_by": 1,
+  "files_changed": 7
+ },
+ {
+  "name": "dhcpcd",
+  "upstream": "NetworkConfiguration/dhcpcd",
+  "base": "v10.2.4",
+  "head": "qnx-v10.2.4",
+  "base_sha": "93df2b254caf9639f9ffb66e0fe2b584eeba6220",
+  "head_sha": "e6140329a0b61c6be7a3e190052a1fa56d958262",
+  "ahead_by": 3,
+  "files_changed": 9
+ },
+ {
+  "name": "VulkanSceneGraph",
+  "upstream": "vsg-dev/VulkanSceneGraph",
+  "base": "v1.1.16",
+  "head": "qnx-v1.1.16",
+  "base_sha": "77839c704362d832c027cc878e5496a14972e83d",
+  "head_sha": "c97bf618a20eb9f4a7b26f64705544753ec6fdf3",
+  "ahead_by": 2,
+  "files_changed": 5
+ },
+ {
+  "name": "vsgExamples",
+  "upstream": "vsg-dev/vsgExamples",
+  "base": "v1.1.15",
+  "head": "qnx-v1.1.15",
+  "base_sha": "b71d37cb5a94079e9c48b946200fd9a14acdb7f6",
+  "head_sha": "4320ae173120afa86e8d3f614e2041c9129bb77c",
+  "ahead_by": 1,
+  "files_changed": 2
+ },
+ {
+  "name": "osg2vsg",
+  "upstream": "vsg-dev/osg2vsg",
+  "base": "v0.4.0",
+  "head": "qnx-v0.4.0",
+  "base_sha": "8494fc6cb25d8d74cc41a8737f77e8a639ea39fb",
+  "head_sha": "77abc2b2514c6998315ada0a80b2eda2c34b0086",
+  "ahead_by": 1,
+  "files_changed": 4
+ },
+ {
+  "name": "libarchive",
+  "upstream": "libarchive/libarchive",
+  "base": "v3.8.11",
+  "head": "qnx-v3.8.11",
+  "base_sha": "03036ffa409a2aa1c5bbad35be2202641a040fda",
+  "head_sha": "40c527e1e514ec6674331948ab6f1e764b944158",
+  "ahead_by": 3,
+  "files_changed": 5
+ },
+ {
+  "name": "SOEM",
+  "upstream": "OpenEtherCATsociety/SOEM",
+  "base": "v2.0.1",
+  "head": "qnx-2.0.1",
+  "base_sha": "49fc34923b973c17700592319159af22157350c9",
+  "head_sha": "05601714658a5f7430388c4978bb724db5592c7b",
+  "ahead_by": 2,
+  "files_changed": 7
+ },
+ {
+  "name": "patchelf",
+  "upstream": "NixOS/patchelf",
+  "base": "0.19.3",
+  "head": "qnx-0.19.3",
+  "base_sha": "2b4b49d36b62690860414dd127f567be4f1f3208",
+  "head_sha": "bc3f06b04403d5515c897fbb2323c6e284fd34ff",
+  "ahead_by": 7,
+  "files_changed": 20
+ },
+ {
+  "name": "libadwaita",
+  "upstream": "GNOME/libadwaita",
+  "base": "1.5.8",
+  "head": "qnx-1.5.8",
+  "base_sha": "e3bdcb04cf22d32472f22f223ed42f84600d2c4a",
+  "head_sha": "42501874a12621f347923dad4d133aa914ddc6de",
+  "ahead_by": 1,
+  "files_changed": 4
+ },
+ {
+  "name": "BLAKE3",
+  "upstream": "BLAKE3-team/BLAKE3",
+  "base": "1.8.9",
+  "head": "qnx-1.8.9",
+  "base_sha": "3d2992d47ca48a023da9f20dd458d1dadc3ab895",
+  "head_sha": "99ccfc2c60126acb0ea42bab093a735a9c94b4aa",
+  "ahead_by": 1,
+  "files_changed": 2
+ }
+]

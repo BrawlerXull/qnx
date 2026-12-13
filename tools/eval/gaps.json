@@ -1,0 +1,1115 @@
+{
+ "build_files_sha": "445c4026dfc3abe0b2314355bb974073829e0484",
+ "candidates": [
+  {
+   "id": "G01",
+   "group": "os",
+   "label": "Platform allow-list `#if` naming BSD/macOS/Solaris/AIX/Cygwin but not Linux-only, without QNX",
+   "ports": 24,
+   "port_names": [
+    "abseil-cpp",
+    "apk-tools",
+    "aws-c-io",
+    "azure-iot-sdk-c",
+    "btop",
+    "cpuinfo",
+    "cyclonedds",
+    "gdal",
+    "glog",
+    "gtsam",
+    "libarchive",
+    "libffi",
+    "libuv",
+    "libwebsockets",
+    "lldpd",
+    "mpitrampoline",
+    "opencv",
+    "pistache",
+    "restbed",
+    "sdl",
+    "sdl2-compat",
+    "v8",
+    "vulkanscenegraph",
+    "webrtc"
+   ],
+   "replacement": "added `|| defined(__QNX__)` (QNX takes the BSD/macOS path) or `&& !defined(__QNX__)` to an exclusion list",
+   "qnxport_rules_on_probe": [],
+   "examples": [
+    {
+     "port": "abseil-cpp",
+     "url": "https://github.com/qnx-ports/abseil-cpp/blob/c1aef379f25086bc25050c3741db95e55fd6dcb1/absl/time/clock_test.cc#L21"
+    },
+    {
+     "port": "apk-tools",
+     "url": "https://github.com/qnx-ports/apk-tools/blob/51c838fcb334a57ee65c43d8b162288079151078/src/io.c#L1287"
+    },
+    {
+     "port": "aws-c-io",
+     "url": "https://github.com/qnx-ports/build-files/blob/445c4026dfc3abe0b2314355bb974073829e0484/ports/aws-crt-cpp/patches/aws-c-io.patch#L46"
+    }
+   ]
+  },
+  {
+   "id": "G02",
+   "group": "os",
+   "label": "Linux allow-list `#if defined(__linux__) || ...` that QNX should join",
+   "ports": 12,
+   "port_names": [
+    "catch2",
+    "cpuinfo",
+    "dart",
+    "dhcpcd",
+    "glog",
+    "libffi",
+    "opencv",
+    "pistache",
+    "strongswan",
+    "vsomeip",
+    "webrtc",
+    "zenoh-pico"
+   ],
+   "replacement": "added `|| defined(__QNX__)` to the existing Linux branch",
+   "qnxport_rules_on_probe": [
+    "QP050"
+   ],
+   "examples": [
+    {
+     "port": "catch2",
+     "url": "https://github.com/qnx-ports/build-files/blob/445c4026dfc3abe0b2314355bb974073829e0484/conan/recipes/catch2/3.x.x/patches/catch2-3.6.0-qnx-fix.patch#L18"
+    },
+    {
+     "port": "cpuinfo",
+     "url": "https://github.com/qnx-ports/build-files/blob/445c4026dfc3abe0b2314355bb974073829e0484/ports/pytorch/patches/v2.3.1/cpuinfo.patch#L1948"
+    },
+    {
+     "port": "dart",
+     "url": "https://github.com/qnx-ports/dart/blob/f677217deadf0fb7002580553bd264ca91a6443b/dart/common/SharedLibrary.cpp#L38"
+    }
+   ]
+  },
+  {
+   "id": "G03",
+   "group": "c",
+   "label": "`struct timeval` / `gettimeofday()` without `#include <sys/time.h>`",
+   "ports": 7,
+   "port_names": [
+    "iperf3",
+    "libssh2",
+    "libusb",
+    "nghttp2",
+    "rtl-sdr",
+    "sscep",
+    "unbound"
+   ],
+   "replacement": "added `#include <sys/time.h>` (glibc pulls it in transitively, QNX does not)",
+   "qnxport_rules_on_probe": [],
+   "examples": [
+    {
+     "port": "iperf3",
+     "url": "https://github.com/qnx-ports/iperf3/blob/a5416aebaff3851feca5cc8809b7a53372b8be92/src/timer.h#L34"
+    },
+    {
+     "port": "libssh2",
+     "url": "https://github.com/qnx-ports/libssh2/blob/d46b6893399d5a09b4e6a53b0ba8cd1230299a76/example/direct_tcpip.c#L29"
+    },
+    {
+     "port": "libusb",
+     "url": "https://github.com/qnx-ports/libusb/blob/4a7f548b901470bd9bb602feeee02ace96c4f1b4/examples/dpfp_threaded.c#L34"
+    }
+   ]
+  },
+  {
+   "id": "G04",
+   "group": "c",
+   "label": "`select()` / `fd_set` without `#include <sys/select.h>`",
+   "ports": 2,
+   "port_names": [
+    "libssh2",
+    "picocom"
+   ],
+   "replacement": "added `#include <sys/select.h>`",
+   "qnxport_rules_on_probe": [],
+   "examples": [
+    {
+     "port": "libssh2",
+     "url": "https://github.com/qnx-ports/libssh2/blob/d46b6893399d5a09b4e6a53b0ba8cd1230299a76/example/ssh2_agent_forwarding.c#L33"
+    },
+    {
+     "port": "picocom",
+     "url": "https://github.com/qnx-ports/build-files/blob/445c4026dfc3abe0b2314355bb974073829e0484/ports/picocom/0001-qnx-compat.patch#L19"
+    }
+   ]
+  },
+  {
+   "id": "G05",
+   "group": "c",
+   "label": "Directory opened with `open()`/`openat()` without `O_DIRECTORY`, then used as a dirfd",
+   "ports": 6,
+   "port_names": [
+    "apk-tools",
+    "googletest",
+    "libarchive",
+    "openrc",
+    "sudo",
+    "webrtc"
+   ],
+   "replacement": "added `O_DIRECTORY` to the open flags (QNX needs it for a directory fd used with *at() calls)",
+   "qnxport_rules_on_probe": [],
+   "examples": [
+    {
+     "port": "apk-tools",
+     "url": "https://github.com/qnx-ports/apk-tools/blob/51c838fcb334a57ee65c43d8b162288079151078/src/context.c#L81"
+    },
+    {
+     "port": "googletest",
+     "url": "https://github.com/qnx-ports/googletest/blob/d32d2d47741ec30777fe475df1aa37ef92a441b9/googletest/src/gtest-death-test.cc#L1262"
+    },
+    {
+     "port": "libarchive",
+     "url": "https://github.com/qnx-ports/libarchive/blob/40c527e1e514ec6674331948ab6f1e764b944158/libarchive/archive_read_disk_posix.c#L2152"
+    }
+   ]
+  },
+  {
+   "id": "G06",
+   "group": "c",
+   "label": "`<pty.h>` / `<util.h>` / `<libutil.h>` for forkpty/openpty/login_tty/setlinebuf",
+   "ports": 6,
+   "port_names": [
+    "btop",
+    "dhcpcd",
+    "mosh",
+    "neovim",
+    "openrc",
+    "sudo"
+   ],
+   "replacement": "`#include <unix.h>` under `__QNX__`",
+   "qnxport_rules_on_probe": [],
+   "examples": [
+    {
+     "port": "btop",
+     "url": "https://github.com/qnx-ports/btop/blob/6aaf30bcdb6b7f0e156758bbdc40df9b11ab3a3e/src/btop_tools.cpp#L42"
+    },
+    {
+     "port": "dhcpcd",
+     "url": "https://github.com/qnx-ports/dhcpcd/blob/e6140329a0b61c6be7a3e190052a1fa56d958262/src/logerr.c#L43"
+    },
+    {
+     "port": "mosh",
+     "url": "https://github.com/qnx-ports/mosh/blob/5d4b3382cb7178bf66d81f38667b658e35129a0b/src/examples/parse.cc#L55"
+    }
+   ]
+  },
+  {
+   "id": "G07",
+   "group": "c",
+   "label": "`<endian.h>` / `<byteswap.h>` / `BYTE_ORDER` probing",
+   "ports": 3,
+   "port_names": [
+    "iperf3",
+    "numpy",
+    "webrtc"
+   ],
+   "replacement": "`<gulliver.h>` or `<net/netbyte.h>` (ENDIAN_* / htole32 etc.), or `<sys/param.h>` for BYTE_ORDER",
+   "qnxport_rules_on_probe": [],
+   "examples": [
+    {
+     "port": "iperf3",
+     "url": "https://github.com/qnx-ports/iperf3/blob/a5416aebaff3851feca5cc8809b7a53372b8be92/src/portable_endian.h#L70"
+    },
+    {
+     "port": "numpy",
+     "url": "https://github.com/qnx-ports/build-files/blob/445c4026dfc3abe0b2314355bb974073829e0484/ports/ros2/ros2-humble/modules/numpy_vendor/numpy.patch#L25"
+    },
+    {
+     "port": "webrtc",
+     "url": "https://github.com/qnx-ports/build-files/blob/445c4026dfc3abe0b2314355bb974073829e0484/ports/webrtc/patches/webrtc/0008-changes-for-QNX-in-rtc_base.patch#L289"
+    }
+   ]
+  },
+  {
+   "id": "G08",
+   "group": "c",
+   "label": "`<elf.h>` / `<link.h>` at the top level",
+   "ports": 4,
+   "port_names": [
+    "glog",
+    "patchelf",
+    "sudo",
+    "unbound"
+   ],
+   "replacement": "`<sys/elf.h>` / `<sys/link.h>`",
+   "qnxport_rules_on_probe": [],
+   "examples": [
+    {
+     "port": "glog",
+     "url": "https://github.com/qnx-ports/glog/blob/a527632506d63fac2eb835dfd742897cea0a056f/src/symbolize.cc#L119"
+    },
+    {
+     "port": "patchelf",
+     "url": "https://github.com/qnx-ports/patchelf/blob/bc3f06b04403d5515c897fbb2323c6e284fd34ff/tests/pad-to-page.c#L9"
+    },
+    {
+     "port": "sudo",
+     "url": "https://github.com/qnx-ports/sudo/blob/fa7ba6fa62b9cb56df598ecfc185bd2082570cb2/lib/util/getentropy.c#L70"
+    }
+   ]
+  },
+  {
+   "id": "G09",
+   "group": "c",
+   "label": "`SA_RESTART` relied on for automatic syscall restart",
+   "ports": 4,
+   "port_names": [
+    "asio",
+    "boost",
+    "lldpd",
+    "webrtc"
+   ],
+   "replacement": "dropped the flag on QNX and retried on EINTR in a loop",
+   "qnxport_rules_on_probe": [],
+   "examples": [
+    {
+     "port": "asio",
+     "url": "https://github.com/qnx-ports/build-files/blob/445c4026dfc3abe0b2314355bb974073829e0484/conan/recipes/asio/all/patches/asio-1.29.0-qnx-fix.patch#L25"
+    },
+    {
+     "port": "boost",
+     "url": "https://github.com/qnx-ports/build-files/blob/445c4026dfc3abe0b2314355bb974073829e0484/ports/boost/asio_1.82.0_qnx.patch#L9"
+    },
+    {
+     "port": "lldpd",
+     "url": "https://github.com/qnx-ports/lldpd/blob/0a25c86fb509e8c568e14e6fdf9858c625620ff2/src/daemon/privsep_fd.c#L83"
+    }
+   ]
+  },
+  {
+   "id": "G10",
+   "group": "c",
+   "label": "TCP keepalive tuning with `SOL_TCP` / `TCP_KEEPIDLE` / `TCP_KEEPINTVL` / `TCP_KEEPCNT`",
+   "ports": 3,
+   "port_names": [
+    "azure-iot-sdk-c",
+    "libwebsockets",
+    "webrtc"
+   ],
+   "replacement": "`IPPROTO_TCP` instead of `SOL_TCP`; QNX 7 needed TCP_KEEPALIVE / ENOSYS fallbacks, QNX 8 has TCP_KEEPIDLE",
+   "qnxport_rules_on_probe": [],
+   "examples": [
+    {
+     "port": "azure-iot-sdk-c",
+     "url": "https://github.com/qnx-ports/build-files/blob/445c4026dfc3abe0b2314355bb974073829e0484/ports/azure-iot-sdk-c/patches/c-utility.patch#L64"
+    },
+    {
+     "port": "libwebsockets",
+     "url": "https://github.com/qnx-ports/libwebsockets/blob/0db6f1a571a903b49eccecd1e795893da2094ff0/lib/plat/unix/private-lib-plat-unix.h#L136"
+    },
+    {
+     "port": "webrtc",
+     "url": "https://github.com/qnx-ports/build-files/blob/445c4026dfc3abe0b2314355bb974073829e0484/ports/webrtc/patches/webrtc/0010-exclusive-fix-for-SDP7.1-filter-out-undefined-TCP-fl.patch#L29"
+    }
+   ]
+  },
+  {
+   "id": "G11",
+   "group": "c",
+   "label": "Interface enumeration via `AF_PACKET`/`sockaddr_ll` (no `AF_LINK` path)",
+   "ports": 2,
+   "port_names": [
+    "lldpd",
+    "netifaces"
+   ],
+   "replacement": "BSD path: `<net/if_dl.h>`, `AF_LINK`, `struct sockaddr_dl`, `PF_ROUTE` sockets",
+   "qnxport_rules_on_probe": [
+    "QP027"
+   ],
+   "examples": [
+    {
+     "port": "lldpd",
+     "url": "https://github.com/qnx-ports/lldpd/blob/0a25c86fb509e8c568e14e6fdf9858c625620ff2/src/daemon/lldpd.c#L1931"
+    },
+    {
+     "port": "netifaces",
+     "url": "https://github.com/qnx-ports/build-files/blob/445c4026dfc3abe0b2314355bb974073829e0484/ports/ros2/ros2-humble/modules/netifaces_vendor/netifaces.patch#L9"
+    }
+   ]
+  },
+  {
+   "id": "G12",
+   "group": "c",
+   "label": "Peer credentials: `SO_PASSCRED` / `SCM_CREDENTIALS` / `struct ucred`",
+   "ports": 1,
+   "port_names": [
+    "vsomeip"
+   ],
+   "replacement": "`SCM_CREDS` with `struct sockcred` (BSD style), or skipped the credential check",
+   "qnxport_rules_on_probe": [],
+   "examples": [
+    {
+     "port": "vsomeip",
+     "url": "https://github.com/qnx-ports/vsomeip/blob/3e01c2b669c103e68419245a7a54d34359bb830a/implementation/endpoints/include/local_server_endpoint_impl_receive_op.hpp#L15"
+    }
+   ]
+  },
+  {
+   "id": "G13",
+   "group": "c",
+   "label": "Destination address of UDP packets via `IP_PKTINFO` / `struct in_pktinfo`",
+   "ports": 2,
+   "port_names": [
+    "strongswan",
+    "vsomeip"
+   ],
+   "replacement": "`IP_RECVDSTADDR` (BSD) on QNX 8",
+   "qnxport_rules_on_probe": [],
+   "examples": [
+    {
+     "port": "strongswan",
+     "url": "https://github.com/qnx-ports/strongswan/blob/de0ac3eb008577bea2aa081bbb545022daa03f4d/src/libcharon/plugins/socket_default/socket_default_socket.c#L53"
+    },
+    {
+     "port": "vsomeip",
+     "url": "https://github.com/qnx-ports/vsomeip/blob/3e01c2b669c103e68419245a7a54d34359bb830a/implementation/endpoints/include/udp_server_endpoint_impl_receive_op.hpp#L261"
+    }
+   ]
+  },
+  {
+   "id": "G14",
+   "group": "c",
+   "label": "`getaddrinfo()` hints `AI_V4MAPPED` / `AI_ADDRCONFIG`",
+   "ports": 3,
+   "port_names": [
+    "aws-c-io",
+    "sscep",
+    "webrtc"
+   ],
+   "replacement": "cleared `ai_flags` on QNX < 8 / io-pkt",
+   "qnxport_rules_on_probe": [],
+   "examples": [
+    {
+     "port": "aws-c-io",
+     "url": "https://github.com/qnx-ports/build-files/blob/445c4026dfc3abe0b2314355bb974073829e0484/ports/aws-crt-cpp/patches/aws-c-io.patch#L48"
+    },
+    {
+     "port": "sscep",
+     "url": "https://github.com/qnx-ports/sscep/blob/1a8ee339336275c29298ad096a984259d9ecbb2c/src/net.c#L275"
+    },
+    {
+     "port": "webrtc",
+     "url": "https://github.com/qnx-ports/build-files/blob/445c4026dfc3abe0b2314355bb974073829e0484/ports/webrtc/patches/webrtc/0009-exclusive-fix-for-SDP7.1-define-ARES_AI_ADDRCONFIG.patch#L20"
+    }
+   ]
+  },
+  {
+   "id": "G15",
+   "group": "c",
+   "label": "Real-time thread priority assumptions (`sched_get_priority_max`, fixed `sched_priority` values)",
+   "ports": 2,
+   "port_names": [
+    "sdl",
+    "webrtc"
+   ],
+   "replacement": "clamped priorities for QNX (1..255; io-snd rejects >= 49 for clients)",
+   "qnxport_rules_on_probe": null,
+   "examples": [
+    {
+     "port": "sdl",
+     "url": "https://github.com/qnx-ports/SDL/blob/fbf86b345f61533f045b3e0a2bf02a4ee4065e38/src/thread/pthread/SDL_systhread.c#L259"
+    },
+    {
+     "port": "webrtc",
+     "url": "https://github.com/qnx-ports/build-files/blob/445c4026dfc3abe0b2314355bb974073829e0484/ports/webrtc/patches/webrtc/0016-decrease-thread-priority.patch#L19"
+    }
+   ]
+  },
+  {
+   "id": "G16",
+   "group": "c",
+   "label": "`POLLRDHUP`",
+   "ports": 1,
+   "port_names": [
+    "libuv"
+   ],
+   "replacement": "defined to 0 on QNX",
+   "qnxport_rules_on_probe": [],
+   "examples": [
+    {
+     "port": "libuv",
+     "url": "https://github.com/qnx-ports/libuv/blob/f0b6e4b5dc26de68c60ff526faf9e8bbd20c79f6/src/unix/internal.h#L145"
+    }
+   ]
+  },
+  {
+   "id": "G17",
+   "group": "c",
+   "label": "`memrchr()` behind `_GNU_SOURCE`",
+   "ports": 1,
+   "port_names": [
+    "rcutils"
+   ],
+   "replacement": "`&& !defined(__QNX__)` to take the portable loop",
+   "qnxport_rules_on_probe": [],
+   "examples": [
+    {
+     "port": "rcutils",
+     "url": "https://github.com/qnx-ports/build-files/blob/445c4026dfc3abe0b2314355bb974073829e0484/ports/ros2/ros2-jazzy/qnx_patches/rcutils.patch#L11"
+    }
+   ]
+  },
+  {
+   "id": "G18",
+   "group": "c",
+   "label": "Process priority `setpriority()` / `getpriority()`",
+   "ports": 1,
+   "port_names": [
+    "libuv"
+   ],
+   "replacement": "return ENOSYS on QNX",
+   "qnxport_rules_on_probe": [],
+   "examples": [
+    {
+     "port": "libuv",
+     "url": "https://github.com/qnx-ports/libuv/blob/f0b6e4b5dc26de68c60ff526faf9e8bbd20c79f6/src/unix/core.c#L1615"
+    }
+   ]
+  },
+  {
+   "id": "G19",
+   "group": "c",
+   "label": "Macro / identifier names QNX headers already define (`min`, `max`, `_INT32`, `_UINT32`, `STATE_STOPPED`)",
+   "ports": 4,
+   "port_names": [
+    "qnnpack",
+    "strongswan",
+    "suitesparse",
+    "vsomeip"
+   ],
+   "replacement": "`#undef` after the QNX includes",
+   "qnxport_rules_on_probe": [],
+   "examples": [
+    {
+     "port": "qnnpack",
+     "url": "https://github.com/qnx-ports/build-files/blob/445c4026dfc3abe0b2314355bb974073829e0484/ports/pytorch/patches/QNNPACK.patch#L23"
+    },
+    {
+     "port": "strongswan",
+     "url": "https://github.com/qnx-ports/strongswan/blob/de0ac3eb008577bea2aa081bbb545022daa03f4d/src/libstrongswan/utils/utils/align.h#L29"
+    },
+    {
+     "port": "suitesparse",
+     "url": "https://github.com/qnx-ports/SuiteSparse/blob/61c287e938e84f15b891fd66875dfe8d77849ea7/LAGraph/experimental/algorithm/LAGr_EdgeBetweennessCentrality.c#L65"
+    }
+   ]
+  },
+  {
+   "id": "G20",
+   "group": "c",
+   "label": "C++17-removed constructs (`register`, `std::auto_ptr`, `std::ptr_fun`, `std::mem_fun_ref`)",
+   "ports": 1,
+   "port_names": [
+    "openscenegraph"
+   ],
+   "replacement": "dropped `register`, `std::unique_ptr`, lambdas, `std::mem_fn` (qcc in QNX 8 is GCC 12, C++17 by default)",
+   "qnxport_rules_on_probe": [],
+   "examples": [
+    {
+     "port": "openscenegraph",
+     "url": "https://github.com/qnx-ports/OpenSceneGraph/blob/71f961ace346f45c8750c36dc55cccf026ee3640/src/osgPlugins/cfg/ConfigLexer.cpp#L835"
+    }
+   ]
+  },
+  {
+   "id": "G21",
+   "group": "c",
+   "label": "Headers that glibc includes transitively (`<unistd.h>`, `<fcntl.h>`, `<netinet/in.h>`, `<sys/types.h>`, `<cstring>`, `<climits>`)",
+   "ports": 16,
+   "port_names": [
+    "amqp-cpp",
+    "boost",
+    "catch2",
+    "cpuinfo",
+    "dhcpcd",
+    "dlt-daemon",
+    "ggml",
+    "libusb",
+    "libuv",
+    "numpy",
+    "opencv",
+    "openscenegraph",
+    "pdfium",
+    "vsgexamples",
+    "webrtc",
+    "xtl"
+   ],
+   "replacement": "added the include explicitly",
+   "qnxport_rules_on_probe": null,
+   "examples": [
+    {
+     "port": "amqp-cpp",
+     "url": "https://github.com/qnx-ports/AMQP-CPP/blob/7a1ae88b3296345e8134047470e32b424ed607d7/src/linux_tcp/addressinfo.h#L16"
+    },
+    {
+     "port": "boost",
+     "url": "https://github.com/qnx-ports/build-files/blob/445c4026dfc3abe0b2314355bb974073829e0484/ports/boost/interprocess_1.78.0_qnx_7.1.patch#L10"
+    },
+    {
+     "port": "catch2",
+     "url": "https://github.com/qnx-ports/build-files/blob/445c4026dfc3abe0b2314355bb974073829e0484/conan/recipes/catch2/2.x.x/patches/catch2-2.13.10-qnx-fix.patch#L24"
+    }
+   ]
+  },
+  {
+   "id": "G22",
+   "group": "c",
+   "label": "Executable path from `/proc/self/exe`",
+   "ports": 5,
+   "port_names": [
+    "ggml",
+    "pdfium",
+    "sdl",
+    "webrtc",
+    "xtl"
+   ],
+   "replacement": "read `/proc/self/exefile` (a regular file) or call `_cmdname()`",
+   "qnxport_rules_on_probe": [
+    "QP040"
+   ],
+   "examples": [
+    {
+     "port": "ggml",
+     "url": "https://github.com/qnx-ports/ggml/blob/66165e04bdfd1dbe33a0085db0faf3282fdfcb13/src/ggml-backend-reg.cpp#L442"
+    },
+    {
+     "port": "pdfium",
+     "url": "https://github.com/qnx-ports/build-files/blob/445c4026dfc3abe0b2314355bb974073829e0484/ports/pdfium/patches/pdfium/0003-Implement-PathService-GetExecutableDir-for-QNX.patch#L34"
+    },
+    {
+     "port": "sdl",
+     "url": "https://github.com/qnx-ports/SDL/blob/fbf86b345f61533f045b3e0a2bf02a4ee4065e38/src/filesystem/unix/SDL_sysfilesystem.c#L215"
+    }
+   ]
+  },
+  {
+   "id": "G23",
+   "group": "c",
+   "label": "Thread id via `syscall(SYS_gettid)` / `pthread_getthreadid_np`",
+   "ports": 6,
+   "port_names": [
+    "glog",
+    "kineto",
+    "pdfium",
+    "sdl",
+    "v8",
+    "webrtc"
+   ],
+   "replacement": "`gettid()` from `<process.h>`",
+   "qnxport_rules_on_probe": [
+    "QP020"
+   ],
+   "examples": [
+    {
+     "port": "glog",
+     "url": "https://github.com/qnx-ports/glog/blob/a527632506d63fac2eb835dfd742897cea0a056f/src/signalhandler_unittest.cc#L59"
+    },
+    {
+     "port": "kineto",
+     "url": "https://github.com/qnx-ports/build-files/blob/445c4026dfc3abe0b2314355bb974073829e0484/ports/pytorch/patches/v1.13.0/kineto.patch#L10"
+    },
+    {
+     "port": "pdfium",
+     "url": "https://github.com/qnx-ports/build-files/blob/445c4026dfc3abe0b2314355bb974073829e0484/ports/pdfium/patches/pdfium/0004-Include-necessary-headers-for-QNX.patch#L19"
+    }
+   ]
+  },
+  {
+   "id": "G24",
+   "group": "c",
+   "label": "CPU count / topology from `/proc/cpuinfo`, `sysconf` or `get_nprocs`",
+   "ports": 7,
+   "port_names": [
+    "benchmark",
+    "cpuinfo",
+    "libuv",
+    "openblas",
+    "opencv",
+    "pdfium",
+    "webrtc"
+   ],
+   "replacement": "`_syspage_ptr->num_cpu`, `SYSPAGE_ENTRY(cpuinfo)`",
+   "qnxport_rules_on_probe": [],
+   "examples": [
+    {
+     "port": "benchmark",
+     "url": "https://github.com/qnx-ports/benchmark/blob/85c35154ee9e8272ec5c83ffe251601acbd4371e/src/sysinfo.cc#L774"
+    },
+    {
+     "port": "cpuinfo",
+     "url": "https://github.com/qnx-ports/build-files/blob/445c4026dfc3abe0b2314355bb974073829e0484/ports/pytorch/patches/v2.3.1/cpuinfo.patch#L112"
+    },
+    {
+     "port": "libuv",
+     "url": "https://github.com/qnx-ports/libuv/blob/f0b6e4b5dc26de68c60ff526faf9e8bbd20c79f6/src/unix/qnx.c#L160"
+    }
+   ]
+  },
+  {
+   "id": "G25",
+   "group": "c",
+   "label": "`getloadavg()` and load-average displays",
+   "ports": 1,
+   "port_names": [
+    "btop"
+   ],
+   "replacement": "feature flag, shown as unavailable on QNX",
+   "qnxport_rules_on_probe": [],
+   "examples": [
+    {
+     "port": "btop",
+     "url": "https://github.com/qnx-ports/btop/blob/6aaf30bcdb6b7f0e156758bbdc40df9b11ab3a3e/src/btop_draw.cpp#L909"
+    }
+   ]
+  },
+  {
+   "id": "G26",
+   "group": "c",
+   "label": "BSD/glibc `sig_t` typedef",
+   "ports": 1,
+   "port_names": [
+    "abseil-cpp"
+   ],
+   "replacement": "own typedef / AIX branch",
+   "qnxport_rules_on_probe": [],
+   "examples": [
+    {
+     "port": "abseil-cpp",
+     "url": "https://github.com/qnx-ports/abseil-cpp/blob/c1aef379f25086bc25050c3741db95e55fd6dcb1/absl/time/clock_test.cc#L21"
+    }
+   ]
+  },
+  {
+   "id": "G27",
+   "group": "c",
+   "label": "`CRTSCTS` hardware flow control",
+   "ports": 1,
+   "port_names": [
+    "picocom"
+   ],
+   "replacement": "`#define CRTSCTS 0`",
+   "qnxport_rules_on_probe": [],
+   "examples": [
+    {
+     "port": "picocom",
+     "url": "https://github.com/qnx-ports/build-files/blob/445c4026dfc3abe0b2314355bb974073829e0484/ports/picocom/0001-qnx-compat.patch#L40"
+    }
+   ]
+  },
+  {
+   "id": "G28",
+   "group": "c",
+   "label": "`O_BINARY` taken as a Windows marker",
+   "ports": 1,
+   "port_names": [
+    "gdal"
+   ],
+   "replacement": "`&& !defined(__QNX__)` (QNX defines O_BINARY)",
+   "qnxport_rules_on_probe": [],
+   "examples": [
+    {
+     "port": "gdal",
+     "url": "https://github.com/qnx-ports/gdal/blob/59488ef87223023e21b8036b762fb61b98e9cb44/frmts/gif/giflib/dgif_lib.c#L116"
+    }
+   ]
+  },
+  {
+   "id": "G29",
+   "group": "c",
+   "label": "Stack unwinding through `ucontext_t.uc_mcontext` register names",
+   "ports": 1,
+   "port_names": [
+    "abseil-cpp"
+   ],
+   "replacement": "QNX register layout or disabled",
+   "qnxport_rules_on_probe": null,
+   "examples": [
+    {
+     "port": "abseil-cpp",
+     "url": "https://github.com/qnx-ports/abseil-cpp/blob/c1aef379f25086bc25050c3741db95e55fd6dcb1/absl/debugging/internal/examine_stack.cc#L185"
+    }
+   ]
+  },
+  {
+   "id": "B01",
+   "group": "build",
+   "label": "`CMAKE_SYSTEM_NAME MATCHES \"^(Linux|Darwin|Android...)$\"` allow-lists without QNX",
+   "ports": 7,
+   "port_names": [
+    "cpuinfo",
+    "ggml",
+    "neovim",
+    "qnnpack",
+    "sdl2-compat",
+    "xnnpack",
+    "zenoh-pico"
+   ],
+   "replacement": "added `QNX` to the list",
+   "qnxport_rules_on_probe": [],
+   "examples": [
+    {
+     "port": "cpuinfo",
+     "url": "https://github.com/qnx-ports/build-files/blob/445c4026dfc3abe0b2314355bb974073829e0484/ports/pytorch/patches/v2.3.1/cpuinfo.patch#L9"
+    },
+    {
+     "port": "ggml",
+     "url": "https://github.com/qnx-ports/ggml/blob/66165e04bdfd1dbe33a0085db0faf3282fdfcb13/src/CMakeLists.txt#L404"
+    },
+    {
+     "port": "neovim",
+     "url": "https://github.com/qnx-ports/neovim/blob/a31806e899c149577ca17bfef7a874387f30d139/src/nvim/CMakeLists.txt#L148"
+    }
+   ]
+  },
+  {
+   "id": "B02",
+   "group": "build",
+   "label": "`-latomic` / `find_library(atomic)` required",
+   "ports": 1,
+   "port_names": [
+    "glib"
+   ],
+   "replacement": "made optional (`required: false`) or dropped: QNX has no libatomic",
+   "qnxport_rules_on_probe": [],
+   "examples": [
+    {
+     "port": "glib",
+     "url": "https://github.com/qnx-ports/build-files/blob/445c4026dfc3abe0b2314355bb974073829e0484/ports/glib/001-skip-detecting-latomic.patch#L9"
+    }
+   ]
+  },
+  {
+   "id": "B03",
+   "group": "build",
+   "label": "POSIX `regcomp()` used, `libregex` not linked",
+   "ports": 4,
+   "port_names": [
+    "benchmark",
+    "fast-cdr",
+    "googletest",
+    "metis"
+   ],
+   "replacement": "`target_link_libraries(... regex)` on QNX",
+   "qnxport_rules_on_probe": [],
+   "examples": [
+    {
+     "port": "benchmark",
+     "url": "https://github.com/qnx-ports/benchmark/blob/85c35154ee9e8272ec5c83ffe251601acbd4371e/test/CMakeLists.txt#L238"
+    },
+    {
+     "port": "fast-cdr",
+     "url": "https://github.com/qnx-ports/Fast-CDR/blob/80e4f7dbb7a79a8ccd9a79bc629bea8998fa2001/test/CMakeLists.txt#L26"
+    },
+    {
+     "port": "googletest",
+     "url": "https://github.com/qnx-ports/build-files/blob/445c4026dfc3abe0b2314355bb974073829e0484/ports/pytorch/patches/v2.3.1/googletest.patch#L37"
+    }
+   ]
+  },
+  {
+   "id": "B04",
+   "group": "build",
+   "label": "`-Werror` builds hitting GCC 12 warnings",
+   "ports": 9,
+   "port_names": [
+    "aws-crt-cpp",
+    "benchmark",
+    "fbgemm",
+    "foonathan_memory_vendor",
+    "googletest",
+    "tinyxml2_vendor",
+    "vsomeip",
+    "webrtc",
+    "zenoh-pico"
+   ],
+   "replacement": "added `-Wno-maybe-uninitialized`, `-Wno-stringop-overflow`, `-Wno-error=...` for QNX",
+   "qnxport_rules_on_probe": [],
+   "examples": [
+    {
+     "port": "aws-crt-cpp",
+     "url": "https://github.com/qnx-ports/aws-crt-cpp/blob/de9fccad86b959907103e5f710359d5e559e5e77/bin/elasticurl_cpp/CMakeLists.txt#L24"
+    },
+    {
+     "port": "benchmark",
+     "url": "https://github.com/qnx-ports/build-files/blob/445c4026dfc3abe0b2314355bb974073829e0484/ports/pytorch/patches/v2.3.1/benchmark.patch#L10"
+    },
+    {
+     "port": "fbgemm",
+     "url": "https://github.com/qnx-ports/build-files/blob/445c4026dfc3abe0b2314355bb974073829e0484/ports/pytorch/patches/fbgemm.patch#L12"
+    }
+   ]
+  },
+  {
+   "id": "B05",
+   "group": "build",
+   "label": "`check_include_file(sys/epoll.h)` / `HAVE_SYS_EPOLL_H` taken as Linux",
+   "ports": 2,
+   "port_names": [
+    "aws-c-io",
+    "mosquitto"
+   ],
+   "replacement": "`AND NOT QNX`, or an ionotify / qnx-ports epoll backend",
+   "qnxport_rules_on_probe": [],
+   "examples": [
+    {
+     "port": "aws-c-io",
+     "url": "https://github.com/qnx-ports/build-files/blob/445c4026dfc3abe0b2314355bb974073829e0484/ports/aws-crt-cpp/patches/aws-c-io.patch#L18"
+    },
+    {
+     "port": "mosquitto",
+     "url": "https://github.com/qnx-ports/mosquitto/blob/35aa903edcceedc2c8010c4c47c7a316a89c9725/src/CMakeLists.txt#L81"
+    }
+   ]
+  },
+  {
+   "id": "B06",
+   "group": "build",
+   "label": "`<filesystem>` needing `stdc++fs` / `c++fs`",
+   "ports": 3,
+   "port_names": [
+    "image_common",
+    "point_cloud_transport",
+    "rcl_logging"
+   ],
+   "replacement": "link `c++fs` on QNX 7.1 only",
+   "qnxport_rules_on_probe": [],
+   "examples": [
+    {
+     "port": "image_common",
+     "url": "https://github.com/qnx-ports/build-files/blob/445c4026dfc3abe0b2314355bb974073829e0484/ports/ros2/ros2-jazzy/qnx_patches/image_common.patch#L11"
+    },
+    {
+     "port": "point_cloud_transport",
+     "url": "https://github.com/qnx-ports/build-files/blob/445c4026dfc3abe0b2314355bb974073829e0484/ports/ros2/ros2-jazzy/qnx_patches/point_cloud_transport.patch#L11"
+    },
+    {
+     "port": "rcl_logging",
+     "url": "https://github.com/qnx-ports/build-files/blob/445c4026dfc3abe0b2314355bb974073829e0484/ports/ros2/ros2-jazzy/qnx_patches/rcl_logging.patch#L11"
+    }
+   ]
+  },
+  {
+   "id": "Q01",
+   "group": "qnx",
+   "label": "QNX version gates `__QNX__ >= 800` / `_NTO_VERSION`",
+   "ports": 16,
+   "port_names": [
+    "apk-tools",
+    "azure-iot-sdk-c",
+    "glog",
+    "googletest",
+    "libmetal",
+    "libuv",
+    "mimalloc",
+    "pdfium",
+    "rosbag2",
+    "s2n-tls",
+    "sscep",
+    "strongswan",
+    "v8",
+    "vsomeip",
+    "webrtc",
+    "zenoh-pico"
+   ],
+   "replacement": "",
+   "qnxport_rules_on_probe": null,
+   "examples": [
+    {
+     "port": "apk-tools",
+     "url": "https://github.com/qnx-ports/apk-tools/blob/51c838fcb334a57ee65c43d8b162288079151078/libfetch/common.c#L222"
+    },
+    {
+     "port": "azure-iot-sdk-c",
+     "url": "https://github.com/qnx-ports/build-files/blob/445c4026dfc3abe0b2314355bb974073829e0484/ports/azure-iot-sdk-c/patches/c-utility.patch#L62"
+    },
+    {
+     "port": "glog",
+     "url": "https://github.com/qnx-ports/glog/blob/a527632506d63fac2eb835dfd742897cea0a056f/src/logging_custom_prefix_unittest.cc#L1326"
+    }
+   ]
+  },
+  {
+   "id": "Q02",
+   "group": "qnx",
+   "label": "Screen graphics API (`screen_*`, `<screen/screen.h>`)",
+   "ports": 3,
+   "port_names": [
+    "sdl",
+    "vulkanscenegraph",
+    "webrtc"
+   ],
+   "replacement": "",
+   "qnxport_rules_on_probe": null,
+   "examples": [
+    {
+     "port": "sdl",
+     "url": "https://github.com/qnx-ports/SDL/blob/fbf86b345f61533f045b3e0a2bf02a4ee4065e38/src/video/SDL_egl.c#L33"
+    },
+    {
+     "port": "vulkanscenegraph",
+     "url": "https://github.com/qnx-ports/VulkanSceneGraph/blob/c97bf618a20eb9f4a7b26f64705544753ec6fdf3/include/vsg/platform/qnx/QNX_Window.h#L21"
+    },
+    {
+     "port": "webrtc",
+     "url": "https://github.com/qnx-ports/build-files/blob/445c4026dfc3abe0b2314355bb974073829e0484/ports/webrtc/patches/webrtc/0003-implement-QNX-peerconnection_client.patch#L19685"
+    }
+   ]
+  },
+  {
+   "id": "Q03",
+   "group": "qnx",
+   "label": "Neutrino IPC (`ChannelCreate`, `ConnectAttach`, pulses, `MsgSend`)",
+   "ports": 4,
+   "port_names": [
+    "boost",
+    "libmetal",
+    "libusb",
+    "vsomeip"
+   ],
+   "replacement": "",
+   "qnxport_rules_on_probe": null,
+   "examples": [
+    {
+     "port": "boost",
+     "url": "https://github.com/qnx-ports/build-files/blob/445c4026dfc3abe0b2314355bb974073829e0484/ports/boost/boost_1_74-ionotify.patch#L188"
+    },
+    {
+     "port": "libmetal",
+     "url": "https://github.com/qnx-ports/libmetal/blob/efa2978e07d330cf89af1e1eda1b2ca37c9179fa/lib/system/qnx/irq.c#L85"
+    },
+    {
+     "port": "libusb",
+     "url": "https://github.com/qnx-ports/libusb/blob/4a7f548b901470bd9bb602feeee02ace96c4f1b4/libusb/os/nto_qnx_usbfs.c#L82"
+    }
+   ]
+  },
+  {
+   "id": "Q04",
+   "group": "qnx",
+   "label": "`ionotify()` event backend",
+   "ports": 1,
+   "port_names": [
+    "boost"
+   ],
+   "replacement": "",
+   "qnxport_rules_on_probe": null,
+   "examples": [
+    {
+     "port": "boost",
+     "url": "https://github.com/qnx-ports/build-files/blob/445c4026dfc3abe0b2314355bb974073829e0484/ports/boost/boost_1_74-ionotify.patch#L8"
+    }
+   ]
+  },
+  {
+   "id": "Q05",
+   "group": "qnx",
+   "label": "QNX test skips / expectations (`#ifndef __QNX__` around tests)",
+   "ports": 12,
+   "port_names": [
+    "benchmark",
+    "dlt-daemon",
+    "fast-cdr",
+    "glog",
+    "gnutls",
+    "gtsam",
+    "libarchive",
+    "libuv",
+    "patchelf",
+    "strongswan",
+    "suitesparse",
+    "unbound"
+   ],
+   "replacement": "",
+   "qnxport_rules_on_probe": null,
+   "examples": [
+    {
+     "port": "benchmark",
+     "url": "https://github.com/qnx-ports/benchmark/blob/85c35154ee9e8272ec5c83ffe251601acbd4371e/test/reporter_output_test.cc#L18"
+    },
+    {
+     "port": "dlt-daemon",
+     "url": "https://github.com/qnx-ports/dlt-daemon/blob/4c0dfc686f81c9dc4d041dd19886ae518bf97b0d/src/tests/dlt-test-cpp-extension-v2.cpp#L123"
+    },
+    {
+     "port": "fast-cdr",
+     "url": "https://github.com/qnx-ports/build-files/blob/445c4026dfc3abe0b2314355bb974073829e0484/ports/ros2/ros2-humble/qnx_patches/fastcdr.patch#L34"
+    }
+   ]
+  },
+  {
+   "id": "Q06",
+   "group": "qnx",
+   "label": "`EOK`, `slog2`, `confstr(_CS_*)` and other Neutrino libc extras",
+   "ports": 8,
+   "port_names": [
+    "boost",
+    "btop",
+    "c-ares",
+    "catch2",
+    "htop",
+    "libmetal",
+    "libusb",
+    "webrtc"
+   ],
+   "replacement": "",
+   "qnxport_rules_on_probe": null,
+   "examples": [
+    {
+     "port": "boost",
+     "url": "https://github.com/qnx-ports/build-files/blob/445c4026dfc3abe0b2314355bb974073829e0484/ports/boost/boost_1_74-ionotify.patch#L536"
+    },
+    {
+     "port": "btop",
+     "url": "https://github.com/qnx-ports/btop/blob/6aaf30bcdb6b7f0e156758bbdc40df9b11ab3a3e/src/qnx/btop_collect.cpp#L869"
+    },
+    {
+     "port": "c-ares",
+     "url": "https://github.com/qnx-ports/c-ares/blob/341b3c9561d492c30ea4475e2800f08ac52170bf/src/lib/ares_init.c#L182"
+    }
+   ]
+  },
+  {
+   "id": "Q07",
+   "group": "qnx",
+   "label": "QNX target paths in builds (`QNX_TARGET`, `CPUVARDIR`, `/data/var/etc/ssl`)",
+   "ports": 12,
+   "port_names": [
+    "aws-c-io",
+    "benchmark",
+    "foonathan_memory_vendor",
+    "geometry2",
+    "gtsam",
+    "mosquitto",
+    "orocos_kdl_vendor",
+    "pdfium",
+    "rclpy",
+    "rosbag2",
+    "rosidl_python",
+    "webrtc"
+   ],
+   "replacement": "",
+   "qnxport_rules_on_probe": null,
+   "examples": [
+    {
+     "port": "aws-c-io",
+     "url": "https://github.com/qnx-ports/build-files/blob/445c4026dfc3abe0b2314355bb974073829e0484/ports/aws-crt-cpp/patches/aws-c-io.patch#L83"
+    },
+    {
+     "port": "benchmark",
+     "url": "https://github.com/qnx-ports/benchmark/blob/85c35154ee9e8272ec5c83ffe251601acbd4371e/qnx/build/common.mk#L15"
+    },
+    {
+     "port": "foonathan_memory_vendor",
+     "url": "https://github.com/qnx-ports/build-files/blob/445c4026dfc3abe0b2314355bb974073829e0484/ports/ros2/ros2-humble/qnx_patches/foonathan_memory_vendor.patch#L52"
+    }
+   ]
+  }
+ ]
+}

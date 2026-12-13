@@ -1,0 +1,258 @@
+{
+ "QP001": [
+  {
+   "port": "unbound",
+   "url": "https://github.com/qnx-ports/unbound/blob/e120a59ab72faab731ee22d3d28941557ef14665/compat/getentropy_linux.c#L68",
+   "what": "put under a QNX guard `#include <linux/` in compat/getentropy_linux.c",
+   "evidence": "pattern"
+  }
+ ],
+ "QP007": [
+  {
+   "port": "unbound",
+   "url": "https://github.com/qnx-ports/unbound/blob/e120a59ab72faab731ee22d3d28941557ef14665/compat/getentropy_linux.c#L73",
+   "what": "put under a QNX guard `sys/vfs.h` in compat/getentropy_linux.c",
+   "evidence": "pattern"
+  }
+ ],
+ "QP009": [
+  {
+   "port": "g3log",
+   "url": "https://github.com/qnx-ports/g3log/blob/456fcc94ba8e7fe0ccba3f326562af71867b3fb1/src/crashhandler_unix.cpp#L20",
+   "what": "put under a QNX guard `execinfo.h` in src/crashhandler_unix.cpp (qnxport: <execinfo.h> (glibc backtrace) does not exist)",
+   "evidence": "qnxport"
+  }
+ ],
+ "QP018": [
+  {
+   "port": "apk-tools",
+   "url": "https://github.com/qnx-ports/apk-tools/blob/51c838fcb334a57ee65c43d8b162288079151078/portability/sys/random.h#L2",
+   "what": "put under a QNX guard `sys/random.h` in portability/sys/random.h (qnxport: <sys/random.h> does not exist)",
+   "evidence": "qnxport"
+  }
+ ],
+ "QP020": [
+  {
+   "port": "v8",
+   "url": "https://github.com/qnx-ports/build-files/blob/445c4026dfc3abe0b2314355bb974073829e0484/ports/pdfium/patches/v8/0001-Changes-for-QNX.patch#L83",
+   "what": "put under a QNX guard `sys/syscall.h` in src/base/platform/platform-posix.cc (qnxport: syscall() does not exist on QNX)",
+   "evidence": "qnxport"
+  },
+  {
+   "port": "kineto",
+   "url": "https://github.com/qnx-ports/build-files/blob/445c4026dfc3abe0b2314355bb974073829e0484/ports/pytorch/patches/v1.13.0/kineto.patch#L12",
+   "what": "put under a QNX guard `sys/syscall.h` in libkineto/src/ThreadUtil.cpp (qnxport: syscall() does not exist on QNX)",
+   "evidence": "qnxport"
+  },
+  {
+   "port": "unbound",
+   "url": "https://github.com/qnx-ports/unbound/blob/e120a59ab72faab731ee22d3d28941557ef14665/compat/getentropy_linux.c#L287",
+   "what": "put under a QNX guard `SYS__sysctl` in compat/getentropy_linux.c",
+   "evidence": "pattern"
+  }
+ ],
+ "QP043": [
+  {
+   "port": "webrtc",
+   "url": "https://github.com/qnx-ports/build-files/blob/445c4026dfc3abe0b2314355bb974073829e0484/ports/webrtc/patches/third_party_perfetto/0001-changes-in-perfetto-for-QNX.patch#L78",
+   "what": "added `CLOCK_MONOTONIC_RAW` in include/perfetto/base/time.h",
+   "evidence": "pattern"
+  }
+ ],
+ "QP047": [
+  {
+   "port": "webrtc",
+   "url": "https://github.com/qnx-ports/build-files/blob/445c4026dfc3abe0b2314355bb974073829e0484/ports/webrtc/patches/third_party_perfetto/0001-changes-in-perfetto-for-QNX.patch#L101",
+   "what": "put under a QNX guard `d_type` in src/base/file_utils.cc (qnxport: struct dirent has no d_type on QNX)",
+   "evidence": "qnxport"
+  },
+  {
+   "port": "gdal",
+   "url": "https://github.com/qnx-ports/gdal/blob/59488ef87223023e21b8036b762fb61b98e9cb44/port/cpl_vsil_unix_stdio_64.cpp#L1027",
+   "what": "put under a QNX guard `d_type` in port/cpl_vsil_unix_stdio_64.cpp (qnxport: struct dirent has no d_type on QNX)",
+   "evidence": "qnxport"
+  }
+ ],
+ "QP040": [
+  {
+   "port": "webrtc",
+   "url": "https://github.com/qnx-ports/build-files/blob/445c4026dfc3abe0b2314355bb974073829e0484/ports/webrtc/patches/webrtc2/0005-QNX-LOCAL-PATCH-implement-ProjectRootPath-for-QNX.patch#L39",
+   "what": "put under a QNX guard `\"/proc/self/exe\"` in test/testsupport/file_utils_override.cc (qnxport: Linux /proc layout)",
+   "evidence": "qnxport"
+  }
+ ],
+ "QP049": [
+  {
+   "port": "libuv",
+   "url": "https://github.com/qnx-ports/libuv/blob/f0b6e4b5dc26de68c60ff526faf9e8bbd20c79f6/test/test-udp-multicast-join.c#L147",
+   "what": "added `QNX_IOPKT` in test/test-udp-multicast-join.c",
+   "evidence": "pattern"
+  }
+ ],
+ "QP050": [
+  {
+   "port": "cpuinfo",
+   "url": "https://github.com/qnx-ports/build-files/blob/445c4026dfc3abe0b2314355bb974073829e0484/ports/pytorch/patches/v2.3.1/cpuinfo.patch#L1948",
+   "what": "changed `#elif defined(__linux__)` in src/init.c (qnxport: Linux-only branch without a QNX branch (compiled out on QNX))",
+   "evidence": "qnxport"
+  },
+  {
+   "port": "opencv",
+   "url": "https://github.com/qnx-ports/build-files/blob/445c4026dfc3abe0b2314355bb974073829e0484/ports/ros2/ros2-humble/modules/opencv_vendor/opencv.patch#L61",
+   "what": "changed `#if defined(__linux__) || defined(__FreeBSD__)` in modules/core/src/opencl/runtime/opencl_core.cpp (qnxport: Linux-only branch without a QNX branch (compiled out on QNX))",
+   "evidence": "qnxport"
+  },
+  {
+   "port": "vsomeip",
+   "url": "https://github.com/qnx-ports/vsomeip/blob/3e01c2b669c103e68419245a7a54d34359bb830a/implementation/endpoints/include/local_server_endpoint_impl_receive_op.hpp#L69",
+   "what": "changed `#if defined(__linux__)` in implementation/endpoints/include/local_server_endpoint_impl_receive_op.hpp (qnxport: Linux-only branch without a QNX branch (compiled out on QNX))",
+   "evidence": "qnxport"
+  }
+ ],
+ "QP051": [
+  {
+   "port": "webrtc",
+   "url": "https://github.com/qnx-ports/build-files/blob/445c4026dfc3abe0b2314355bb974073829e0484/ports/webrtc/patches/webrtc/0017-make-is-snd-and-io-audio-share-the-same-LateBindingS.patch#L79",
+   "what": "changed `#error` in modules/audio_device/qnx/latebindingsymboltable_snd_qnx.cc",
+   "evidence": "pattern"
+  }
+ ],
+ "QP044": [
+  {
+   "port": "webrtc",
+   "url": "https://github.com/qnx-ports/build-files/blob/445c4026dfc3abe0b2314355bb974073829e0484/ports/webrtc/patches/webrtc2/0006-QNX-LOCAL-PATCH-include-ifaddrs.h-for-QNX.patch#L20",
+   "what": "added `sys/socket.h` in rtc_base/net_test_helpers.cc",
+   "evidence": "pattern"
+  },
+  {
+   "port": "btop",
+   "url": "https://github.com/qnx-ports/btop/blob/6aaf30bcdb6b7f0e156758bbdc40df9b11ab3a3e/src/qnx/btop_collect.cpp#L40",
+   "what": "added `sys/socket.h` in src/qnx/btop_collect.cpp",
+   "evidence": "pattern"
+  },
+  {
+   "port": "soem",
+   "url": "https://github.com/qnx-ports/SOEM/blob/05601714658a5f7430388c4978bb724db5592c7b/oshw/qnx/oshw.c#L9",
+   "what": "added `sys/socket.h` in oshw/qnx/oshw.c",
+   "evidence": "pattern"
+  }
+ ],
+ "QP060": [
+  {
+   "port": "up-transport-zenoh-cpp",
+   "url": "https://github.com/qnx-ports/build-files/blob/445c4026dfc3abe0b2314355bb974073829e0484/conan/recipes/up-transport-zenoh-cpp/release/patches/up-transport-zenoh-cpp-1.0.0-rc3-qnx.patch#L122",
+   "what": "added `socket` in test/CMakeLists.txt",
+   "evidence": "pattern"
+  },
+  {
+   "port": "fast-dds",
+   "url": "https://github.com/qnx-ports/build-files/blob/445c4026dfc3abe0b2314355bb974073829e0484/ports/ros2/ros2-humble/qnx_patches/fastrtps.patch#L23",
+   "what": "added `socket` in CMakeLists.txt",
+   "evidence": "pattern"
+  },
+  {
+   "port": "webrtc",
+   "url": "https://github.com/qnx-ports/build-files/blob/445c4026dfc3abe0b2314355bb974073829e0484/ports/webrtc/patches/webrtc/0003-implement-QNX-peerconnection_client.patch#L79",
+   "what": "added `socket` in examples/BUILD.gn",
+   "evidence": "pattern"
+  }
+ ],
+ "QP061": [
+  {
+   "port": "up-cpp",
+   "url": "https://github.com/qnx-ports/build-files/blob/445c4026dfc3abe0b2314355bb974073829e0484/conan/recipes/up-cpp/release/patches/up-cpp-1.0.0-rc0.patch#L9",
+   "what": "changed `pthread` in test/CMakeLists.txt",
+   "evidence": "pattern"
+  },
+  {
+   "port": "up-transport-zenoh-cpp",
+   "url": "https://github.com/qnx-ports/build-files/blob/445c4026dfc3abe0b2314355bb974073829e0484/conan/recipes/up-transport-zenoh-cpp/release/patches/up-transport-zenoh-cpp-1.0.0-rc3-qnx.patch#L119",
+   "what": "changed `pthread` in test/CMakeLists.txt",
+   "evidence": "pattern"
+  },
+  {
+   "port": "fast-dds",
+   "url": "https://github.com/qnx-ports/build-files/blob/445c4026dfc3abe0b2314355bb974073829e0484/ports/ros2/ros2-humble/qnx_patches/fastrtps.patch#L57",
+   "what": "changed `pthread` in cmake/modules/FindThreads.cmake",
+   "evidence": "pattern"
+  }
+ ],
+ "QP062": [
+  {
+   "port": "restbed",
+   "url": "https://github.com/qnx-ports/build-files/blob/445c4026dfc3abe0b2314355bb974073829e0484/conan/recipes/restbed/all/patches/restbed-4.8-qnx-fix.patch#L9",
+   "what": "changed `UNIX AND NOT APPLE` in CMakeLists.txt",
+   "evidence": "pattern"
+  },
+  {
+   "port": "aws-c-common",
+   "url": "https://github.com/qnx-ports/build-files/blob/445c4026dfc3abe0b2314355bb974073829e0484/ports/aws-crt-cpp/patches/aws-c-common.patch#L18",
+   "what": "changed `UNIX AND NOT APPLE` in CMakeLists.txt",
+   "evidence": "pattern"
+  },
+  {
+   "port": "rmw",
+   "url": "https://github.com/qnx-ports/build-files/blob/445c4026dfc3abe0b2314355bb974073829e0484/ports/ros2/ros2-humble/qnx_patches/rmw.patch#L24",
+   "what": "changed `UNIX AND NOT APPLE` in rmw/test/CMakeLists.txt",
+   "evidence": "pattern"
+  }
+ ],
+ "QP064": [
+  {
+   "port": "rapidjson",
+   "url": "https://github.com/qnx-ports/rapidjson/blob/6c152429fedd7e1701ec23efcea20fd607bce065/CMakeLists.txt#L53",
+   "what": "changed `-march=native` in CMakeLists.txt",
+   "evidence": "pattern"
+  }
+ ],
+ "QP065": [
+  {
+   "port": "fast-dds",
+   "url": "https://github.com/qnx-ports/build-files/blob/445c4026dfc3abe0b2314355bb974073829e0484/ports/ros2/ros2-humble/qnx_patches/fastrtps.patch#L25",
+   "what": "added `fsnotify` in CMakeLists.txt",
+   "evidence": "pattern"
+  }
+ ],
+ "QP083": [
+  {
+   "port": "gklib",
+   "url": "https://github.com/qnx-ports/build-files/blob/445c4026dfc3abe0b2314355bb974073829e0484/ports/METIS/patches/GKlib.patch#L48",
+   "what": "put under a QNX guard `_XOPEN_SOURCE` in string.c (qnxport: _XOPEN_SOURCE value QNX does not accept)",
+   "evidence": "qnxport"
+  },
+  {
+   "port": "azure-iot-sdk-c",
+   "url": "https://github.com/qnx-ports/build-files/blob/445c4026dfc3abe0b2314355bb974073829e0484/ports/azure-iot-sdk-c/patches/c-utility.patch#L151",
+   "what": "changed `_XOPEN_SOURCE=5` in configs/azure_iot_build_rules.cmake",
+   "evidence": "pattern"
+  }
+ ],
+ "QP087": [
+  {
+   "port": "s2n-tls",
+   "url": "https://github.com/qnx-ports/build-files/blob/445c4026dfc3abe0b2314355bb974073829e0484/ports/aws-crt-cpp/patches/s2n.patch#L23",
+   "what": "added `#define MIN(` in crypto/s2n_drbg.c",
+   "evidence": "pattern"
+  }
+ ],
+ "QP090": [
+  {
+   "port": "gklib",
+   "url": "https://github.com/qnx-ports/build-files/blob/445c4026dfc3abe0b2314355bb974073829e0484/ports/METIS/patches/GKlib.patch#L48",
+   "what": "put under a QNX guard `#define _XOPEN_SOURCE` in string.c (qnxport: Strict feature macro hides QNX extensions)",
+   "evidence": "qnxport"
+  },
+  {
+   "port": "glog",
+   "url": "https://github.com/qnx-ports/glog/blob/a527632506d63fac2eb835dfd742897cea0a056f/CMakeLists.txt#L199",
+   "what": "put under a QNX guard `#define _XOPEN_SOURCE` in CMakeLists.txt (qnxport: Strict feature macro hides QNX extensions)",
+   "evidence": "qnxport"
+  },
+  {
+   "port": "azure-iot-sdk-c",
+   "url": "https://github.com/qnx-ports/build-files/blob/445c4026dfc3abe0b2314355bb974073829e0484/ports/azure-iot-sdk-c/patches/c-utility.patch#L151",
+   "what": "changed `_POSIX_C_SOURCE` in configs/azure_iot_build_rules.cmake",
+   "evidence": "pattern"
+  }
+ ]
+}

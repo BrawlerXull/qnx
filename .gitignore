@@ -8,3 +8,5 @@ native/build/
 vscode/dist/
 .qnx-target/
 .vscode-test/
+tools/eval/cache/
+tools/eval/__pycache__/
