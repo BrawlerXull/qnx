@@ -230,6 +230,32 @@ test('lsp: diagnostics as you type and the engine fixes as quick fixes', async (
   assert.strictEqual(await new Promise(r => p.on('exit', r)), 0);
 });
 
+test('init --qnx-ports: a recipe in the qnx-ports/build-files layout, with the flags the scan found', () => {
+  const fs = require('fs'), os = require('os');
+  const d = fs.mkdtempSync(path.join(os.tmpdir(), 'qp-'));
+  const src = path.join(d, 'netd'), out = path.join(d, 'recipe');
+  fs.mkdirSync(src);
+  fs.writeFileSync(path.join(src, 'CMakeLists.txt'), 'project(netd C)\nfind_package(ZLIB)\nadd_executable(netd main.c)\n');
+  fs.writeFileSync(path.join(src, 'main.c'), '#define _XOPEN_SOURCE 700\n#include <sys/socket.h>\nint main(void){return socket(0,0,0);}\n');
+  execFileSync(BIN, ['init', src, '--qnx-ports=' + out]);
+  const files = ['Makefile', 'common.mk', 'nto-aarch64-le/Makefile', 'nto-x86_64-o/Makefile', 'qnx.nto.toolchain.cmake', 'README.md'];
+  for (const f of files) assert.ok(fs.existsSync(path.join(out, f)), f);
+  const mk = fs.readFileSync(path.join(out, 'common.mk'), 'utf8');
+  assert.match(mk, /^NAME=netd$/m);
+  assert.match(mk, /CFLAGS \+= \$\(FLAGS\) -D_QNX_SOURCE/);
+  assert.match(mk, /LDFLAGS \+= -Wl,--build-id=md5 -lsocket/);
+  assert.match(mk, /cmake \$\(CMAKE_ARGS\) \$\(QNX_PROJECT_ROOT\)/);
+  const readme = fs.readFileSync(path.join(out, 'README.md'), 'utf8');
+  assert.match(readme, /make -C build-files\/ports\/zlib install/);
+  assert.match(readme, /no `install\(\)` rules/);
+  assert.ok(!fs.existsSync(path.join(src, '.qnxport.json')), 'the project itself is left alone');
+  // an edited file (marker removed) is kept; generated ones are refreshed
+  fs.writeFileSync(path.join(out, 'common.mk'), 'mine\n');
+  execFileSync(BIN, ['init', src, '--qnx-ports=' + out]);
+  assert.strictEqual(fs.readFileSync(path.join(out, 'common.mk'), 'utf8'), 'mine\n');
+  fs.rmSync(d, { recursive: true });
+});
+
 test('.qnxportignore excludes paths', () => {
   const fs = require('fs'), os = require('os');
   const d = fs.mkdtempSync(path.join(os.tmpdir(), 'qp-'));

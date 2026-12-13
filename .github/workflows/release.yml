@@ -1,0 +1,70 @@
+name: Release
+# Push a tag like v0.3.0: builds qnxport for Linux and macOS, the VS Code extension and the WebAssembly engine,
+# and attaches them to a GitHub release. install.sh downloads from the latest release.
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  cli:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-24.04, name: linux-x86_64, ldflags: "-static -s" }
+          - { os: ubuntu-24.04-arm, name: linux-aarch64, ldflags: "-static -s" }
+          - { os: macos-14, name: macos-arm64, ldflags: "" }
+          - { os: macos-13, name: macos-x86_64, ldflags: "" }
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: make -C native LDFLAGS="${{ matrix.ldflags }}"
+      - run: native/build/qnxport --version && native/build/qnxport scan test/fixtures/linuxy --format=json > /dev/null || [ $? -eq 1 ]
+      - run: |
+          mkdir -p dist/qnxport
+          cp native/build/qnxport README.md LICENSE dist/qnxport/
+          tar -C dist -czf qnxport-${{ matrix.name }}.tar.gz qnxport
+          shasum -a 256 qnxport-${{ matrix.name }}.tar.gz > qnxport-${{ matrix.name }}.tar.gz.sha256
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cli-${{ matrix.name }}
+          path: qnxport-${{ matrix.name }}.tar.gz*
+
+  extension:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: mymindstorm/setup-emsdk@v14
+      - run: cd native && bash scripts/build-wasm.sh
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: cd vscode && npm ci && npm run build && npx vsce package --no-dependencies -o ../qnxport-vscode.vsix
+      - run: cp native/build/qnxport-wasm.js qnxport-wasm.js
+      - uses: actions/upload-artifact@v4
+        with:
+          name: extension
+          path: |
+            qnxport-vscode.vsix
+            qnxport-wasm.js
+
+  release:
+    needs: [cli, extension]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: assets
+          merge-multiple: true
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_type == 'tag' && github.ref_name || format('nightly-{0}', github.run_number) }}
+        run: |
+          ls -la assets
+          gh release create "$TAG" assets/* --title "qnxport $TAG" --generate-notes \
+            $([ "${{ github.ref_type }}" = tag ] || echo --prerelease)

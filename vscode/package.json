@@ -2,7 +2,7 @@
   "name": "qnxport-vscode",
   "displayName": "qnxport — Port to QNX 8.0",
   "description": "Find code that will not build on QNX 8.0 — as you type — and build & run on a QNX target. Powered by a C++ engine compiled to WebAssembly.",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "publisher": "qnxport",
   "license": "Apache-2.0",
   "engines": {

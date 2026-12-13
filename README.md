@@ -45,6 +45,7 @@ qnxport finds all of these in one pass, tells you the QNX replacement with a lin
 | **GitHub Action** | `uses: BrawlerXull/qnx@main`: SARIF into code scanning, a job summary, and a severity gate |
 | **Any other editor** | `qnxport lsp`: a Language Server for Neovim, Helix, Emacs, Sublime Text, Kate and CLion ([setup](docs/EDITORS.md)) |
 | **Already ported?** | `scan` and `report` name the dependencies (and the project itself) that already have a QNX recipe in [qnx-ports/build-files](https://github.com/qnx-ports/build-files), so you reuse them instead of porting them again |
+| **Upstream-ready recipes** | `qnxport init --qnx-ports` writes a build recipe in the [qnx-ports/build-files](https://github.com/qnx-ports/build-files) layout (recursive make, both architectures, the flags the scan found), so a finished port builds like QNX's own and can be contributed there |
 | **MCP server** | `qnxport mcp`: 11 tools so Claude Code, Cursor and other agents can scan, fix, build and run on QNX |
 | **QNX target** | `qnxport target up` builds a QNX 8.0 image with `mkqnximage` and boots it in QEMU; deploy and run work with no further setup |
 | **Playground** | [`docs/playground/`](docs/playground/index.html): paste C/C++ in a browser and see QNX findings and apply fixes, with the WebAssembly engine running locally in the page |
@@ -86,6 +87,15 @@ That is 300–490 MiB/s with 54 MB peak RSS on systemd. The errors in curl and n
 
 ## Quick start
 
+Prebuilt binaries (Linux x86_64/aarch64, static; macOS arm64/x86_64) and the VS Code extension are on the
+[releases page](https://github.com/BrawlerXull/qnx/releases). Install the latest into `~/.local/bin`:
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/BrawlerXull/qnx/main/install.sh | sh
+```
+
+Or build from source:
+
 ```sh
 git clone https://github.com/BrawlerXull/qnx && cd qnx
 make -C native                       # → native/build/qnxport (needs a C++17 compiler)
@@ -99,6 +109,7 @@ To build and run on QNX you need the QNX SDP 8.0 (a free non-commercial licence 
 scripts/setup-sdp.sh                 # one time: builds the image, installs SDP 8.0 into a volume (asks for your myQNX login)
 native/build/qnxport doctor          # checks Docker, the SDP, qcc and the target
 native/build/qnxport init  myproj --arch=aarch64le   # .qnxport.json + CMake toolchain / Meson cross file
+native/build/qnxport init  myproj --qnx-ports        # or: a qnx-ports/build-files recipe in myproj/qnx/ports/<name>
 native/build/qnxport build myproj
 native/build/qnxport target image && native/build/qnxport target up
 native/build/qnxport run   myproj    # set "artifacts" and "run" in .qnxport.json
@@ -110,8 +121,8 @@ The step-by-step tutorial is [docs/CODELAB.md](docs/CODELAB.md): it takes a smal
 
 ```sh
 make -C native wasm                  # WebAssembly engine (uses the emscripten Docker image)
-cd vscode && npm install && npm run package   # → qnxport-vscode-0.2.0.vsix
-code --install-extension qnxport-vscode-0.2.0.vsix
+cd vscode && npm install && npm run package   # → qnxport-vscode-0.3.0.vsix
+code --install-extension qnxport-vscode-0.3.0.vsix
 ```
 
 Diagnostics appear as you type in C/C++ files. Compiled-out code is faded. Quick fixes apply the engine's exact edits, add an `#elif defined(__QNX__)` branch, or open the QNX docs. *qnxport: Scan Workspace* uses the CLI when it is installed (adding the build-file rules) and falls back to WebAssembly.

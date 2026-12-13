@@ -20,6 +20,7 @@
 #include <vector>
 
 #include "lsp.hpp"
+#include "recipe.hpp"
 #include "mcp.hpp"
 #include "output.hpp"
 #include "scanner.hpp"
@@ -49,6 +50,7 @@ ANALYSIS
 
 BUILD & RUN
   init [path]       Write .qnxport.json and qnx/ toolchain files   --arch=aarch64le|x86_64
+                      --qnx-ports[=<dir>] [--name=<n>]   a recipe in qnx-ports/build-files layout
   build [path]      Cross-compile with the QNX SDP (Docker on macOS, or a local SDP)
   deploy [path]     Copy "artifacts" to the QNX target over SSH
   run [path]        build + deploy + run "run" on the target
@@ -265,6 +267,19 @@ int cmdRules(const Args& a) {
 // ------------------------------------------------------------------ build & run
 int cmdInit(const Args& a) {
   const fs::path root(a.path);
+  if (a.has("qnx-ports")) {  // a recipe in the qnx-ports/build-files layout
+    const fs::path abs = fs::absolute(root).lexically_normal();
+    std::string name = a.get("name");
+    if (name.empty()) name = (abs.has_filename() ? abs.filename() : abs.parent_path().filename()).string();
+    std::string out = a.get("qnx-ports");
+    if (out.empty() || out == "true") out = (root / "qnx" / "ports" / name).string();
+    const ProjectScan scan = scanProject(a.path);
+    const auto files = writeQnxPortsRecipe(name, scan.buildSystem, scan, out);
+    std::printf("qnx-ports recipe for %s (%s) in %s:\n", name.c_str(), scan.buildSystem.c_str(), out.c_str());
+    for (const auto& f : files) std::printf("  %s\n", f.c_str());
+    std::printf("build: source qnxsdp-env.sh && QNX_PROJECT_ROOT=%s make -C %s install\n", fs::absolute(root).lexically_normal().c_str(), out.c_str());
+    return 0;
+  }
   Config c = loadConfig(a.path);
   if (a.has("arch")) {
     if (!validArch(a.get("arch"))) { std::fprintf(stderr, "qnxport: --arch must be aarch64le or x86_64\n"); return 2; }
@@ -597,6 +612,10 @@ int main(int argc, char** argv) {
   std::ios::sync_with_stdio(false);
   if (argc > 1 && std::strcmp(argv[1], "target") == 0) {
     try { return cmdTarget(argc, argv); } catch (const std::exception& e) { std::fprintf(stderr, "qnxport: %s\n", e.what()); return 2; }
+  }
+  if (argc > 1 && (std::strcmp(argv[1], "--version") == 0 || std::strcmp(argv[1], "version") == 0)) {
+    std::printf("qnxport %s\n", QNXPORT_VERSION);
+    return 0;
   }
   if (argc > 1 && std::strcmp(argv[1], "mcp") == 0) return runMcp(argv[0]);
   if (argc > 1 && std::strcmp(argv[1], "lsp") == 0) return runLsp();

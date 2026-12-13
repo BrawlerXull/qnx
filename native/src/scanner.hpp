@@ -49,7 +49,8 @@ struct ProjectScan {
   double millis = 0;
   std::string buildSystem;
   std::vector<Finding> findings;
-  std::vector<PortHit> qnxPorts;  // dependencies (or the project) already ported in qnx-ports/build-files
+  std::vector<PortHit> qnxPorts;
+  bool hasInstallRules = false;  // any build file has CMake install() / an install: target  // dependencies (or the project) already ported in qnx-ports/build-files
 };
 
 /** Analyse one C/C++ translation unit's text. */

@@ -365,7 +365,12 @@ ProjectScan scanProject(const std::string& root, unsigned threads) {
   // 4. Dependencies that QNX has already ported (qnx-ports/build-files): use those instead of porting them again.
   {
     std::vector<NamedText> named;
-    for (const auto& b : buildFiles) named.push_back({b.rel, b.name, b.text});
+    for (const auto& b : buildFiles) {
+      named.push_back({b.rel, b.name, b.text});
+      if (b.text.find("install(") != std::string::npos || b.text.find("install (") != std::string::npos ||
+          b.text.find("\ninstall:") != std::string::npos)
+        scan.hasInstallRules = true;
+    }
     std::string gm;
     if (readFile(base / ".gitmodules", gm)) {
       for (size_t p = gm.find("path"); p != std::string::npos; p = gm.find("path", p + 4)) {
