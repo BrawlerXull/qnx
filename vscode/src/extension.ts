@@ -42,7 +42,8 @@ function toDiagnostic(f: Finding, uri: vscode.Uri, rootDir?: string): vscode.Dia
   return d;
 }
 
-const isSource = (doc: vscode.TextDocument) => doc.uri.scheme !== 'output' && SOURCE_EXT.has(path.extname(doc.fileName).toLowerCase());
+const isSource = (doc: vscode.TextDocument) => doc.uri.scheme !== 'output' &&
+  (SOURCE_EXT.has(path.extname(doc.fileName).toLowerCase()) || doc.languageId === 'c' || doc.languageId === 'cpp');
 const cfg = () => vscode.workspace.getConfiguration('qnxport');
 
 function lint(doc: vscode.TextDocument) {

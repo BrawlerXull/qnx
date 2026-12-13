@@ -42,6 +42,8 @@ jobs:
         with:
           node-version: 22
       - run: cd vscode && npm ci && npm run typecheck && npm run build && npx vsce package --no-dependencies -o qnxport.vsix
+      # Real VS Code, real diagnostics and quick fixes
+      - run: cd vscode && xvfb-run -a npm run test:integration
       - uses: actions/upload-artifact@v4
         with:
           name: qnxport-vscode

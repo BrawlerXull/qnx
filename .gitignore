@@ -7,3 +7,4 @@ build-qnx*/
 native/build/
 vscode/dist/
 .qnx-target/
+.vscode-test/

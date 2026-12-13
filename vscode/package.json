@@ -1,7 +1,7 @@
 {
   "name": "qnxport-vscode",
-  "displayName": "qnxport \u2014 Port to QNX 8.0",
-  "description": "Find code that will not build on QNX 8.0 \u2014 as you type \u2014 and build & run on a QNX target. Powered by a C++ engine compiled to WebAssembly.",
+  "displayName": "qnxport — Port to QNX 8.0",
+  "description": "Find code that will not build on QNX 8.0 — as you type — and build & run on a QNX target. Powered by a C++ engine compiled to WebAssembly.",
   "version": "0.2.0",
   "publisher": "qnxport",
   "license": "Apache-2.0",
@@ -102,14 +102,16 @@
     "build:wasm": "docker run --rm -v \"$PWD/../native\":/src -w /src emscripten/emsdk:latest bash scripts/build-wasm.sh",
     "build": "mkdir -p dist && cp ../native/build/qnxport-wasm.js dist/ && esbuild src/extension.ts --bundle --platform=node --format=cjs --external:vscode --outfile=dist/extension.js --sourcemap --minify",
     "typecheck": "tsc --noEmit -p .",
-    "package": "npm run build && vsce package --no-dependencies"
+    "package": "npm run build && vsce package --no-dependencies",
+    "test:integration": "npm run build && node test/integration/run.js"
   },
   "devDependencies": {
     "@types/node": "^20.0.0",
     "@types/vscode": "^1.85.0",
+    "@vscode/test-electron": "^3.1.0",
+    "@vscode/vsce": "^3.2.0",
     "esbuild": "^0.24.0",
-    "typescript": "^5.6.0",
-    "@vscode/vsce": "^3.2.0"
+    "typescript": "^5.6.0"
   },
   "repository": {
     "type": "git",

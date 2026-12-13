@@ -6,7 +6,7 @@ export type Severity = 'error' | 'warning' | 'info';
 export interface Finding {
   ruleId: string;
   severity: Severity;
-  kind: 'include' | 'call' | 'flag' | 'path' | 'preprocessor' | 'build';
+  kind: 'include' | 'call' | 'flag' | 'member' | 'path' | 'preprocessor' | 'build';
   title: string;
   suggestion: string;
   docs?: string;
