@@ -75,6 +75,14 @@ const CASES = [
   ['ignore with a different rule id keeps the finding', '#include <sys/epoll.h> // qnxport-ignore QP040\n', ['1:QP002:error']],
   ['ignore-begin/end region', '// qnxport-ignore-begin\n#include <sys/epoll.h>\n// qnxport-ignore-end\n#include <sys/prctl.h>\n', ['4:QP003:error']],
   ['ignore-file', '/* qnxport-ignore-file */\n#include <sys/epoll.h>\n#include <sys/prctl.h>\n', []],
+  ['#ifdef HAVE_X guards are feature checks (info)', '#ifdef HAVE_EVENT_FD\n#include <sys/eventfd.h>\n#endif\n', ['2:QP006:info']],
+  ['#if defined(HAVE_X) && … is a feature check', '#if defined(HAVE_BACKTRACE) && FOO\n#include <execinfo.h>\n#endif\n', ['2:QP009:info']],
+  ['the #else of a feature check is live', '#ifdef HAVE_EPOLL_SOMETHING_ELSE\n#else\n#include <sys/epoll.h>\n#endif\n', ['3:QP002:error']],
+  ['#ifndef HAVE_X is not a guard', '#ifndef HAVE_EVENT_FD\n#include <sys/eventfd.h>\n#endif\n', ['2:QP006:error']],
+  ['a macro naming the same feature guards it', '#if defined(JEMALLOC_MADVISE_DONTDUMP)\nmadvise(p, n, MADV_DONTDUMP);\n#endif\n', ['2:QP027:info']],
+  ['an unrelated macro does not', '#ifdef FEATURE_FOO\nmadvise(p, n, MADV_DONTDUMP);\n#endif\n', ['2:QP027:error']],
+  ['project headers in <> lower QP044 confidence (nginx style)', '#include <ngx_config.h>\nint s = socket(AF_INET, SOCK_STREAM, 0);\n', ['2:QP044:info']],
+  ['system headers alone do not', '#include <stdio.h>\n#include <netinet/in.h>\nint s = socket(AF_INET, SOCK_STREAM, 0);\n', ['3:QP044:warning']],
 ];
 
 const SKIP_WASM = !!process.env.QNXPORT_SKIP_WASM;
@@ -197,4 +205,22 @@ test('fixes are exported with editor positions (wasm) and in SARIF', { skip: SKI
   const sarif = JSON.parse(require('child_process').spawnSync(BIN, ['scan', '--stdin', '--filename=a.c', '--format=sarif'], { input: src }).stdout.toString());
   const r = sarif.runs[0].results.find(x => x.ruleId === 'QP043');
   assert.strictEqual(r.fixes[0].artifactChanges[0].replacements[0].insertedContent.text, 'CLOCK_MONOTONIC');
+});
+
+test('report: readiness score, markdown and a self-contained HTML page', () => {
+  const fs = require('fs'), os = require('os');
+  const d = fs.mkdtempSync(path.join(os.tmpdir(), 'qp-'));
+  fs.writeFileSync(path.join(d, 'a.c'), '#include <sys/epoll.h>\n');
+  fs.writeFileSync(path.join(d, 'b.c'), '#include <stdio.h>\n');
+  const out = execFileSync(BIN, ['report', d]).toString();
+  assert.match(out, /QNX readiness 50%/);
+  const html = fs.readFileSync(path.join(d, 'QNX_PORTING.html'), 'utf8');
+  assert.match(html, /^<!DOCTYPE html>/);
+  assert.match(html, /50%<\/b>/);
+  assert.match(html, /<mark>sys\/epoll.h<\/mark>/);
+  assert.doesNotMatch(html, /<(script|link)\b|https?:\/\/(?!www\.qnx\.com)/, 'no scripts or external assets');
+  assert.match(fs.readFileSync(path.join(d, 'QNX_PORTING.md'), 'utf8'), /\*\*50%\*\*/);
+  const json = JSON.parse(require('child_process').spawnSync(BIN, ['scan', d, '--format=json']).stdout);
+  assert.deepStrictEqual(json.readiness, { score: 50, filesWithErrors: 1, autoFixable: 0, manual: 1 });
+  fs.rmSync(d, { recursive: true });
 });

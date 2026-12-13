@@ -84,7 +84,7 @@ const std::unordered_set<std::string_view>& foreignWords() {
   static const std::unordered_set<std::string_view> s = {
       "LINUX", "DARWIN", "APPLE", "MACOS", "MACOSX", "OSX", "IOS", "WIN32", "WIN64", "WINDOWS", "MINGW", "MINGW32", "MINGW64",
       "CYGWIN", "MSVC", "FREEBSD", "NETBSD", "OPENBSD", "DRAGONFLY", "SOLARIS", "SUNOS", "ILLUMOS", "AIX", "HPUX", "ANDROID",
-      "HAIKU", "HURD", "OS390", "ZOS", "EMSCRIPTEN", "WASI", "FUCHSIA", "GLIBC",
+      "HAIKU", "HURD", "BSD", "OS390", "ZOS", "EMSCRIPTEN", "WASI", "FUCHSIA", "GLIBC",
       "EPOLL", "INOTIFY", "EVENTFD", "TIMERFD", "SIGNALFD", "PRCTL", "SYSINFO", "MEMFD", "GETRANDOM", "CAPABILITY",
       "CAPABILITIES", "SECCOMP", "NETLINK", "URING", "KQUEUE", "IOCP", "BPF", "EBPF"};
   return s;
@@ -127,7 +127,8 @@ std::string platformFileWord(std::string_view path) {
       std::string w(path.substr(b, i - b));
       for (auto& c : w) c = char(std::toupper(static_cast<unsigned char>(c)));
       if (w == "QNX" || w == "NTO" || w == "QNXNTO") return {};
-      if (word.empty() && foreignWords().count(w) && w != "GLIBC") word = w;
+      // path components also catch directories such as src/win/ and platform/mac/
+      if (word.empty() && (foreignWords().count(w) || w == "WIN" || w == "MAC") && w != "GLIBC") word = w;
     }
     b = i + 1;
   }
@@ -166,6 +167,32 @@ bool isSocketCall(std::string_view n) {
                                                          "recvfrom", "sendmsg", "recvmsg", "setsockopt", "getsockopt", "shutdown",
                                                          "socketpair", "getsockname", "getpeername"};
   return s.count(n) > 0;
+}
+
+/** Headers that ship with the C/C++ toolchain or the OS (so cannot be a project header that pulls in <sys/socket.h>). */
+bool isSystemHeader(std::string_view h) {
+  static const std::unordered_set<std::string_view> s = {
+      // C
+      "assert.h", "complex.h", "ctype.h", "errno.h", "fenv.h", "float.h", "inttypes.h", "iso646.h", "limits.h", "locale.h", "math.h",
+      "setjmp.h", "signal.h", "stdalign.h", "stdarg.h", "stdatomic.h", "stdbool.h", "stddef.h", "stdint.h", "stdio.h", "stdlib.h",
+      "stdnoreturn.h", "string.h", "tgmath.h", "threads.h", "time.h", "uchar.h", "wchar.h", "wctype.h",
+      // POSIX and common OS headers
+      "aio.h", "cpio.h", "dirent.h", "dlfcn.h", "fcntl.h", "fnmatch.h", "ftw.h", "glob.h", "grp.h", "iconv.h", "langinfo.h", "libgen.h",
+      "monetary.h", "mqueue.h", "netdb.h", "nl_types.h", "poll.h", "pthread.h", "pwd.h", "regex.h", "sched.h", "search.h", "semaphore.h",
+      "spawn.h", "strings.h", "syslog.h", "tar.h", "termios.h", "ulimit.h", "unistd.h", "utime.h", "utmp.h", "utmpx.h", "wordexp.h",
+      "malloc.h", "alloca.h", "getopt.h", "ifaddrs.h", "endian.h", "err.h", "paths.h", "resolv.h", "execinfo.h", "error.h", "mntent.h",
+      "process.h", "devctl.h", "hw/inout.h", "sys/neutrino.h",
+      // C++
+      "algorithm", "any", "array", "atomic", "bitset", "cassert", "cctype", "cerrno", "cfloat", "chrono", "cinttypes", "climits", "cmath",
+      "condition_variable", "cstdarg", "cstddef", "cstdint", "cstdio", "cstdlib", "cstring", "ctime", "deque", "exception", "filesystem",
+      "fstream", "functional", "future", "iomanip", "ios", "iosfwd", "iostream", "istream", "iterator", "limits", "list", "locale", "map",
+      "memory", "mutex", "new", "numeric", "optional", "ostream", "queue", "random", "ratio", "regex", "set", "shared_mutex", "sstream",
+      "stack", "stdexcept", "streambuf", "string", "string_view", "system_error", "thread", "tuple", "type_traits", "typeinfo",
+      "unordered_map", "unordered_set", "utility", "valarray", "variant", "vector", "csignal", "span", "bit", "charconv", "codecvt"};
+  if (s.count(h)) return true;
+  for (std::string_view p : {"sys/", "netinet/", "arpa/", "net/", "linux/", "asm/", "bits/", "machine/", "x86/", "aarch64/", "openssl/"})
+    if (h.substr(0, p.size()) == p) return true;
+  return false;
 }
 
 bool isSocketHeader(std::string_view h) {
@@ -343,7 +370,23 @@ struct Frame {
   Tri cur;              // is the current branch compiled on QNX?
   Tri anyTaken;         // has an earlier branch of this chain been taken?
   bool mentionsPlatform = false;
+  std::vector<std::string_view> tested;  // macros the current branch's condition tests positively (#ifdef X, defined(X) && …)
 };
+
+/** Words of an identifier or header name, upper-cased: "MADV_DONTDUMP" → {MADV, DONTDUMP}. */
+std::vector<std::string> wordsOf(std::string_view s) {
+  std::vector<std::string> out;
+  std::string w;
+  for (size_t i = 0; i <= s.size(); ++i) {
+    if (i < s.size() && std::isalnum(static_cast<unsigned char>(s[i]))) { w += char(std::toupper(static_cast<unsigned char>(s[i]))); continue; }
+    if (!w.empty()) out.push_back(std::move(w));
+    w.clear();
+  }
+  return out;
+}
+
+/** Autoconf/CMake-style feature-test macro: HAVE_X, PROJECT_HAVE_X. */
+bool isFeatureMacro(std::string_view n) { return n.substr(0, 5) == "HAVE_" || n.find("_HAVE_") != std::string_view::npos; }
 
 class Analyzer {
  public:
@@ -460,7 +503,54 @@ class Analyzer {
     if (f.inactive) f.why = Why::Preprocessor;
     f.severity = f.inactive ? Severity::Info : r->severity;
     f.note = std::move(note);
+    if (!f.inactive && r->kind != Kind::Preprocessor) {
+      if (std::string_view g = featureGuard(pos, len); !g.empty()) {
+        f.severity = Severity::Info;
+        f.why = Why::FeatureGuard;
+        f.note = "guarded by " + std::string(g) + ": on QNX that feature check fails and the code is left out";
+      }
+    }
     res_.findings.push_back(std::move(f));
+  }
+
+  /** Macros (of unknown value on QNX) that a branch condition tests positively: `#ifdef X`, `#if defined(X) && Y`. */
+  std::vector<std::string_view> positiveTests(std::string_view directive, size_t b, size_t e) const {
+    std::vector<std::string_view> out;
+    auto unknown = [&](std::string_view n) { return definedOnQnx(n) == Tri::U; };
+    if (directive == "ifdef" || directive == "elifdef") {
+      if (b < e && toks_[b].kind == Tok::Ident && unknown(toks_[b].text)) out.push_back(toks_[b].text);
+      return out;
+    }
+    if (directive != "if" && directive != "elif") return out;
+    for (size_t k = b; k < e; ++k) {
+      if (toks_[k].kind != Tok::Ident || toks_[k].text == "defined" || !unknown(toks_[k].text)) continue;
+      auto is = [&](size_t j, std::string_view s) { return j >= b && j < e && toks_[j].text == s; };
+      const bool negated = (k >= 1 && is(k - 1, "!")) || (k >= 2 && is(k - 1, "defined") && is(k - 2, "!")) ||
+                           (k >= 3 && is(k - 1, "(") && is(k - 2, "defined") && is(k - 3, "!")) || (k >= 2 && is(k - 1, "(") && is(k - 2, "!"));
+      if (!negated) out.push_back(toks_[k].text);
+    }
+    return out;
+  }
+
+  /**
+   * A feature check guarding the finding at [pos, pos+len): a positively tested HAVE_X macro, or a tested macro that
+   * names the same feature as the flagged token (JEMALLOC_MADVISE_DONTDUMP guarding MADV_DONTDUMP). On QNX such a check
+   * fails, so the code is left out.
+   */
+  std::string_view featureGuard(size_t pos, size_t len) const {
+    std::vector<std::string> tokWords;
+    for (auto it = stack_.rbegin(); it != stack_.rend(); ++it) {
+      if (it->cur == Tri::F) continue;
+      for (std::string_view m : it->tested) {
+        const auto mw = wordsOf(m);
+        if (std::any_of(mw.begin(), mw.end(), [](const std::string& w) { return w == "QNX" || w == "NTO" || w == "QNXNTO"; })) continue;
+        if (isFeatureMacro(m)) return m;
+        if (tokWords.empty()) tokWords = wordsOf(text_.substr(pos, len));
+        for (const auto& w : mw)
+          if (w.size() >= 4 && std::find(tokWords.begin(), tokWords.end(), w) != tokWords.end()) return m;
+      }
+    }
+    return {};
   }
 
   /** Attach a fix to the finding just added (never to compiled-out code). */
@@ -567,7 +657,8 @@ class Analyzer {
     if (name == "if" || name == "ifdef" || name == "ifndef") {
       Tri c = name == "if" ? CondEval(toks_, cb, end).run()
             : name == "ifdef" ? definedOnQnx(ident()) : triNot(definedOnQnx(ident()));
-      stack_.push_back({c, c});
+      stack_.push_back(Frame{c, c, false, {}});
+      if (c != Tri::F) stack_.back().tested = positiveTests(name, cb, end);
       scanMentions(stack_.back());
     } else if (name == "elif" || name == "elifdef" || name == "elifndef") {
       if (stack_.empty()) return next;
@@ -576,12 +667,15 @@ class Analyzer {
             : name == "elifdef" ? definedOnQnx(ident()) : triNot(definedOnQnx(ident()));
       f.cur = triAnd(triNot(f.anyTaken), c);
       f.anyTaken = triOr(f.anyTaken, c);
+      f.tested.clear();
+      if (f.cur != Tri::F) f.tested = positiveTests(name, cb, end);
       scanMentions(f);
     } else if (name == "else") {
       if (stack_.empty()) return next;
       Frame& f = stack_.back();
       f.cur = triNot(f.anyTaken);
       f.anyTaken = Tri::T;
+      f.tested.clear();  // the fallback branch is what a failed feature check compiles
     } else if (name == "endif") {
       if (!stack_.empty()) stack_.pop_back();
     } else if (name == "include" || name == "include_next" || name == "import") {
@@ -598,7 +692,8 @@ class Analyzer {
           includeInsertPos_ = nl == std::string_view::npos ? text_.size() : nl + 1;
         }
         if (h.text == "sys/socket.h") includesSysSocket_ = true;
-        if (h.pos > 0 && text_[h.pos - 1] == '"') hasLocalIncludes_ = true;
+        // A project header may include <sys/socket.h> for us: quoted includes, and <name.h> that is no system header (nginx style).
+        if ((h.pos > 0 && text_[h.pos - 1] == '"') || !isSystemHeader(h.text)) hasLocalIncludes_ = true;
         if (h.text == "sys/inotify.h" && state() != Tri::F && res_.inotifyIncludeLine < 0) res_.inotifyIncludeLine = lines_.line(h.pos);
         if (isSocketHeader(h.text) && state() != Tri::F && res_.socketIncludeLine < 0) res_.socketIncludeLine = lines_.line(h.pos);
       }

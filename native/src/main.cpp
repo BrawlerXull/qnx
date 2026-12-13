@@ -40,7 +40,8 @@ ANALYSIS
                       --min=info|warning|error              hide less severe findings
                       --stdin --filename=<name>             analyse one buffer from stdin
                       --threads=N  --stats  --no-color
-  report [path]     Write QNX_PORTING.md (a checklist of everything to fix)
+  report [path]     Write QNX_PORTING.md + QNX_PORTING.html (readiness score, checklist, fixes)
+                      --format=all|markdown|html  --out=<dir>
   fix [path]        Show mechanical fixes as a unified diff     --write to apply   --rule=QP043,...
   rules [--json]    List every rule
 
@@ -176,6 +177,13 @@ int cmdScan(const Args& a) {
     std::cout << (color ? "\x1b[1m" : "") << scan.filesScanned << " files" << r << " · build system: " << scan.buildSystem << " · "
               << (color ? "\x1b[31m" : "") << c.error << " errors" << r << " · " << (color ? "\x1b[33m" : "") << c.warning << " warnings" << r
               << " · " << (color ? "\x1b[34m" : "") << c.info << " info" << r << "\n";
+    const Readiness rd = readiness(scan);
+    if (c.error + c.warning) {
+      std::cout << "QNX readiness " << (color ? "\x1b[1m" : "") << rd.score << "%" << r << " (" << rd.files - rd.filesWithErrors << "/" << rd.files
+                << " files error-free)";
+      if (rd.autoFixable) std::cout << " · " << rd.autoFixable << " fixable with `qnxport fix`";
+      std::cout << "\n";
+    }
     if (c.error + c.warning + c.info == 0) std::cout << "✓ nothing Linux-specific found — try `qnxport build`\n";
   }
   if (a.has("stats")) {
@@ -187,12 +195,37 @@ int cmdScan(const Args& a) {
 }
 
 int cmdReport(const Args& a) {
+  std::error_code ec;
+  if (!fs::exists(a.path, ec)) { std::fprintf(stderr, "qnxport: no such file or directory: %s\n", a.path.c_str()); return 2; }
   auto scan = scanProject(a.path);
-  fs::path out = fs::path(a.path) / "QNX_PORTING.md";
-  std::string name = fs::absolute(a.path).lexically_normal().filename().string();
-  if (name.empty()) name = fs::absolute(a.path).lexically_normal().parent_path().filename().string();
-  if (!writeFile(out, markdown(scan, name))) { std::fprintf(stderr, "qnxport: cannot write %s\n", out.c_str()); return 2; }
-  std::printf("wrote %s\n", out.c_str());
+  const fs::path dir = fs::is_regular_file(a.path, ec) ? fs::path(a.path).parent_path() : fs::path(a.path);
+  std::string name = fs::absolute(dir).lexically_normal().filename().string();
+  if (name.empty()) name = fs::absolute(dir).lexically_normal().parent_path().filename().string();
+  const std::string format = a.get("format", "all");
+  std::unordered_map<std::string, std::vector<std::string>> cache;
+  auto lineOf = [&](const std::string& file, int ln) -> std::string {
+    auto it = cache.find(file);
+    if (it == cache.end()) {
+      std::ifstream in(dir / file, std::ios::binary);
+      std::vector<std::string> lines;
+      for (std::string l; std::getline(in, l);) { if (!l.empty() && l.back() == '\r') l.pop_back(); lines.push_back(l); }
+      it = cache.emplace(file, std::move(lines)).first;
+    }
+    return ln >= 0 && size_t(ln) < it->second.size() ? it->second[size_t(ln)] : std::string();
+  };
+  std::time_t now = std::time(nullptr);
+  char when[64];
+  std::strftime(when, sizeof when, "%Y-%m-%d %H:%M UTC", std::gmtime(&now));
+  auto emit = [&](const char* file, const std::string& body) {
+    const fs::path out = a.has("out") ? fs::path(a.get("out")) / file : dir / file;
+    if (!writeFile(out, body)) { std::fprintf(stderr, "qnxport: cannot write %s\n", out.c_str()); return false; }
+    std::printf("wrote %s\n", out.c_str());
+    return true;
+  };
+  if ((format == "all" || format == "markdown") && !emit("QNX_PORTING.md", markdown(scan, name))) return 2;
+  if ((format == "all" || format == "html") && !emit("QNX_PORTING.html", html(scan, name, when, lineOf))) return 2;
+  const Readiness r = readiness(scan);
+  std::printf("QNX readiness %d%% · %d fixable with `qnxport fix`\n", r.score, r.autoFixable);
   return 0;
 }
 
@@ -338,7 +371,8 @@ int cmdFix(const Args& a) {
   ProjectScan scan = scanProject(a.path);
   std::map<std::string, std::vector<std::pair<Edit, std::string>>> perFile;  // file → (edit, label)
   for (const auto& f : scan.findings) {
-    if (f.inactive || (!only.empty() && !only.count(f.rule->id))) continue;
+    // info findings are low-confidence or advice: never edit code for them
+    if (f.inactive || f.severity == Severity::Info || (!only.empty() && !only.count(f.rule->id))) continue;
     for (const auto& x : f.fixes) perFile[x.file.empty() ? f.file : x.file].push_back({{x.begin, x.end, x.text}, std::string(f.rule->id) + " " + x.label});
   }
   const bool write = a.has("write"), color = useColor(a);

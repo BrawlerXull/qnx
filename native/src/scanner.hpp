@@ -6,7 +6,7 @@
 
 namespace qnxport {
 
-enum class Why : unsigned char { None, Preprocessor, PlatformFile };
+enum class Why : unsigned char { None, Preprocessor, PlatformFile, FeatureGuard };
 
 /** A mechanical edit that resolves a finding (`qnxport fix`, editor quick fixes). */
 struct Fix {
