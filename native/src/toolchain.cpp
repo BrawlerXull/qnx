@@ -1,4 +1,5 @@
 #include "toolchain.hpp"
+#include <cstdlib>
 #include <filesystem>
 #include <fstream>
 #include <sstream>
@@ -8,12 +9,27 @@ namespace fs = std::filesystem;
 
 namespace qnxport {
 
+std::string targetHome() {
+  if (const char* e = std::getenv("QNXPORT_HOME"); e && *e) return e;
+  const char* h = std::getenv("HOME");
+  return std::string(h ? h : ".") + "/.qnxport/target";
+}
+
 bool validArch(const std::string& a) { return a == "aarch64le" || a == "x86_64"; }
+
+static void resolveIdentity(Config& c) {
+  if (c.identity.empty()) {
+    std::error_code ec;
+    if (fs::exists(fs::path(targetHome()) / "id_ed25519", ec)) c.identity = (fs::path(targetHome()) / "id_ed25519").string();
+  } else if (c.identity[0] == '~') {
+    if (const char* h = std::getenv("HOME")) c.identity = h + c.identity.substr(1);
+  }
+}
 
 Config loadConfig(const std::string& root) {
   Config c;
   std::ifstream in(fs::path(root) / kConfigFile);
-  if (!in) return c;
+  if (!in) { resolveIdentity(c); return c; }
   std::stringstream ss;
   ss << in.rdbuf();
   json::Value v = json::parse(ss.str());
@@ -29,7 +45,9 @@ Config loadConfig(const std::string& root) {
     c.port = t->num("port", c.port);
     c.user = t->str("user", c.user);
     c.dir = t->str("dir", c.dir);
+    c.identity = t->str("identity", c.identity);
   }
+  resolveIdentity(c);
   if (auto a = v.get("artifacts"); a && a->type == json::Value::Type::Array)
     for (const auto& x : a->a) if (x.type == json::Value::Type::String) c.artifacts.push_back(x.s);
   c.run = v.str("run", c.run);
@@ -122,13 +140,16 @@ std::vector<std::string> sdpArgv(const Config& c, const std::string& root, const
           "-v", c.sdpVolume + ":/root", "-v", abs + ":/work", "-w", "/work", c.sdpImage, "bash", "-lc", script};
 }
 
-static std::vector<std::string> sshOpts() {
-  return {"-o", "StrictHostKeyChecking=no", "-o", "UserKnownHostsFile=/dev/null", "-o", "LogLevel=ERROR", "-o", "ConnectTimeout=5"};
+static std::vector<std::string> sshOpts(const Config& c) {
+  std::vector<std::string> o = {"-o", "StrictHostKeyChecking=no", "-o", "UserKnownHostsFile=/dev/null", "-o", "LogLevel=ERROR",
+                                "-o", "ConnectTimeout=5"};
+  if (!c.identity.empty()) { o.push_back("-i"); o.push_back(c.identity); o.push_back("-o"); o.push_back("IdentitiesOnly=yes"); }
+  return o;
 }
 
 std::vector<std::string> sshArgv(const Config& c, const std::string& remote) {
   std::vector<std::string> a = {"ssh", "-p", std::to_string(c.port)};
-  for (auto& o : sshOpts()) a.push_back(o);
+  for (auto& o : sshOpts(c)) a.push_back(o);
   a.push_back(c.user + "@" + c.host);
   a.push_back(remote);
   return a;
@@ -136,7 +157,7 @@ std::vector<std::string> sshArgv(const Config& c, const std::string& remote) {
 
 std::vector<std::string> scpArgv(const Config& c, const std::vector<std::string>& files) {
   std::vector<std::string> a = {"scp", "-P", std::to_string(c.port)};
-  for (auto& o : sshOpts()) a.push_back(o);
+  for (auto& o : sshOpts(c)) a.push_back(o);
   for (auto& f : files) a.push_back(f);
   a.push_back(c.user + "@" + c.host + ":" + c.dir + "/");
   return a;

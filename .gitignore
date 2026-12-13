@@ -6,3 +6,4 @@ build-qnx*/
 .DS_Store
 native/build/
 vscode/dist/
+.qnx-target/

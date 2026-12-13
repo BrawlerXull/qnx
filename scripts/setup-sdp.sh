@@ -69,7 +69,9 @@ docker run --rm -i --platform linux/amd64 "${IDENTITY[@]}" -v $VOLUME:/root -e Q
     exit 1
   fi
   test -f /root/qnx800/qnxsdp-env.sh
+  # Board support + virtio drivers for the QEMU target (qnxport target image)
+  $CLT "${auth[@]}" -installPackage com.qnx.qnx800.target.qemuvirt,com.qnx.qnx800.target.driver.virtio.devb,com.qnx.qnx800.target.net.devsvirtio -destination /root/qnx800
   source /root/qnx800/qnxsdp-env.sh && qcc -V 2>&1 | head -5
 '
 unset QNX_PASS
-bold "✅ QNX SDP 8.0 is ready. Try: native/build/qnxport doctor"
+bold "✅ QNX SDP 8.0 is ready. Next: native/build/qnxport target image && native/build/qnxport target up"

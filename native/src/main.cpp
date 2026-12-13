@@ -1,8 +1,11 @@
 // qnxport — port C/C++ projects to QNX 8.0.
+#include <signal.h>
 #include <sys/wait.h>
 #include <unistd.h>
 
+#include <chrono>
 #include <cstdio>
+#include <ctime>
 #include <cstring>
 #include <filesystem>
 #include <fstream>
@@ -44,6 +47,9 @@ BUILD & RUN
   deploy [path]     Copy "artifacts" to the QNX target over SSH
   run [path]        build + deploy + run "run" on the target
   doctor [path]     Check Docker, the SDP and the target
+
+QNX TARGET (QEMU)
+  target image|up|status|ssh|log|down   A QNX 8.0 VM on localhost:2222 (qnxport target help)
 
 Exit status: 0 = no errors, 1 = errors found, 2 = usage problem.
 )";
@@ -247,6 +253,138 @@ int cmdRun(const Args& a) {
   return exec(sshArgv(c, "cd " + c.dir + " && " + c.run));
 }
 
+// ------------------------------------------------------------------ target (QNX 8.0 in QEMU)
+const char* TARGET_HELP = R"(qnxport target — a QNX 8.0 virtual target in QEMU
+
+  target image     Build a bootable QNX 8.0 aarch64 image with mkqnximage (needs the SDP)
+  target up        Boot it in QEMU; waits for "Startup complete" and SSH   --cpus=N --mem=MB --accel=tcg|hvf
+  target status    Is it running? (prints uname from the target)
+  target ssh [cmd] Open a shell, or run one command, on the target
+  target log       Print the serial console
+  target down      Shut it down
+
+State lives in $QNXPORT_HOME (default ~/.qnxport/target). SSH is forwarded to localhost:2222,
+which is the default "target" in .qnxport.json, so deploy/run work with no further setup.
+)";
+
+void sleepMs(int ms) {
+  struct timespec ts = {ms / 1000, (ms % 1000) * 1000000L};
+  nanosleep(&ts, nullptr);
+}
+
+pid_t targetPid(const fs::path& home) {
+  std::ifstream in(home / "qemu.pid");
+  long pid = 0;
+  if (!(in >> pid) || pid <= 0) return 0;
+  return kill(pid_t(pid), 0) == 0 ? pid_t(pid) : 0;
+}
+
+int cmdTarget(int argc, char** argv) {
+  const std::string sub = argc > 2 ? argv[2] : "";
+  std::vector<std::string> rest;
+  Args a;
+  for (int i = 3; i < argc; ++i) {
+    std::string s = argv[i];
+    if (sub != "ssh" && s.rfind("--", 0) == 0) {
+      auto eq = s.find('=');
+      a.flags[s.substr(2, eq == std::string::npos ? std::string::npos : eq - 2)] = eq == std::string::npos ? "" : s.substr(eq + 1);
+    } else rest.push_back(s);
+  }
+  const fs::path home = targetHome();
+  Config c = loadConfig(".");
+  const fs::path log = home / "console.log";
+
+  if (sub == "image") {
+    fs::create_directories(home);
+    if (!fs::exists(home / "id_ed25519") &&
+        exec({"ssh-keygen", "-q", "-t", "ed25519", "-N", "", "-C", "qnxport-target", "-f", (home / "id_ed25519").string()}) != 0)
+      return 1;
+    const std::string out = c.sdpMode == "local" ? fs::absolute(home).string() : "/work";
+    return exec(sdpArgv(c, home.string(),
+                        {"test -f $QNX_TARGET/aarch64le/boot/sys/startup-qemu-virt || { echo 'qnxport: install the QEMU target packages: "
+                         "qnxsoftwarecenter_clt -installPackage com.qnx.qnx800.target.qemuvirt,com.qnx.qnx800.target.driver.virtio.devb,"
+                         "com.qnx.qnx800.target.net.devsvirtio (scripts/setup-sdp.sh does this)' >&2; exit 3; }",
+                         "rm -rf /tmp/qnximage && mkdir -p /tmp/qnximage && cd /tmp/qnximage",
+                         "mkqnximage --type=qemu --arch=aarch64le --hostname=qnxport-target --ssh-ident=" + out + "/id_ed25519.pub --build",
+                         "cp output/ifs.bin output/disk-qemu " + out + "/", "echo \"image ready in " + home.string() + "\""}));
+  }
+  if (sub == "up") {
+    if (pid_t p = targetPid(home)) { std::printf("already running (pid %d)\n", int(p)); return 0; }
+    if (!fs::exists(home / "ifs.bin")) { std::fprintf(stderr, "qnxport: no image yet — run `qnxport target image`\n"); return 1; }
+    // Apple Silicon note: QNX startup reads ID_AA64PFR0_EL1.GIC; Apple cores report no GIC system-register
+    // interface, so under HVF startup asks for a memory-mapped GICC that QEMU's virt GICv3 board lacks. TCG works.
+    const std::string accel = a.get("accel", "tcg");
+    std::vector<std::string> q = {"qemu-system-aarch64", "-machine", "virt,gic-version=3", "-smp", a.get("cpus", "4"),
+                                  "-m", a.get("mem", "1024")};
+    if (accel == "hvf") { q.insert(q.end(), {"-accel", "hvf", "-cpu", "host"}); }
+    else q.insert(q.end(), {"-accel", "tcg,thread=multi", "-cpu", "cortex-a57"});
+    q.insert(q.end(), {"-kernel", (home / "ifs.bin").string(),
+                       "-drive", "file=" + (home / "disk-qemu").string() + ",if=none,id=drv0,format=raw",
+                       "-device", "virtio-blk-device,drive=drv0",
+                       "-netdev", "user,id=net0,hostfwd=tcp:127.0.0.1:" + std::to_string(c.port) + "-:22",
+                       "-device", "virtio-net-device,netdev=net0",
+                       "-object", "rng-random,filename=/dev/urandom,id=rng0", "-device", "virtio-rng-device,rng=rng0",
+                       "-display", "none", "-monitor", "none", "-serial", "file:" + log.string(),
+                       "-pidfile", (home / "qemu.pid").string(), "-daemonize"});
+    std::error_code ec;
+    fs::remove(log, ec);
+    if (int rc = exec(q)) return rc;
+    const auto t0 = std::chrono::steady_clock::now();
+    auto secs = [&] { return std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count(); };
+    std::fprintf(stderr, "booting QNX 8.0");
+    bool booted = false;
+    while (secs() < 300) {
+      std::ifstream in(log);
+      const std::string s = slurp(in);
+      if (s.find("Startup complete") != std::string::npos) { booted = true; break; }
+      if (s.find("ASSERT") != std::string::npos || !targetPid(home)) break;
+      std::fputc('.', stderr);
+      sleepMs(1000);
+    }
+    if (!booted) { std::fprintf(stderr, " failed — see `qnxport target log`\n"); return 1; }
+    std::fprintf(stderr, " up in %.1fs; waiting for sshd", secs());
+    while (secs() < 900) {  // first boot generates SSH host keys: slow under TCG
+      if (exec(sshArgv(c, "true"), false, true) == 0) {
+        std::fprintf(stderr, " ready (%.1fs)\n", secs());
+        return exec(sshArgv(c, "uname -a"), false);
+      }
+      std::fputc('.', stderr);
+      sleepMs(1000);
+    }
+    std::fprintf(stderr, " sshd did not answer on localhost:%d\n", c.port);
+    return 1;
+  }
+  if (sub == "status") {
+    pid_t p = targetPid(home);
+    if (!p) { std::printf("not running\n"); return 1; }
+    std::printf("running (qemu pid %d), ssh localhost:%d\n", int(p), c.port);
+    return exec(sshArgv(c, "uname -a; pidin info | head -2"), false);
+  }
+  if (sub == "ssh") {
+    std::vector<std::string> s = {"ssh", "-t", "-p", std::to_string(c.port), "-o", "StrictHostKeyChecking=no", "-o",
+                                  "UserKnownHostsFile=/dev/null", "-o", "LogLevel=ERROR"};
+    if (!c.identity.empty()) s.insert(s.end(), {"-i", c.identity});
+    s.push_back(c.user + "@" + c.host);
+    for (auto& r : rest) s.push_back(r);
+    return exec(s, false);
+  }
+  if (sub == "log") {
+    std::ifstream in(log);
+    std::cout << slurp(in);
+    return in ? 0 : 1;
+  }
+  if (sub == "down") {
+    pid_t p = targetPid(home);
+    if (!p) { std::printf("not running\n"); return 0; }
+    kill(p, SIGTERM);
+    for (int i = 0; i < 50 && kill(p, 0) == 0; ++i) sleepMs(100);
+    std::printf("stopped\n");
+    return 0;
+  }
+  std::cout << TARGET_HELP;
+  return sub.empty() || sub == "help" ? 0 : 2;
+}
+
 int cmdDoctor(const Args& a) {
   Config c = loadConfig(a.path);
   const bool color = useColor(a);
@@ -264,7 +402,7 @@ int cmdDoctor(const Args& a) {
   check(exec(sdpArgv(c, a.path, {"qcc -V >/dev/null 2>&1 || qcc --version"}), false, true) == 0, "qcc works with the SDP environment",
         "install QNX SDP 8.0 (docs/SETUP.md)");
   check(exec(sshArgv(c, "uname -a"), false, true) == 0, "QNX target at " + c.user + "@" + c.host + ":" + std::to_string(c.port),
-        "boot the QEMU target (scripts/qemu-target.sh)");
+        "boot the QEMU target: qnxport target image && qnxport target up");
   return bad ? 1 : 0;
 }
 
@@ -272,6 +410,9 @@ int cmdDoctor(const Args& a) {
 
 int main(int argc, char** argv) {
   std::ios::sync_with_stdio(false);
+  if (argc > 1 && std::strcmp(argv[1], "target") == 0) {
+    try { return cmdTarget(argc, argv); } catch (const std::exception& e) { std::fprintf(stderr, "qnxport: %s\n", e.what()); return 2; }
+  }
   Args a = parseArgs(argc, argv);
   if (a.cmd.empty() || a.has("help") || a.cmd == "help") { std::cout << HELP; return a.cmd.empty() && !a.has("help") ? 2 : 0; }
   if (a.cmd == "version" || a.has("version")) { std::cout << "qnxport " QNXPORT_VERSION "\n"; return 0; }

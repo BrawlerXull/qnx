@@ -17,11 +17,15 @@ struct Config {
   int port = 2222;
   std::string user = "root";
   std::string dir = "/data/home/root/qnxport";
+  std::string identity;  // SSH private key; defaults to the key `qnxport target image` made, if present
   std::vector<std::string> artifacts;
   std::string run;
 };
 
 inline constexpr const char* kConfigFile = ".qnxport.json";
+
+/** Per-user state for the QEMU target: $QNXPORT_HOME, else ~/.qnxport/target. */
+std::string targetHome();
 
 Config loadConfig(const std::string& root);         // defaults when the file is missing
 std::string configJson(const Config& c);            // pretty-printed

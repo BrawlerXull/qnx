@@ -12,6 +12,9 @@
     "user": "root",
     "dir": "/data/home/root/qnxport"
   },
-  "artifacts": [],
-  "run": ""
+  "artifacts": [
+    "build-qnx-aarch64le/qnxport",
+    "../test/fixtures/linuxy/server.c"
+  ],
+  "run": "./qnxport version && ./qnxport scan server.c --no-color; echo \"exit=$?\"; uname -a"
 }
