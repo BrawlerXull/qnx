@@ -1,0 +1,17 @@
+{
+  // Try qnxport in a browser (GitHub Codespaces) or a local container, with nothing installed:
+  // the CLI is built on create, the VS Code extension is installed, and the examples are ready to scan.
+  // Building and running on QNX additionally needs the QNX SDP 8.0 (free licence from qnx.com).
+  "name": "qnxport",
+  "image": "mcr.microsoft.com/devcontainers/cpp:1-ubuntu-24.04",
+  "features": {
+    "ghcr.io/devcontainers/features/node:1": { "version": "22" }
+  },
+  "postCreateCommand": "make -C native && cp docs/playground/qnxport-wasm.js native/build/ && sudo install -m 0755 native/build/qnxport /usr/local/bin/qnxport && (cd vscode && npm ci && npm run package -- -o /tmp/qnxport.vsix && code --install-extension /tmp/qnxport.vsix || true)",
+  "postAttachCommand": "echo 'Try: qnxport scan examples/codelab/sensor-hub   ·   qnxport fix examples/codelab/sensor-hub   ·   qnxport report examples/codelab/sensor-hub'",
+  "customizations": {
+    "vscode": {
+      "extensions": ["ms-vscode.cpptools"]
+    }
+  }
+}

@@ -94,6 +94,10 @@ Prebuilt binaries (Linux x86_64/aarch64, static; macOS arm64/x86_64) and the VS 
 curl -fsSL https://raw.githubusercontent.com/BrawlerXull/qnx/main/install.sh | sh
 ```
 
+No install at all: open the repository in GitHub Codespaces (*Code › Codespaces*). The dev container builds qnxport and
+installs the VS Code extension; `qnxport scan examples/codelab/sensor-hub` works right away. As a
+[pre-commit](https://pre-commit.com) hook: `{ repo: https://github.com/BrawlerXull/qnx, rev: v0.3.1, hooks: [{ id: qnxport }] }`.
+
 Or build from source:
 
 ```sh

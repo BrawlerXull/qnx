@@ -1,0 +1,12 @@
+# pre-commit (https://pre-commit.com) hook: block commits that add code QNX 8.0 cannot build.
+# Needs qnxport on PATH (install.sh or a release binary). In .pre-commit-config.yaml:
+#   - repo: https://github.com/BrawlerXull/qnx
+#     rev: v0.3.1
+#     hooks: [{ id: qnxport }]
+- id: qnxport
+  name: qnxport (QNX 8.0 portability)
+  description: Fails when the tree has errors on QNX 8.0 (warnings and info are printed, not fatal).
+  entry: qnxport scan --min=warning
+  language: system
+  pass_filenames: false
+  types_or: [c, c++, cmake, makefile]
