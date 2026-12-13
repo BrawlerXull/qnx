@@ -36,12 +36,28 @@ def inside():
     json.dump({"qcc": ver, "probes": out}, sys.stdout, indent=1)
 
 
+def on_target():
+    """Run TARGET_CHECKS on a live QNX target through `qnxport target ssh`, if one is up."""
+    sys.path.insert(0, str(HERE))
+    from probes import TARGET_CHECKS
+    q = str(ROOT / "native/build/qnxport")
+    if subprocess.run([q, "target", "status"], capture_output=True).returncode != 0:
+        print("(no QNX target running: skipping run-time checks — `qnxport target up` to include them)", file=sys.stderr)
+        return None
+    script = "uname -a; " + "; ".join(f"if {t}; then echo {i} 1; else echo {i} 0; fi" for i, (_, _, _, t) in enumerate(TARGET_CHECKS))
+    lines = subprocess.run([q, "target", "ssh", script], capture_output=True, text=True).stdout.strip().splitlines()
+    got = dict(l.split() for l in lines[1:] if len(l.split()) == 2)
+    return {"uname": lines[0] if lines else "", "checks": [
+        {"rule": r, "expect": e, "what": w, "present": got.get(str(i)) == "1"} for i, (r, e, w, _) in enumerate(TARGET_CHECKS)]}
+
+
 def host():
     cmd = ["docker", "run", "--rm", "--platform", "linux/amd64", "--hostname", "qnxport-sdp", "--mac-address", "02:42:ac:11:00:42",
            "-v", "qnx-sdp:/root", "-v", f"{HERE}:/verify:ro", "qnxport/sdp:8.0", "bash", "-lc",
            "source /root/qnx800/qnxsdp-env.sh >/dev/null && python3 /verify/run.py --inside"]
     data = json.loads(subprocess.run(cmd, capture_output=True, text=True, check=True).stdout)
     data["date"] = datetime.date.today().isoformat()
+    data["target"] = on_target()
     (HERE / "results.json").write_text(json.dumps(data, indent=1) + "\n")
 
     rows, bad = [], []
@@ -66,6 +82,16 @@ def host():
         "",
         "| Rule | Probe | Result on QNX 8.0 |", "|---|---|---|", *rows, "",
     ]
+    if data.get("target"):
+        trows = []
+        for c in data["target"]["checks"]:
+            ok = (c["expect"] == "missing") != c["present"]
+            if not ok: bad.append({"rule": c["rule"], "what": c["what"], "results": {a: {"why": "run-time check on the target"} for a in ARCHES}})
+            trows.append(f"| {c['rule']} | `{c['what']}` | {'✅' if ok else '❌'} {'present' if c['present'] else 'absent'} on the target |")
+        md += ["## Run-time checks on a QNX 8.0 target", "",
+               "Paths and services cannot be checked by compiling. These run on a live target booted with `qnxport target up`:", "",
+               "```", data["target"]["uname"], "```", "",
+               "| Rule | Check | Result |", "|---|---|---|", *trows, ""]
     (ROOT / "docs").mkdir(exist_ok=True)
     (ROOT / "docs" / "VERIFIED.md").write_text("\n".join(md))
     print("\n".join(rows))

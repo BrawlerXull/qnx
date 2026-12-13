@@ -240,7 +240,6 @@ const PathPrefix PATHS[] = {
     {"/proc/meminfo", "QP040"},  {"/proc/cpuinfo", "QP040"},   {"/proc/stat", "QP040"},        {"/proc/loadavg", "QP040"},
     {"/proc/sys/", "QP040"},     {"/proc/mounts", "QP040"},    {"/sys/class/", "QP041"},       {"/sys/devices/", "QP041"},
     {"/sys/bus/", "QP041"},      {"/sys/kernel/", "QP041"},    {"/sys/fs/", "QP041"},          {"/dev/shm/", "QP042"},
-    {"/dev/mqueue/", "QP042"},
 };
 // qnxport-ignore-end
 

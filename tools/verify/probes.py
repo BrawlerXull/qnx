@@ -27,6 +27,26 @@ def linked(fn):
     # Declared by us, so only the libraries decide: does any QNX library define this symbol?
     return f"extern int {fn}();\nint main(void){{ void *volatile p = (void *)&{fn}; (void)p; return 0; }}\n"
 
+# Checks run on a live QNX 8.0 target (qnxport target up): (rule, expect, what, shell test that succeeds when present)
+TARGET_CHECKS = [
+    ("QP040", "missing", "/proc/self/exe", "test -e /proc/self/exe"),
+    ("QP040", "missing", "/proc/self/maps", "test -e /proc/self/maps"),
+    ("QP040", "missing", "/proc/self/status", "test -e /proc/self/status"),
+    ("QP040", "missing", "/proc/self/fd", "test -e /proc/self/fd"),
+    ("QP040", "missing", "/proc/meminfo", "test -e /proc/meminfo"),
+    ("QP040", "missing", "/proc/cpuinfo", "test -e /proc/cpuinfo"),
+    ("QP040", "missing", "/proc/loadavg", "test -e /proc/loadavg"),
+    ("QP040", "missing", "/proc/mounts", "test -e /proc/mounts"),
+    ("QP040", "present", "/proc/self/exefile (QNX)", "test -e /proc/self/exefile"),
+    ("QP040", "present", "/proc/self/cmdline", "test -e /proc/self/cmdline"),
+    ("QP041", "missing", "/sys", "test -e /sys"),
+    ("QP042", "missing", "/dev/shm", "test -e /dev/shm"),
+    ("QP042", "present", "/dev/shmem (QNX)", "test -d /dev/shmem"),
+    ("advice", "present", "/dev/mqueue", "test -d /dev/mqueue"),
+    ("QP049", "missing", "io-pkt running", "pidin ar | grep -q '[i]o-pkt'"),
+    ("QP049", "present", "io-sock running", "pidin ar | grep -q '[i]o-sock'"),
+]
+
 PROBES = [
     # ---------------------------------------------------------------- headers (rules QP001–QP011)
     ("QP001", "missing", "<linux/limits.h>", inc("linux/limits.h")),
@@ -165,4 +185,19 @@ PROBES = [
     ("QP066", "missing", "qcc -V..._cpp (Dinkum C++ library)", inc("stdio.h"), {"variant": "gcc_nto{arch}_cpp"}),
     ("QP066", "present", "qcc -V..._cxx (LLVM libc++)", inc("stdio.h"), {"variant": "gcc_nto{arch}_cxx"}),
     ("QP066", "check", "qcc -V..._gpp (GNU libstdc++)", inc("stdio.h"), {"variant": "gcc_nto{arch}_gpp"}),
+    # ---------------------------------------------------------------- clocks, sockets, link flags
+    ("QP043", "missing", "CLOCK_BOOTTIME", macro(["time.h"], "CLOCK_BOOTTIME")),
+    ("QP043", "missing", "CLOCK_MONOTONIC_RAW", macro(["time.h"], "CLOCK_MONOTONIC_RAW")),
+    ("QP043", "missing", "CLOCK_MONOTONIC_COARSE", macro(["time.h"], "CLOCK_MONOTONIC_COARSE")),
+    ("QP043", "missing", "CLOCK_REALTIME_COARSE", macro(["time.h"], "CLOCK_REALTIME_COARSE")),
+    ("QP043", "present", "CLOCK_MONOTONIC", macro(["time.h"], "CLOCK_MONOTONIC")),
+    ("QP044", "missing", "socket() with only <netinet/in.h>", sym(["netinet/in.h"], "(void)socket(AF_INET, SOCK_STREAM, 0)")),
+    ("QP044", "present", "socket() with <sys/socket.h> (-lsocket)", sym(["sys/socket.h"], "(void)socket(AF_INET, SOCK_STREAM, 0)"), {"libs": ["-lsocket"]}),
+    ("QP060", "missing", "socket() linked without -lsocket", call(["sys/socket.h"], "socket")),
+    ("QP060", "present", "socket() linked with -lsocket", call(["sys/socket.h"], "socket"), {"libs": ["-lsocket"]}),
+    ("QP061", "present", "dlopen() without -ldl", call(["dlfcn.h"], "dlopen")),
+    ("QP061", "present", "pthread_create() without -lpthread", call(["pthread.h"], "pthread_create")),
+    ("QP061", "present", "timer_create() without -lrt", call(["time.h"], "timer_create")),
+    ("QP064", "missing", "qcc -static-libstdc++", inc("stdio.h"), {"libs": ["-static-libstdc++"]}),
+    ("QP064", "missing", "qcc -static-libgcc", inc("stdio.h"), {"libs": ["-static-libgcc"]}),
 ]

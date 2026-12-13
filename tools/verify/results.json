@@ -8,11 +8,11 @@
    "results": {
     "aarch64le": {
      "builds": false,
-     "why": "/tmp/tmpvc7tae52/p0.c:1:10: fatal error: linux/limits.h: No such file or directory"
+     "why": "/tmp/tmpy09w0tun/p0.c:1:10: fatal error: linux/limits.h: No such file or directory"
     },
     "x86_64": {
      "builds": false,
-     "why": "/tmp/tmpvc7tae52/p0.c:1:10: fatal error: linux/limits.h: No such file or directory"
+     "why": "/tmp/tmpy09w0tun/p0.c:1:10: fatal error: linux/limits.h: No such file or directory"
     }
    }
   },
@@ -23,11 +23,11 @@
    "results": {
     "aarch64le": {
      "builds": false,
-     "why": "/tmp/tmpvc7tae52/p1.c:1:10: fatal error: asm/types.h: No such file or directory"
+     "why": "/tmp/tmpy09w0tun/p1.c:1:10: fatal error: asm/types.h: No such file or directory"
     },
     "x86_64": {
      "builds": false,
-     "why": "/tmp/tmpvc7tae52/p1.c:1:10: fatal error: asm/types.h: No such file or directory"
+     "why": "/tmp/tmpy09w0tun/p1.c:1:10: fatal error: asm/types.h: No such file or directory"
     }
    }
   },
@@ -38,11 +38,11 @@
    "results": {
     "aarch64le": {
      "builds": false,
-     "why": "/tmp/tmpvc7tae52/p2.c:1:10: fatal error: sys/epoll.h: No such file or directory"
+     "why": "/tmp/tmpy09w0tun/p2.c:1:10: fatal error: sys/epoll.h: No such file or directory"
     },
     "x86_64": {
      "builds": false,
-     "why": "/tmp/tmpvc7tae52/p2.c:1:10: fatal error: sys/epoll.h: No such file or directory"
+     "why": "/tmp/tmpy09w0tun/p2.c:1:10: fatal error: sys/epoll.h: No such file or directory"
     }
    }
   },
@@ -53,11 +53,11 @@
    "results": {
     "aarch64le": {
      "builds": false,
-     "why": "/tmp/tmpvc7tae52/p3.c:1:10: fatal error: sys/prctl.h: No such file or directory"
+     "why": "/tmp/tmpy09w0tun/p3.c:1:10: fatal error: sys/prctl.h: No such file or directory"
     },
     "x86_64": {
      "builds": false,
-     "why": "/tmp/tmpvc7tae52/p3.c:1:10: fatal error: sys/prctl.h: No such file or directory"
+     "why": "/tmp/tmpy09w0tun/p3.c:1:10: fatal error: sys/prctl.h: No such file or directory"
     }
    }
   },
@@ -68,11 +68,11 @@
    "results": {
     "aarch64le": {
      "builds": false,
-     "why": "/tmp/tmpvc7tae52/p4.c:1:10: fatal error: sys/sysinfo.h: No such file or directory"
+     "why": "/tmp/tmpy09w0tun/p4.c:1:10: fatal error: sys/sysinfo.h: No such file or directory"
     },
     "x86_64": {
      "builds": false,
-     "why": "/tmp/tmpvc7tae52/p4.c:1:10: fatal error: sys/sysinfo.h: No such file or directory"
+     "why": "/tmp/tmpy09w0tun/p4.c:1:10: fatal error: sys/sysinfo.h: No such file or directory"
     }
    }
   },
@@ -83,11 +83,11 @@
    "results": {
     "aarch64le": {
      "builds": false,
-     "why": "/tmp/tmpvc7tae52/p5.c:1:10: fatal error: sys/eventfd.h: No such file or directory"
+     "why": "/tmp/tmpy09w0tun/p5.c:1:10: fatal error: sys/eventfd.h: No such file or directory"
     },
     "x86_64": {
      "builds": false,
-     "why": "/tmp/tmpvc7tae52/p5.c:1:10: fatal error: sys/eventfd.h: No such file or directory"
+     "why": "/tmp/tmpy09w0tun/p5.c:1:10: fatal error: sys/eventfd.h: No such file or directory"
     }
    }
   },
@@ -98,11 +98,11 @@
    "results": {
     "aarch64le": {
      "builds": false,
-     "why": "/tmp/tmpvc7tae52/p6.c:1:10: fatal error: sys/timerfd.h: No such file or directory"
+     "why": "/tmp/tmpy09w0tun/p6.c:1:10: fatal error: sys/timerfd.h: No such file or directory"
     },
     "x86_64": {
      "builds": false,
-     "why": "/tmp/tmpvc7tae52/p6.c:1:10: fatal error: sys/timerfd.h: No such file or directory"
+     "why": "/tmp/tmpy09w0tun/p6.c:1:10: fatal error: sys/timerfd.h: No such file or directory"
     }
    }
   },
@@ -113,11 +113,11 @@
    "results": {
     "aarch64le": {
      "builds": false,
-     "why": "/tmp/tmpvc7tae52/p7.c:1:10: fatal error: sys/signalfd.h: No such file or directory"
+     "why": "/tmp/tmpy09w0tun/p7.c:1:10: fatal error: sys/signalfd.h: No such file or directory"
     },
     "x86_64": {
      "builds": false,
-     "why": "/tmp/tmpvc7tae52/p7.c:1:10: fatal error: sys/signalfd.h: No such file or directory"
+     "why": "/tmp/tmpy09w0tun/p7.c:1:10: fatal error: sys/signalfd.h: No such file or directory"
     }
    }
   },
@@ -128,11 +128,11 @@
    "results": {
     "aarch64le": {
      "builds": false,
-     "why": "/tmp/tmpvc7tae52/p8.c:1:10: fatal error: sys/vfs.h: No such file or directory"
+     "why": "/tmp/tmpy09w0tun/p8.c:1:10: fatal error: sys/vfs.h: No such file or directory"
     },
     "x86_64": {
      "builds": false,
-     "why": "/tmp/tmpvc7tae52/p8.c:1:10: fatal error: sys/vfs.h: No such file or directory"
+     "why": "/tmp/tmpy09w0tun/p8.c:1:10: fatal error: sys/vfs.h: No such file or directory"
     }
    }
   },
@@ -143,11 +143,11 @@
    "results": {
     "aarch64le": {
      "builds": false,
-     "why": "/tmp/tmpvc7tae52/p9.c:1:10: fatal error: sys/statfs.h: No such file or directory"
+     "why": "/tmp/tmpy09w0tun/p9.c:1:10: fatal error: sys/statfs.h: No such file or directory"
     },
     "x86_64": {
      "builds": false,
-     "why": "/tmp/tmpvc7tae52/p9.c:1:10: fatal error: sys/statfs.h: No such file or directory"
+     "why": "/tmp/tmpy09w0tun/p9.c:1:10: fatal error: sys/statfs.h: No such file or directory"
     }
    }
   },
@@ -158,11 +158,11 @@
    "results": {
     "aarch64le": {
      "builds": false,
-     "why": "/tmp/tmpvc7tae52/p10.c:1:10: fatal error: sys/sendfile.h: No such file or directory"
+     "why": "/tmp/tmpy09w0tun/p10.c:1:10: fatal error: sys/sendfile.h: No such file or directory"
     },
     "x86_64": {
      "builds": false,
-     "why": "/tmp/tmpvc7tae52/p10.c:1:10: fatal error: sys/sendfile.h: No such file or directory"
+     "why": "/tmp/tmpy09w0tun/p10.c:1:10: fatal error: sys/sendfile.h: No such file or directory"
     }
    }
   },
@@ -173,11 +173,11 @@
    "results": {
     "aarch64le": {
      "builds": false,
-     "why": "/tmp/tmpvc7tae52/p11.c:1:10: fatal error: execinfo.h: No such file or directory"
+     "why": "/tmp/tmpy09w0tun/p11.c:1:10: fatal error: execinfo.h: No such file or directory"
     },
     "x86_64": {
      "builds": false,
-     "why": "/tmp/tmpvc7tae52/p11.c:1:10: fatal error: execinfo.h: No such file or directory"
+     "why": "/tmp/tmpy09w0tun/p11.c:1:10: fatal error: execinfo.h: No such file or directory"
     }
    }
   },
@@ -188,11 +188,11 @@
    "results": {
     "aarch64le": {
      "builds": false,
-     "why": "/tmp/tmpvc7tae52/p12.c:1:10: fatal error: features.h: No such file or directory"
+     "why": "/tmp/tmpy09w0tun/p12.c:1:10: fatal error: features.h: No such file or directory"
     },
     "x86_64": {
      "builds": false,
-     "why": "/tmp/tmpvc7tae52/p12.c:1:10: fatal error: features.h: No such file or directory"
+     "why": "/tmp/tmpy09w0tun/p12.c:1:10: fatal error: features.h: No such file or directory"
     }
    }
   },
@@ -203,11 +203,11 @@
    "results": {
     "aarch64le": {
      "builds": false,
-     "why": "/tmp/tmpvc7tae52/p13.c:1:10: fatal error: gnu/libc-version.h: No such file or directory"
+     "why": "/tmp/tmpy09w0tun/p13.c:1:10: fatal error: gnu/libc-version.h: No such file or directory"
     },
     "x86_64": {
      "builds": false,
-     "why": "/tmp/tmpvc7tae52/p13.c:1:10: fatal error: gnu/libc-version.h: No such file or directory"
+     "why": "/tmp/tmpy09w0tun/p13.c:1:10: fatal error: gnu/libc-version.h: No such file or directory"
     }
    }
   },
@@ -218,11 +218,11 @@
    "results": {
     "aarch64le": {
      "builds": false,
-     "why": "/tmp/tmpvc7tae52/p14.c:1:10: fatal error: sys/fanotify.h: No such file or directory"
+     "why": "/tmp/tmpy09w0tun/p14.c:1:10: fatal error: sys/fanotify.h: No such file or directory"
     },
     "x86_64": {
      "builds": false,
-     "why": "/tmp/tmpvc7tae52/p14.c:1:10: fatal error: sys/fanotify.h: No such file or directory"
+     "why": "/tmp/tmpy09w0tun/p14.c:1:10: fatal error: sys/fanotify.h: No such file or directory"
     }
    }
   },
@@ -233,11 +233,11 @@
    "results": {
     "aarch64le": {
      "builds": false,
-     "why": "/tmp/tmpvc7tae52/p15.c:1:10: fatal error: sys/capability.h: No such file or directory"
+     "why": "/tmp/tmpy09w0tun/p15.c:1:10: fatal error: sys/capability.h: No such file or directory"
     },
     "x86_64": {
      "builds": false,
-     "why": "/tmp/tmpvc7tae52/p15.c:1:10: fatal error: sys/capability.h: No such file or directory"
+     "why": "/tmp/tmpy09w0tun/p15.c:1:10: fatal error: sys/capability.h: No such file or directory"
     }
    }
   },
@@ -248,11 +248,11 @@
    "results": {
     "aarch64le": {
      "builds": false,
-     "why": "/tmp/tmpvc7tae52/p16.c:1:10: fatal error: error.h: No such file or directory"
+     "why": "/tmp/tmpy09w0tun/p16.c:1:10: fatal error: error.h: No such file or directory"
     },
     "x86_64": {
      "builds": false,
-     "why": "/tmp/tmpvc7tae52/p16.c:1:10: fatal error: error.h: No such file or directory"
+     "why": "/tmp/tmpy09w0tun/p16.c:1:10: fatal error: error.h: No such file or directory"
     }
    }
   },
@@ -263,11 +263,11 @@
    "results": {
     "aarch64le": {
      "builds": false,
-     "why": "/tmp/tmpvc7tae52/p17.c:1:10: fatal error: argp.h: No such file or directory"
+     "why": "/tmp/tmpy09w0tun/p17.c:1:10: fatal error: argp.h: No such file or directory"
     },
     "x86_64": {
      "builds": false,
-     "why": "/tmp/tmpvc7tae52/p17.c:1:10: fatal error: argp.h: No such file or directory"
+     "why": "/tmp/tmpy09w0tun/p17.c:1:10: fatal error: argp.h: No such file or directory"
     }
    }
   },
@@ -278,11 +278,11 @@
    "results": {
     "aarch64le": {
      "builds": false,
-     "why": "/tmp/tmpvc7tae52/p18.c:1:10: fatal error: liburing.h: No such file or directory"
+     "why": "/tmp/tmpy09w0tun/p18.c:1:10: fatal error: liburing.h: No such file or directory"
     },
     "x86_64": {
      "builds": false,
-     "why": "/tmp/tmpvc7tae52/p18.c:1:10: fatal error: liburing.h: No such file or directory"
+     "why": "/tmp/tmpy09w0tun/p18.c:1:10: fatal error: liburing.h: No such file or directory"
     }
    }
   },
@@ -293,11 +293,11 @@
    "results": {
     "aarch64le": {
      "builds": false,
-     "why": "/tmp/tmpvc7tae52/p19.c:1:10: fatal error: systemd/sd-daemon.h: No such file or directory"
+     "why": "/tmp/tmpy09w0tun/p19.c:1:10: fatal error: systemd/sd-daemon.h: No such file or directory"
     },
     "x86_64": {
      "builds": false,
-     "why": "/tmp/tmpvc7tae52/p19.c:1:10: fatal error: systemd/sd-daemon.h: No such file or directory"
+     "why": "/tmp/tmpy09w0tun/p19.c:1:10: fatal error: systemd/sd-daemon.h: No such file or directory"
     }
    }
   },
@@ -308,11 +308,11 @@
    "results": {
     "aarch64le": {
      "builds": false,
-     "why": "/tmp/tmpvc7tae52/p20.c:1:10: fatal error: sys/random.h: No such file or directory"
+     "why": "/tmp/tmpy09w0tun/p20.c:1:10: fatal error: sys/random.h: No such file or directory"
     },
     "x86_64": {
      "builds": false,
-     "why": "/tmp/tmpvc7tae52/p20.c:1:10: fatal error: sys/random.h: No such file or directory"
+     "why": "/tmp/tmpy09w0tun/p20.c:1:10: fatal error: sys/random.h: No such file or directory"
     }
    }
   },
@@ -323,11 +323,11 @@
    "results": {
     "aarch64le": {
      "builds": false,
-     "why": "/tmp/tmpvc7tae52/p21.c:1:10: fatal error: mntent.h: No such file or directory"
+     "why": "/tmp/tmpy09w0tun/p21.c:1:10: fatal error: mntent.h: No such file or directory"
     },
     "x86_64": {
      "builds": false,
-     "why": "/tmp/tmpvc7tae52/p21.c:1:10: fatal error: mntent.h: No such file or directory"
+     "why": "/tmp/tmpy09w0tun/p21.c:1:10: fatal error: mntent.h: No such file or directory"
     }
    }
   },
@@ -428,11 +428,11 @@
    "results": {
     "aarch64le": {
      "builds": false,
-     "why": "/tmp/tmpvc7tae52/p28.c:2:45: error: 'malloc_trim' undeclared (first use in this function); did you mean 'malloc_stats'?"
+     "why": "/tmp/tmpy09w0tun/p28.c:2:45: error: 'malloc_trim' undeclared (first use in this function); did you mean 'malloc_stats'?"
     },
     "x86_64": {
      "builds": false,
-     "why": "/tmp/tmpvc7tae52/p28.c:2:45: error: 'malloc_trim' undeclared (first use in this function); did you mean 'malloc_stats'?"
+     "why": "/tmp/tmpy09w0tun/p28.c:2:45: error: 'malloc_trim' undeclared (first use in this function); did you mean 'malloc_stats'?"
     }
    }
   },
@@ -473,11 +473,11 @@
    "results": {
     "aarch64le": {
      "builds": false,
-     "why": "/tmp/tmpvc7tae52/p31.c:2:45: error: 'syscall' undeclared (first use in this function)"
+     "why": "/tmp/tmpy09w0tun/p31.c:2:45: error: 'syscall' undeclared (first use in this function)"
     },
     "x86_64": {
      "builds": false,
-     "why": "/tmp/tmpvc7tae52/p31.c:2:45: error: 'syscall' undeclared (first use in this function)"
+     "why": "/tmp/tmpy09w0tun/p31.c:2:45: error: 'syscall' undeclared (first use in this function)"
     }
    }
   },
@@ -488,11 +488,11 @@
    "results": {
     "aarch64le": {
      "builds": false,
-     "why": "/tmp/tmpvc7tae52/p32.c:2:45: error: 'epoll_wait' undeclared (first use in this function)"
+     "why": "/tmp/tmpy09w0tun/p32.c:2:45: error: 'epoll_wait' undeclared (first use in this function)"
     },
     "x86_64": {
      "builds": false,
-     "why": "/tmp/tmpvc7tae52/p32.c:2:45: error: 'epoll_wait' undeclared (first use in this function)"
+     "why": "/tmp/tmpy09w0tun/p32.c:2:45: error: 'epoll_wait' undeclared (first use in this function)"
     }
    }
   },
@@ -503,11 +503,11 @@
    "results": {
     "aarch64le": {
      "builds": false,
-     "why": "/tmp/tmpvc7tae52/p33.c:2:45: error: 'eventfd' undeclared (first use in this function)"
+     "why": "/tmp/tmpy09w0tun/p33.c:2:45: error: 'eventfd' undeclared (first use in this function)"
     },
     "x86_64": {
      "builds": false,
-     "why": "/tmp/tmpvc7tae52/p33.c:2:45: error: 'eventfd' undeclared (first use in this function)"
+     "why": "/tmp/tmpy09w0tun/p33.c:2:45: error: 'eventfd' undeclared (first use in this function)"
     }
    }
   },
@@ -518,11 +518,11 @@
    "results": {
     "aarch64le": {
      "builds": false,
-     "why": "/tmp/tmpvc7tae52/p34.c:2:45: error: 'timerfd_create' undeclared (first use in this function)"
+     "why": "/tmp/tmpy09w0tun/p34.c:2:45: error: 'timerfd_create' undeclared (first use in this function)"
     },
     "x86_64": {
      "builds": false,
-     "why": "/tmp/tmpvc7tae52/p34.c:2:45: error: 'timerfd_create' undeclared (first use in this function)"
+     "why": "/tmp/tmpy09w0tun/p34.c:2:45: error: 'timerfd_create' undeclared (first use in this function)"
     }
    }
   },
@@ -533,11 +533,11 @@
    "results": {
     "aarch64le": {
      "builds": false,
-     "why": "/tmp/tmpvc7tae52/p35.c:2:45: error: 'sched_setaffinity' undeclared (first use in this function)"
+     "why": "/tmp/tmpy09w0tun/p35.c:2:45: error: 'sched_setaffinity' undeclared (first use in this function)"
     },
     "x86_64": {
      "builds": false,
-     "why": "/tmp/tmpvc7tae52/p35.c:2:45: error: 'sched_setaffinity' undeclared (first use in this function)"
+     "why": "/tmp/tmpy09w0tun/p35.c:2:45: error: 'sched_setaffinity' undeclared (first use in this function)"
     }
    }
   },
@@ -548,11 +548,11 @@
    "results": {
     "aarch64le": {
      "builds": false,
-     "why": "/tmp/tmpvc7tae52/p36.c:2:45: error: 'pthread_setaffinity_np' undeclared (first use in this function); did you mean 'pthread_setname_np'?"
+     "why": "/tmp/tmpy09w0tun/p36.c:2:45: error: 'pthread_setaffinity_np' undeclared (first use in this function); did you mean 'pthread_setname_np'?"
     },
     "x86_64": {
      "builds": false,
-     "why": "/tmp/tmpvc7tae52/p36.c:2:45: error: 'pthread_setaffinity_np' undeclared (first use in this function); did you mean 'pthread_setname_np'?"
+     "why": "/tmp/tmpy09w0tun/p36.c:2:45: error: 'pthread_setaffinity_np' undeclared (first use in this function); did you mean 'pthread_setname_np'?"
     }
    }
   },
@@ -563,11 +563,11 @@
    "results": {
     "aarch64le": {
      "builds": false,
-     "why": "/tmp/tmpvc7tae52/p37.c:3:45: error: 'getrandom' undeclared (first use in this function); did you mean 'srandom'?"
+     "why": "/tmp/tmpy09w0tun/p37.c:3:45: error: 'getrandom' undeclared (first use in this function); did you mean 'srandom'?"
     },
     "x86_64": {
      "builds": false,
-     "why": "/tmp/tmpvc7tae52/p37.c:3:45: error: 'getrandom' undeclared (first use in this function); did you mean 'srandom'?"
+     "why": "/tmp/tmpy09w0tun/p37.c:3:45: error: 'getrandom' undeclared (first use in this function); did you mean 'srandom'?"
     }
    }
   },
@@ -578,11 +578,11 @@
    "results": {
     "aarch64le": {
      "builds": false,
-     "why": "/tmp/tmpvc7tae52/p38.c:2:45: error: 'getentropy' undeclared (first use in this function)"
+     "why": "/tmp/tmpy09w0tun/p38.c:2:45: error: 'getentropy' undeclared (first use in this function)"
     },
     "x86_64": {
      "builds": false,
-     "why": "/tmp/tmpvc7tae52/p38.c:2:45: error: 'getentropy' undeclared (first use in this function)"
+     "why": "/tmp/tmpy09w0tun/p38.c:2:45: error: 'getentropy' undeclared (first use in this function)"
     }
    }
   },
@@ -593,11 +593,11 @@
    "results": {
     "aarch64le": {
      "builds": false,
-     "why": "/tmp/tmpvc7tae52/p39.c:2:45: error: 'unshare' undeclared (first use in this function)"
+     "why": "/tmp/tmpy09w0tun/p39.c:2:45: error: 'unshare' undeclared (first use in this function)"
     },
     "x86_64": {
      "builds": false,
-     "why": "/tmp/tmpvc7tae52/p39.c:2:45: error: 'unshare' undeclared (first use in this function)"
+     "why": "/tmp/tmpy09w0tun/p39.c:2:45: error: 'unshare' undeclared (first use in this function)"
     }
    }
   },
@@ -608,11 +608,11 @@
    "results": {
     "aarch64le": {
      "builds": false,
-     "why": "/tmp/tmpvc7tae52/p40.c:2:45: error: 'setns' undeclared (first use in this function)"
+     "why": "/tmp/tmpy09w0tun/p40.c:2:45: error: 'setns' undeclared (first use in this function)"
     },
     "x86_64": {
      "builds": false,
-     "why": "/tmp/tmpvc7tae52/p40.c:2:45: error: 'setns' undeclared (first use in this function)"
+     "why": "/tmp/tmpy09w0tun/p40.c:2:45: error: 'setns' undeclared (first use in this function)"
     }
    }
   },
@@ -623,11 +623,11 @@
    "results": {
     "aarch64le": {
      "builds": false,
-     "why": "/tmp/tmpvc7tae52/p41.c:2:45: error: 'memfd_create' undeclared (first use in this function)"
+     "why": "/tmp/tmpy09w0tun/p41.c:2:45: error: 'memfd_create' undeclared (first use in this function)"
     },
     "x86_64": {
      "builds": false,
-     "why": "/tmp/tmpvc7tae52/p41.c:2:45: error: 'memfd_create' undeclared (first use in this function)"
+     "why": "/tmp/tmpy09w0tun/p41.c:2:45: error: 'memfd_create' undeclared (first use in this function)"
     }
    }
   },
@@ -638,11 +638,11 @@
    "results": {
     "aarch64le": {
      "builds": false,
-     "why": "/tmp/tmpvc7tae52/p42.c:2:45: error: 'fallocate' undeclared (first use in this function)"
+     "why": "/tmp/tmpy09w0tun/p42.c:2:45: error: 'fallocate' undeclared (first use in this function)"
     },
     "x86_64": {
      "builds": false,
-     "why": "/tmp/tmpvc7tae52/p42.c:2:45: error: 'fallocate' undeclared (first use in this function)"
+     "why": "/tmp/tmpy09w0tun/p42.c:2:45: error: 'fallocate' undeclared (first use in this function)"
     }
    }
   },
@@ -653,11 +653,11 @@
    "results": {
     "aarch64le": {
      "builds": false,
-     "why": "/tmp/tmpvc7tae52/p43.c:2:45: error: 'sched_getcpu' undeclared (first use in this function); did you mean 'sched_getparam'?"
+     "why": "/tmp/tmpy09w0tun/p43.c:2:45: error: 'sched_getcpu' undeclared (first use in this function); did you mean 'sched_getparam'?"
     },
     "x86_64": {
      "builds": false,
-     "why": "/tmp/tmpvc7tae52/p43.c:2:45: error: 'sched_getcpu' undeclared (first use in this function); did you mean 'sched_getparam'?"
+     "why": "/tmp/tmpy09w0tun/p43.c:2:45: error: 'sched_getcpu' undeclared (first use in this function); did you mean 'sched_getparam'?"
     }
    }
   },
@@ -668,11 +668,11 @@
    "results": {
     "aarch64le": {
      "builds": false,
-     "why": "/tmp/tmpvc7tae52/p44.c:2:45: error: 'getauxval' undeclared (first use in this function)"
+     "why": "/tmp/tmpy09w0tun/p44.c:2:45: error: 'getauxval' undeclared (first use in this function)"
     },
     "x86_64": {
      "builds": false,
-     "why": "/tmp/tmpvc7tae52/p44.c:2:45: error: 'getauxval' undeclared (first use in this function)"
+     "why": "/tmp/tmpy09w0tun/p44.c:2:45: error: 'getauxval' undeclared (first use in this function)"
     }
    }
   },
@@ -683,11 +683,11 @@
    "results": {
     "aarch64le": {
      "builds": false,
-     "why": "/tmp/tmpvc7tae52/p45.c:2:45: error: 'splice' undeclared (first use in this function)"
+     "why": "/tmp/tmpy09w0tun/p45.c:2:45: error: 'splice' undeclared (first use in this function)"
     },
     "x86_64": {
      "builds": false,
-     "why": "/tmp/tmpvc7tae52/p45.c:2:45: error: 'splice' undeclared (first use in this function)"
+     "why": "/tmp/tmpy09w0tun/p45.c:2:45: error: 'splice' undeclared (first use in this function)"
     }
    }
   },
@@ -698,11 +698,11 @@
    "results": {
     "aarch64le": {
      "builds": false,
-     "why": "/tmp/tmpvc7tae52/p46.c:2:45: error: 'pidfd_open' undeclared (first use in this function)"
+     "why": "/tmp/tmpy09w0tun/p46.c:2:45: error: 'pidfd_open' undeclared (first use in this function)"
     },
     "x86_64": {
      "builds": false,
-     "why": "/tmp/tmpvc7tae52/p46.c:2:45: error: 'pidfd_open' undeclared (first use in this function)"
+     "why": "/tmp/tmpy09w0tun/p46.c:2:45: error: 'pidfd_open' undeclared (first use in this function)"
     }
    }
   },
@@ -713,11 +713,11 @@
    "results": {
     "aarch64le": {
      "builds": false,
-     "why": "/tmp/tmpvc7tae52/p47.c:3:45: error: 'dup3' undeclared (first use in this function); did you mean 'dup2'?"
+     "why": "/tmp/tmpy09w0tun/p47.c:3:45: error: 'dup3' undeclared (first use in this function); did you mean 'dup2'?"
     },
     "x86_64": {
      "builds": false,
-     "why": "/tmp/tmpvc7tae52/p47.c:3:45: error: 'dup3' undeclared (first use in this function); did you mean 'dup2'?"
+     "why": "/tmp/tmpy09w0tun/p47.c:3:45: error: 'dup3' undeclared (first use in this function); did you mean 'dup2'?"
     }
    }
   },
@@ -728,11 +728,11 @@
    "results": {
     "aarch64le": {
      "builds": false,
-     "why": "/tmp/tmpvc7tae52/p48.c:2:45: error: 'preadv' undeclared (first use in this function); did you mean 'readv'?"
+     "why": "/tmp/tmpy09w0tun/p48.c:2:45: error: 'preadv' undeclared (first use in this function); did you mean 'readv'?"
     },
     "x86_64": {
      "builds": false,
-     "why": "/tmp/tmpvc7tae52/p48.c:2:45: error: 'preadv' undeclared (first use in this function); did you mean 'readv'?"
+     "why": "/tmp/tmpy09w0tun/p48.c:2:45: error: 'preadv' undeclared (first use in this function); did you mean 'readv'?"
     }
    }
   },
@@ -743,11 +743,11 @@
    "results": {
     "aarch64le": {
      "builds": false,
-     "why": "/tmp/tmpvc7tae52/p49.c:2:45: error: 'pwritev' undeclared (first use in this function); did you mean 'writev'?"
+     "why": "/tmp/tmpy09w0tun/p49.c:2:45: error: 'pwritev' undeclared (first use in this function); did you mean 'writev'?"
     },
     "x86_64": {
      "builds": false,
-     "why": "/tmp/tmpvc7tae52/p49.c:2:45: error: 'pwritev' undeclared (first use in this function); did you mean 'writev'?"
+     "why": "/tmp/tmpy09w0tun/p49.c:2:45: error: 'pwritev' undeclared (first use in this function); did you mean 'writev'?"
     }
    }
   },
@@ -758,11 +758,11 @@
    "results": {
     "aarch64le": {
      "builds": false,
-     "why": "/tmp/tmpvc7tae52/p50.c:2:45: error: 'syncfs' undeclared (first use in this function); did you mean 'sync'?"
+     "why": "/tmp/tmpy09w0tun/p50.c:2:45: error: 'syncfs' undeclared (first use in this function); did you mean 'sync'?"
     },
     "x86_64": {
      "builds": false,
-     "why": "/tmp/tmpvc7tae52/p50.c:2:45: error: 'syncfs' undeclared (first use in this function); did you mean 'sync'?"
+     "why": "/tmp/tmpy09w0tun/p50.c:2:45: error: 'syncfs' undeclared (first use in this function); did you mean 'sync'?"
     }
    }
   },
@@ -773,11 +773,11 @@
    "results": {
     "aarch64le": {
      "builds": false,
-     "why": "/tmp/tmpvc7tae52/p51.c:2:45: error: 'readahead' undeclared (first use in this function)"
+     "why": "/tmp/tmpy09w0tun/p51.c:2:45: error: 'readahead' undeclared (first use in this function)"
     },
     "x86_64": {
      "builds": false,
-     "why": "/tmp/tmpvc7tae52/p51.c:2:45: error: 'readahead' undeclared (first use in this function)"
+     "why": "/tmp/tmpy09w0tun/p51.c:2:45: error: 'readahead' undeclared (first use in this function)"
     }
    }
   },
@@ -788,11 +788,11 @@
    "results": {
     "aarch64le": {
      "builds": false,
-     "why": "/tmp/tmpvc7tae52/p52.c:2:45: error: 'capset' undeclared (first use in this function)"
+     "why": "/tmp/tmpy09w0tun/p52.c:2:45: error: 'capset' undeclared (first use in this function)"
     },
     "x86_64": {
      "builds": false,
-     "why": "/tmp/tmpvc7tae52/p52.c:2:45: error: 'capset' undeclared (first use in this function)"
+     "why": "/tmp/tmpy09w0tun/p52.c:2:45: error: 'capset' undeclared (first use in this function)"
     }
    }
   },
@@ -803,11 +803,11 @@
    "results": {
     "aarch64le": {
      "builds": false,
-     "why": "/tmp/tmpvc7tae52/p53.c:2:45: error: 'sd_notify' undeclared (first use in this function)"
+     "why": "/tmp/tmpy09w0tun/p53.c:2:45: error: 'sd_notify' undeclared (first use in this function)"
     },
     "x86_64": {
      "builds": false,
-     "why": "/tmp/tmpvc7tae52/p53.c:2:45: error: 'sd_notify' undeclared (first use in this function)"
+     "why": "/tmp/tmpy09w0tun/p53.c:2:45: error: 'sd_notify' undeclared (first use in this function)"
     }
    }
   },
@@ -818,11 +818,11 @@
    "results": {
     "aarch64le": {
      "builds": false,
-     "why": "/tmp/tmpvc7tae52/p54.c:10:2: error: #error MAP_POPULATE not defined"
+     "why": "/tmp/tmpy09w0tun/p54.c:10:2: error: #error MAP_POPULATE not defined"
     },
     "x86_64": {
      "builds": false,
-     "why": "/tmp/tmpvc7tae52/p54.c:10:2: error: #error MAP_POPULATE not defined"
+     "why": "/tmp/tmpy09w0tun/p54.c:10:2: error: #error MAP_POPULATE not defined"
     }
    }
   },
@@ -833,11 +833,11 @@
    "results": {
     "aarch64le": {
      "builds": false,
-     "why": "/tmp/tmpvc7tae52/p55.c:10:2: error: #error MAP_HUGETLB not defined"
+     "why": "/tmp/tmpy09w0tun/p55.c:10:2: error: #error MAP_HUGETLB not defined"
     },
     "x86_64": {
      "builds": false,
-     "why": "/tmp/tmpvc7tae52/p55.c:10:2: error: #error MAP_HUGETLB not defined"
+     "why": "/tmp/tmpy09w0tun/p55.c:10:2: error: #error MAP_HUGETLB not defined"
     }
    }
   },
@@ -848,11 +848,11 @@
    "results": {
     "aarch64le": {
      "builds": false,
-     "why": "/tmp/tmpvc7tae52/p56.c:10:2: error: #error MAP_NORESERVE not defined"
+     "why": "/tmp/tmpy09w0tun/p56.c:10:2: error: #error MAP_NORESERVE not defined"
     },
     "x86_64": {
      "builds": false,
-     "why": "/tmp/tmpvc7tae52/p56.c:10:2: error: #error MAP_NORESERVE not defined"
+     "why": "/tmp/tmpy09w0tun/p56.c:10:2: error: #error MAP_NORESERVE not defined"
     }
    }
   },
@@ -863,11 +863,11 @@
    "results": {
     "aarch64le": {
      "builds": false,
-     "why": "/tmp/tmpvc7tae52/p57.c:10:2: error: #error MAP_GROWSDOWN not defined"
+     "why": "/tmp/tmpy09w0tun/p57.c:10:2: error: #error MAP_GROWSDOWN not defined"
     },
     "x86_64": {
      "builds": false,
-     "why": "/tmp/tmpvc7tae52/p57.c:10:2: error: #error MAP_GROWSDOWN not defined"
+     "why": "/tmp/tmpy09w0tun/p57.c:10:2: error: #error MAP_GROWSDOWN not defined"
     }
    }
   },
@@ -878,11 +878,11 @@
    "results": {
     "aarch64le": {
      "builds": false,
-     "why": "/tmp/tmpvc7tae52/p58.c:10:2: error: #error O_DIRECT not defined"
+     "why": "/tmp/tmpy09w0tun/p58.c:10:2: error: #error O_DIRECT not defined"
     },
     "x86_64": {
      "builds": false,
-     "why": "/tmp/tmpvc7tae52/p58.c:10:2: error: #error O_DIRECT not defined"
+     "why": "/tmp/tmpy09w0tun/p58.c:10:2: error: #error O_DIRECT not defined"
     }
    }
   },
@@ -893,11 +893,11 @@
    "results": {
     "aarch64le": {
      "builds": false,
-     "why": "/tmp/tmpvc7tae52/p59.c:10:2: error: #error O_TMPFILE not defined"
+     "why": "/tmp/tmpy09w0tun/p59.c:10:2: error: #error O_TMPFILE not defined"
     },
     "x86_64": {
      "builds": false,
-     "why": "/tmp/tmpvc7tae52/p59.c:10:2: error: #error O_TMPFILE not defined"
+     "why": "/tmp/tmpy09w0tun/p59.c:10:2: error: #error O_TMPFILE not defined"
     }
    }
   },
@@ -908,11 +908,11 @@
    "results": {
     "aarch64le": {
      "builds": false,
-     "why": "/tmp/tmpvc7tae52/p60.c:10:2: error: #error O_NOATIME not defined"
+     "why": "/tmp/tmpy09w0tun/p60.c:10:2: error: #error O_NOATIME not defined"
     },
     "x86_64": {
      "builds": false,
-     "why": "/tmp/tmpvc7tae52/p60.c:10:2: error: #error O_NOATIME not defined"
+     "why": "/tmp/tmpy09w0tun/p60.c:10:2: error: #error O_NOATIME not defined"
     }
    }
   },
@@ -923,11 +923,11 @@
    "results": {
     "aarch64le": {
      "builds": false,
-     "why": "/tmp/tmpvc7tae52/p61.c:10:2: error: #error O_PATH not defined"
+     "why": "/tmp/tmpy09w0tun/p61.c:10:2: error: #error O_PATH not defined"
     },
     "x86_64": {
      "builds": false,
-     "why": "/tmp/tmpvc7tae52/p61.c:10:2: error: #error O_PATH not defined"
+     "why": "/tmp/tmpy09w0tun/p61.c:10:2: error: #error O_PATH not defined"
     }
    }
   },
@@ -938,11 +938,11 @@
    "results": {
     "aarch64le": {
      "builds": false,
-     "why": "/tmp/tmpvc7tae52/p62.c:10:2: error: #error MADV_DONTDUMP not defined"
+     "why": "/tmp/tmpy09w0tun/p62.c:10:2: error: #error MADV_DONTDUMP not defined"
     },
     "x86_64": {
      "builds": false,
-     "why": "/tmp/tmpvc7tae52/p62.c:10:2: error: #error MADV_DONTDUMP not defined"
+     "why": "/tmp/tmpy09w0tun/p62.c:10:2: error: #error MADV_DONTDUMP not defined"
     }
    }
   },
@@ -953,11 +953,11 @@
    "results": {
     "aarch64le": {
      "builds": false,
-     "why": "/tmp/tmpvc7tae52/p63.c:10:2: error: #error MADV_HUGEPAGE not defined"
+     "why": "/tmp/tmpy09w0tun/p63.c:10:2: error: #error MADV_HUGEPAGE not defined"
     },
     "x86_64": {
      "builds": false,
-     "why": "/tmp/tmpvc7tae52/p63.c:10:2: error: #error MADV_HUGEPAGE not defined"
+     "why": "/tmp/tmpy09w0tun/p63.c:10:2: error: #error MADV_HUGEPAGE not defined"
     }
    }
   },
@@ -968,11 +968,11 @@
    "results": {
     "aarch64le": {
      "builds": false,
-     "why": "/tmp/tmpvc7tae52/p64.c:10:2: error: #error MSG_MORE not defined"
+     "why": "/tmp/tmpy09w0tun/p64.c:10:2: error: #error MSG_MORE not defined"
     },
     "x86_64": {
      "builds": false,
-     "why": "/tmp/tmpvc7tae52/p64.c:10:2: error: #error MSG_MORE not defined"
+     "why": "/tmp/tmpy09w0tun/p64.c:10:2: error: #error MSG_MORE not defined"
     }
    }
   },
@@ -983,11 +983,11 @@
    "results": {
     "aarch64le": {
      "builds": false,
-     "why": "/tmp/tmpvc7tae52/p65.c:10:2: error: #error TCP_CORK not defined"
+     "why": "/tmp/tmpy09w0tun/p65.c:10:2: error: #error TCP_CORK not defined"
     },
     "x86_64": {
      "builds": false,
-     "why": "/tmp/tmpvc7tae52/p65.c:10:2: error: #error TCP_CORK not defined"
+     "why": "/tmp/tmpy09w0tun/p65.c:10:2: error: #error TCP_CORK not defined"
     }
    }
   },
@@ -998,11 +998,11 @@
    "results": {
     "aarch64le": {
      "builds": false,
-     "why": "/tmp/tmpvc7tae52/p66.c:10:2: error: #error SO_BINDTODEVICE not defined"
+     "why": "/tmp/tmpy09w0tun/p66.c:10:2: error: #error SO_BINDTODEVICE not defined"
     },
     "x86_64": {
      "builds": false,
-     "why": "/tmp/tmpvc7tae52/p66.c:10:2: error: #error SO_BINDTODEVICE not defined"
+     "why": "/tmp/tmpy09w0tun/p66.c:10:2: error: #error SO_BINDTODEVICE not defined"
     }
    }
   },
@@ -1013,11 +1013,11 @@
    "results": {
     "aarch64le": {
      "builds": false,
-     "why": "/tmp/tmpvc7tae52/p67.c:10:2: error: #error IP_FREEBIND not defined"
+     "why": "/tmp/tmpy09w0tun/p67.c:10:2: error: #error IP_FREEBIND not defined"
     },
     "x86_64": {
      "builds": false,
-     "why": "/tmp/tmpvc7tae52/p67.c:10:2: error: #error IP_FREEBIND not defined"
+     "why": "/tmp/tmpy09w0tun/p67.c:10:2: error: #error IP_FREEBIND not defined"
     }
    }
   },
@@ -1028,11 +1028,11 @@
    "results": {
     "aarch64le": {
      "builds": false,
-     "why": "/tmp/tmpvc7tae52/p68.c:10:2: error: #error IP_TRANSPARENT not defined"
+     "why": "/tmp/tmpy09w0tun/p68.c:10:2: error: #error IP_TRANSPARENT not defined"
     },
     "x86_64": {
      "builds": false,
-     "why": "/tmp/tmpvc7tae52/p68.c:10:2: error: #error IP_TRANSPARENT not defined"
+     "why": "/tmp/tmpy09w0tun/p68.c:10:2: error: #error IP_TRANSPARENT not defined"
     }
    }
   },
@@ -1043,11 +1043,11 @@
    "results": {
     "aarch64le": {
      "builds": false,
-     "why": "/tmp/tmpvc7tae52/p69.c:10:2: error: #error AF_PACKET not defined"
+     "why": "/tmp/tmpy09w0tun/p69.c:10:2: error: #error AF_PACKET not defined"
     },
     "x86_64": {
      "builds": false,
-     "why": "/tmp/tmpvc7tae52/p69.c:10:2: error: #error AF_PACKET not defined"
+     "why": "/tmp/tmpy09w0tun/p69.c:10:2: error: #error AF_PACKET not defined"
     }
    }
   },
@@ -1058,11 +1058,11 @@
    "results": {
     "aarch64le": {
      "builds": false,
-     "why": "/tmp/tmpvc7tae52/p70.c:10:2: error: #error F_GETPIPE_SZ not defined"
+     "why": "/tmp/tmpy09w0tun/p70.c:10:2: error: #error F_GETPIPE_SZ not defined"
     },
     "x86_64": {
      "builds": false,
-     "why": "/tmp/tmpvc7tae52/p70.c:10:2: error: #error F_GETPIPE_SZ not defined"
+     "why": "/tmp/tmpy09w0tun/p70.c:10:2: error: #error F_GETPIPE_SZ not defined"
     }
    }
   },
@@ -1073,11 +1073,11 @@
    "results": {
     "aarch64le": {
      "builds": false,
-     "why": "/tmp/tmpvc7tae52/p71.c:10:2: error: #error CLONE_NEWNS not defined"
+     "why": "/tmp/tmpy09w0tun/p71.c:10:2: error: #error CLONE_NEWNS not defined"
     },
     "x86_64": {
      "builds": false,
-     "why": "/tmp/tmpvc7tae52/p71.c:10:2: error: #error CLONE_NEWNS not defined"
+     "why": "/tmp/tmpy09w0tun/p71.c:10:2: error: #error CLONE_NEWNS not defined"
     }
    }
   },
@@ -1088,11 +1088,11 @@
    "results": {
     "aarch64le": {
      "builds": false,
-     "why": "/tmp/tmpvc7tae52/p72.c:10:2: error: #error CLONE_NEWPID not defined"
+     "why": "/tmp/tmpy09w0tun/p72.c:10:2: error: #error CLONE_NEWPID not defined"
     },
     "x86_64": {
      "builds": false,
-     "why": "/tmp/tmpvc7tae52/p72.c:10:2: error: #error CLONE_NEWPID not defined"
+     "why": "/tmp/tmpy09w0tun/p72.c:10:2: error: #error CLONE_NEWPID not defined"
     }
    }
   },
@@ -1103,11 +1103,11 @@
    "results": {
     "aarch64le": {
      "builds": false,
-     "why": "/tmp/tmpvc7tae52/p73.c:10:2: error: #error CLONE_NEWNET not defined"
+     "why": "/tmp/tmpy09w0tun/p73.c:10:2: error: #error CLONE_NEWNET not defined"
     },
     "x86_64": {
      "builds": false,
-     "why": "/tmp/tmpvc7tae52/p73.c:10:2: error: #error CLONE_NEWNET not defined"
+     "why": "/tmp/tmpy09w0tun/p73.c:10:2: error: #error CLONE_NEWNET not defined"
     }
    }
   },
@@ -1118,11 +1118,11 @@
    "results": {
     "aarch64le": {
      "builds": false,
-     "why": "/tmp/tmpvc7tae52/p74.c:10:2: error: #error MADV_HWPOISON not defined"
+     "why": "/tmp/tmpy09w0tun/p74.c:10:2: error: #error MADV_HWPOISON not defined"
     },
     "x86_64": {
      "builds": false,
-     "why": "/tmp/tmpvc7tae52/p74.c:10:2: error: #error MADV_HWPOISON not defined"
+     "why": "/tmp/tmpy09w0tun/p74.c:10:2: error: #error MADV_HWPOISON not defined"
     }
    }
   },
@@ -1133,11 +1133,11 @@
    "results": {
     "aarch64le": {
      "builds": false,
-     "why": "/tmp/tmpvc7tae52/p75.c:10:2: error: #error SO_PEERCRED not defined"
+     "why": "/tmp/tmpy09w0tun/p75.c:10:2: error: #error SO_PEERCRED not defined"
     },
     "x86_64": {
      "builds": false,
-     "why": "/tmp/tmpvc7tae52/p75.c:10:2: error: #error SO_PEERCRED not defined"
+     "why": "/tmp/tmpy09w0tun/p75.c:10:2: error: #error SO_PEERCRED not defined"
     }
    }
   },
@@ -1148,11 +1148,11 @@
    "results": {
     "aarch64le": {
      "builds": false,
-     "why": "/tmp/tmpvc7tae52/p76.c:10:2: error: #error F_SETPIPE_SZ not defined"
+     "why": "/tmp/tmpy09w0tun/p76.c:10:2: error: #error F_SETPIPE_SZ not defined"
     },
     "x86_64": {
      "builds": false,
-     "why": "/tmp/tmpvc7tae52/p76.c:10:2: error: #error F_SETPIPE_SZ not defined"
+     "why": "/tmp/tmpy09w0tun/p76.c:10:2: error: #error F_SETPIPE_SZ not defined"
     }
    }
   },
@@ -1163,11 +1163,11 @@
    "results": {
     "aarch64le": {
      "builds": false,
-     "why": "/tmp/tmpvc7tae52/p77.c:10:2: error: #error CLOCK_MONOTONIC_RAW not defined"
+     "why": "/tmp/tmpy09w0tun/p77.c:10:2: error: #error CLOCK_MONOTONIC_RAW not defined"
     },
     "x86_64": {
      "builds": false,
-     "why": "/tmp/tmpvc7tae52/p77.c:10:2: error: #error CLOCK_MONOTONIC_RAW not defined"
+     "why": "/tmp/tmpy09w0tun/p77.c:10:2: error: #error CLOCK_MONOTONIC_RAW not defined"
     }
    }
   },
@@ -1178,11 +1178,11 @@
    "results": {
     "aarch64le": {
      "builds": false,
-     "why": "/tmp/tmpvc7tae52/p78.c:10:2: error: #error CLOCK_BOOTTIME not defined"
+     "why": "/tmp/tmpy09w0tun/p78.c:10:2: error: #error CLOCK_BOOTTIME not defined"
     },
     "x86_64": {
      "builds": false,
-     "why": "/tmp/tmpvc7tae52/p78.c:10:2: error: #error CLOCK_BOOTTIME not defined"
+     "why": "/tmp/tmpy09w0tun/p78.c:10:2: error: #error CLOCK_BOOTTIME not defined"
     }
    }
   },
@@ -1193,11 +1193,11 @@
    "results": {
     "aarch64le": {
      "builds": false,
-     "why": "/tmp/tmpvc7tae52/p79.c:10:2: error: #error CLOCK_REALTIME_COARSE not defined"
+     "why": "/tmp/tmpy09w0tun/p79.c:10:2: error: #error CLOCK_REALTIME_COARSE not defined"
     },
     "x86_64": {
      "builds": false,
-     "why": "/tmp/tmpvc7tae52/p79.c:10:2: error: #error CLOCK_REALTIME_COARSE not defined"
+     "why": "/tmp/tmpy09w0tun/p79.c:10:2: error: #error CLOCK_REALTIME_COARSE not defined"
     }
    }
   },
@@ -1208,11 +1208,11 @@
    "results": {
     "aarch64le": {
      "builds": false,
-     "why": "/tmp/tmpvc7tae52/p80.c:10:2: error: #error CLOCK_MONOTONIC_COARSE not defined"
+     "why": "/tmp/tmpy09w0tun/p80.c:10:2: error: #error CLOCK_MONOTONIC_COARSE not defined"
     },
     "x86_64": {
      "builds": false,
-     "why": "/tmp/tmpvc7tae52/p80.c:10:2: error: #error CLOCK_MONOTONIC_COARSE not defined"
+     "why": "/tmp/tmpy09w0tun/p80.c:10:2: error: #error CLOCK_MONOTONIC_COARSE not defined"
     }
    }
   },
@@ -1238,11 +1238,11 @@
    "results": {
     "aarch64le": {
      "builds": false,
-     "why": "/tmp/tmpvc7tae52/p82.c:9:2: error: #error MFD_CLOEXEC not defined"
+     "why": "/tmp/tmpy09w0tun/p82.c:9:2: error: #error MFD_CLOEXEC not defined"
     },
     "x86_64": {
      "builds": false,
-     "why": "/tmp/tmpvc7tae52/p82.c:9:2: error: #error MFD_CLOEXEC not defined"
+     "why": "/tmp/tmpy09w0tun/p82.c:9:2: error: #error MFD_CLOEXEC not defined"
     }
    }
   },
@@ -1373,11 +1373,11 @@
    "results": {
     "aarch64le": {
      "builds": false,
-     "why": "/tmp/tmpvc7tae52/p91.c:2:41: error: 'struct dirent' has no member named 'd_type'"
+     "why": "/tmp/tmpy09w0tun/p91.c:2:41: error: 'struct dirent' has no member named 'd_type'"
     },
     "x86_64": {
      "builds": false,
-     "why": "/tmp/tmpvc7tae52/p91.c:2:41: error: 'struct dirent' has no member named 'd_type'"
+     "why": "/tmp/tmpy09w0tun/p91.c:2:41: error: 'struct dirent' has no member named 'd_type'"
     }
    }
   },
@@ -1388,11 +1388,11 @@
    "results": {
     "aarch64le": {
      "builds": false,
-     "why": "/tmp/tmpvc7tae52/p92.c:2:42: error: 'struct utsname' has no member named 'domainname'"
+     "why": "/tmp/tmpy09w0tun/p92.c:2:42: error: 'struct utsname' has no member named 'domainname'"
     },
     "x86_64": {
      "builds": false,
-     "why": "/tmp/tmpvc7tae52/p92.c:2:42: error: 'struct utsname' has no member named 'domainname'"
+     "why": "/tmp/tmpy09w0tun/p92.c:2:42: error: 'struct utsname' has no member named 'domainname'"
     }
    }
   },
@@ -1568,11 +1568,11 @@
    "results": {
     "aarch64le": {
      "builds": false,
-     "why": "/tmp/tmpvc7tae52/p104.c:2:45: error: 'arc4random_buf' undeclared (first use in this function)"
+     "why": "/tmp/tmpy09w0tun/p104.c:2:45: error: 'arc4random_buf' undeclared (first use in this function)"
     },
     "x86_64": {
      "builds": false,
-     "why": "/tmp/tmpvc7tae52/p104.c:2:45: error: 'arc4random_buf' undeclared (first use in this function)"
+     "why": "/tmp/tmpy09w0tun/p104.c:2:45: error: 'arc4random_buf' undeclared (first use in this function)"
     }
    }
   },
@@ -1838,11 +1838,11 @@
    "results": {
     "aarch64le": {
      "builds": false,
-     "why": "/tmp/tmpvc7tae52/p122.c:3:2: error: #error UNIX_PATH_MAX not defined"
+     "why": "/tmp/tmpy09w0tun/p122.c:3:2: error: #error UNIX_PATH_MAX not defined"
     },
     "x86_64": {
      "builds": false,
-     "why": "/tmp/tmpvc7tae52/p122.c:3:2: error: #error UNIX_PATH_MAX not defined"
+     "why": "/tmp/tmpy09w0tun/p122.c:3:2: error: #error UNIX_PATH_MAX not defined"
     }
    }
   },
@@ -1853,11 +1853,11 @@
    "results": {
     "aarch64le": {
      "builds": false,
-     "why": "/tmp/tmpvc7tae52/p123.c:3:2: error: #error DT_DIR not defined"
+     "why": "/tmp/tmpy09w0tun/p123.c:3:2: error: #error DT_DIR not defined"
     },
     "x86_64": {
      "builds": false,
-     "why": "/tmp/tmpvc7tae52/p123.c:3:2: error: #error DT_DIR not defined"
+     "why": "/tmp/tmpy09w0tun/p123.c:3:2: error: #error DT_DIR not defined"
     }
    }
   },
@@ -1973,11 +1973,11 @@
    "results": {
     "aarch64le": {
      "builds": false,
-     "why": "/tmp/tmpvc7tae52/p131.c:1:10: fatal error: hw/pci.h: No such file or directory"
+     "why": "/tmp/tmpy09w0tun/p131.c:1:10: fatal error: hw/pci.h: No such file or directory"
     },
     "x86_64": {
      "builds": false,
-     "why": "/tmp/tmpvc7tae52/p131.c:1:10: fatal error: hw/pci.h: No such file or directory"
+     "why": "/tmp/tmpy09w0tun/p131.c:1:10: fatal error: hw/pci.h: No such file or directory"
     }
    }
   },
@@ -2063,11 +2063,11 @@
    "results": {
     "aarch64le": {
      "builds": false,
-     "why": "/tmp/tmpvc7tae52/p137.c:1:10: fatal error: sys/kernel.h: No such file or directory"
+     "why": "/tmp/tmpy09w0tun/p137.c:1:10: fatal error: sys/kernel.h: No such file or directory"
     },
     "x86_64": {
      "builds": false,
-     "why": "/tmp/tmpvc7tae52/p137.c:1:10: fatal error: sys/kernel.h: No such file or directory"
+     "why": "/tmp/tmpy09w0tun/p137.c:1:10: fatal error: sys/kernel.h: No such file or directory"
     }
    }
   },
@@ -2078,11 +2078,11 @@
    "results": {
     "aarch64le": {
      "builds": false,
-     "why": "/tmp/tmpvc7tae52/p138.c:1:10: fatal error: sys/proxy.h: No such file or directory"
+     "why": "/tmp/tmpy09w0tun/p138.c:1:10: fatal error: sys/proxy.h: No such file or directory"
     },
     "x86_64": {
      "builds": false,
-     "why": "/tmp/tmpvc7tae52/p138.c:1:10: fatal error: sys/proxy.h: No such file or directory"
+     "why": "/tmp/tmpy09w0tun/p138.c:1:10: fatal error: sys/proxy.h: No such file or directory"
     }
    }
   },
@@ -2093,11 +2093,11 @@
    "results": {
     "aarch64le": {
      "builds": false,
-     "why": "/tmp/tmpvc7tae52/p139.c:1:10: fatal error: sys/psinfo.h: No such file or directory"
+     "why": "/tmp/tmpy09w0tun/p139.c:1:10: fatal error: sys/psinfo.h: No such file or directory"
     },
     "x86_64": {
      "builds": false,
-     "why": "/tmp/tmpvc7tae52/p139.c:1:10: fatal error: sys/psinfo.h: No such file or directory"
+     "why": "/tmp/tmpy09w0tun/p139.c:1:10: fatal error: sys/psinfo.h: No such file or directory"
     }
    }
   },
@@ -2108,11 +2108,11 @@
    "results": {
     "aarch64le": {
      "builds": false,
-     "why": "/tmp/tmpvc7tae52/p140.c:1:10: fatal error: sys/osinfo.h: No such file or directory"
+     "why": "/tmp/tmpy09w0tun/p140.c:1:10: fatal error: sys/osinfo.h: No such file or directory"
     },
     "x86_64": {
      "builds": false,
-     "why": "/tmp/tmpvc7tae52/p140.c:1:10: fatal error: sys/osinfo.h: No such file or directory"
+     "why": "/tmp/tmpy09w0tun/p140.c:1:10: fatal error: sys/osinfo.h: No such file or directory"
     }
    }
   },
@@ -2123,11 +2123,11 @@
    "results": {
     "aarch64le": {
      "builds": false,
-     "why": "/tmp/tmpvc7tae52/p141.c:1:10: fatal error: sys/vc.h: No such file or directory"
+     "why": "/tmp/tmpy09w0tun/p141.c:1:10: fatal error: sys/vc.h: No such file or directory"
     },
     "x86_64": {
      "builds": false,
-     "why": "/tmp/tmpvc7tae52/p141.c:1:10: fatal error: sys/vc.h: No such file or directory"
+     "why": "/tmp/tmpy09w0tun/p141.c:1:10: fatal error: sys/vc.h: No such file or directory"
     }
    }
   },
@@ -2138,11 +2138,11 @@
    "results": {
     "aarch64le": {
      "builds": false,
-     "why": "/tmp/tmpvc7tae52/p142.c:1:10: fatal error: i86.h: No such file or directory"
+     "why": "/tmp/tmpy09w0tun/p142.c:1:10: fatal error: i86.h: No such file or directory"
     },
     "x86_64": {
      "builds": false,
-     "why": "/tmp/tmpvc7tae52/p142.c:1:10: fatal error: i86.h: No such file or directory"
+     "why": "/tmp/tmpy09w0tun/p142.c:1:10: fatal error: i86.h: No such file or directory"
     }
    }
   },
@@ -2370,7 +2370,318 @@
      "why": ""
     }
    }
+  },
+  {
+   "rule": "QP043",
+   "expect": "missing",
+   "what": "CLOCK_BOOTTIME",
+   "results": {
+    "aarch64le": {
+     "builds": false,
+     "why": "/tmp/tmpy09w0tun/p158.c:3:2: error: #error CLOCK_BOOTTIME not defined"
+    },
+    "x86_64": {
+     "builds": false,
+     "why": "/tmp/tmpy09w0tun/p158.c:3:2: error: #error CLOCK_BOOTTIME not defined"
+    }
+   }
+  },
+  {
+   "rule": "QP043",
+   "expect": "missing",
+   "what": "CLOCK_MONOTONIC_RAW",
+   "results": {
+    "aarch64le": {
+     "builds": false,
+     "why": "/tmp/tmpy09w0tun/p159.c:3:2: error: #error CLOCK_MONOTONIC_RAW not defined"
+    },
+    "x86_64": {
+     "builds": false,
+     "why": "/tmp/tmpy09w0tun/p159.c:3:2: error: #error CLOCK_MONOTONIC_RAW not defined"
+    }
+   }
+  },
+  {
+   "rule": "QP043",
+   "expect": "missing",
+   "what": "CLOCK_MONOTONIC_COARSE",
+   "results": {
+    "aarch64le": {
+     "builds": false,
+     "why": "/tmp/tmpy09w0tun/p160.c:3:2: error: #error CLOCK_MONOTONIC_COARSE not defined"
+    },
+    "x86_64": {
+     "builds": false,
+     "why": "/tmp/tmpy09w0tun/p160.c:3:2: error: #error CLOCK_MONOTONIC_COARSE not defined"
+    }
+   }
+  },
+  {
+   "rule": "QP043",
+   "expect": "missing",
+   "what": "CLOCK_REALTIME_COARSE",
+   "results": {
+    "aarch64le": {
+     "builds": false,
+     "why": "/tmp/tmpy09w0tun/p161.c:3:2: error: #error CLOCK_REALTIME_COARSE not defined"
+    },
+    "x86_64": {
+     "builds": false,
+     "why": "/tmp/tmpy09w0tun/p161.c:3:2: error: #error CLOCK_REALTIME_COARSE not defined"
+    }
+   }
+  },
+  {
+   "rule": "QP043",
+   "expect": "present",
+   "what": "CLOCK_MONOTONIC",
+   "results": {
+    "aarch64le": {
+     "builds": true,
+     "why": ""
+    },
+    "x86_64": {
+     "builds": true,
+     "why": ""
+    }
+   }
+  },
+  {
+   "rule": "QP044",
+   "expect": "missing",
+   "what": "socket() with only <netinet/in.h>",
+   "results": {
+    "aarch64le": {
+     "builds": false,
+     "why": "/tmp/tmpy09w0tun/p163.c:2:23: error: implicit declaration of function 'socket' [-Werror=implicit-function-declaration]"
+    },
+    "x86_64": {
+     "builds": false,
+     "why": "/tmp/tmpy09w0tun/p163.c:2:23: error: implicit declaration of function 'socket' [-Werror=implicit-function-declaration]"
+    }
+   }
+  },
+  {
+   "rule": "QP044",
+   "expect": "present",
+   "what": "socket() with <sys/socket.h> (-lsocket)",
+   "results": {
+    "aarch64le": {
+     "builds": true,
+     "why": ""
+    },
+    "x86_64": {
+     "builds": true,
+     "why": ""
+    }
+   }
+  },
+  {
+   "rule": "QP060",
+   "expect": "missing",
+   "what": "socket() linked without -lsocket",
+   "results": {
+    "aarch64le": {
+     "builds": false,
+     "why": "/root/qnx800/host/linux/x86_64/usr/bin/aarch64-unknown-nto-qnx8.0.0-ld: p165.c:(.text+0x8): undefined reference to `socket'"
+    },
+    "x86_64": {
+     "builds": false,
+     "why": "p165.c:(.text+0x7): undefined reference to `socket'"
+    }
+   }
+  },
+  {
+   "rule": "QP060",
+   "expect": "present",
+   "what": "socket() linked with -lsocket",
+   "results": {
+    "aarch64le": {
+     "builds": true,
+     "why": ""
+    },
+    "x86_64": {
+     "builds": true,
+     "why": ""
+    }
+   }
+  },
+  {
+   "rule": "QP061",
+   "expect": "present",
+   "what": "dlopen() without -ldl",
+   "results": {
+    "aarch64le": {
+     "builds": true,
+     "why": ""
+    },
+    "x86_64": {
+     "builds": true,
+     "why": ""
+    }
+   }
+  },
+  {
+   "rule": "QP061",
+   "expect": "present",
+   "what": "pthread_create() without -lpthread",
+   "results": {
+    "aarch64le": {
+     "builds": true,
+     "why": ""
+    },
+    "x86_64": {
+     "builds": true,
+     "why": ""
+    }
+   }
+  },
+  {
+   "rule": "QP061",
+   "expect": "present",
+   "what": "timer_create() without -lrt",
+   "results": {
+    "aarch64le": {
+     "builds": true,
+     "why": ""
+    },
+    "x86_64": {
+     "builds": true,
+     "why": ""
+    }
+   }
+  },
+  {
+   "rule": "QP064",
+   "expect": "missing",
+   "what": "qcc -static-libstdc++",
+   "results": {
+    "aarch64le": {
+     "builds": false,
+     "why": "cc: unknown option: -static-libstdc++"
+    },
+    "x86_64": {
+     "builds": false,
+     "why": "cc: unknown option: -static-libstdc++"
+    }
+   }
+  },
+  {
+   "rule": "QP064",
+   "expect": "missing",
+   "what": "qcc -static-libgcc",
+   "results": {
+    "aarch64le": {
+     "builds": false,
+     "why": "cc: unknown option: -static-libgcc"
+    },
+    "x86_64": {
+     "builds": false,
+     "why": "cc: unknown option: -static-libgcc"
+    }
+   }
   }
  ],
- "date": "2026-12-13"
+ "date": "2026-12-13",
+ "target": {
+  "uname": "QNX qnxport-target 8.0.0 2026/10/30-09:09:47EDT QEMU_virt aarch64le",
+  "checks": [
+   {
+    "rule": "QP040",
+    "expect": "missing",
+    "what": "/proc/self/exe",
+    "present": false
+   },
+   {
+    "rule": "QP040",
+    "expect": "missing",
+    "what": "/proc/self/maps",
+    "present": false
+   },
+   {
+    "rule": "QP040",
+    "expect": "missing",
+    "what": "/proc/self/status",
+    "present": false
+   },
+   {
+    "rule": "QP040",
+    "expect": "missing",
+    "what": "/proc/self/fd",
+    "present": false
+   },
+   {
+    "rule": "QP040",
+    "expect": "missing",
+    "what": "/proc/meminfo",
+    "present": false
+   },
+   {
+    "rule": "QP040",
+    "expect": "missing",
+    "what": "/proc/cpuinfo",
+    "present": false
+   },
+   {
+    "rule": "QP040",
+    "expect": "missing",
+    "what": "/proc/loadavg",
+    "present": false
+   },
+   {
+    "rule": "QP040",
+    "expect": "missing",
+    "what": "/proc/mounts",
+    "present": false
+   },
+   {
+    "rule": "QP040",
+    "expect": "present",
+    "what": "/proc/self/exefile (QNX)",
+    "present": true
+   },
+   {
+    "rule": "QP040",
+    "expect": "present",
+    "what": "/proc/self/cmdline",
+    "present": true
+   },
+   {
+    "rule": "QP041",
+    "expect": "missing",
+    "what": "/sys",
+    "present": false
+   },
+   {
+    "rule": "QP042",
+    "expect": "missing",
+    "what": "/dev/shm",
+    "present": false
+   },
+   {
+    "rule": "QP042",
+    "expect": "present",
+    "what": "/dev/shmem (QNX)",
+    "present": true
+   },
+   {
+    "rule": "advice",
+    "expect": "present",
+    "what": "/dev/mqueue",
+    "present": true
+   },
+   {
+    "rule": "QP049",
+    "expect": "missing",
+    "what": "io-pkt running",
+    "present": false
+   },
+   {
+    "rule": "QP049",
+    "expect": "present",
+    "what": "io-sock running",
+    "present": true
+   }
+  ]
+ }
 }

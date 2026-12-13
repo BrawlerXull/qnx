@@ -128,7 +128,9 @@ inline constexpr Rule RULES[] = {
    "domainname is a GNU extension. Use getdomainname() or drop it.", "", false},
   // ---------------------------------------------------------------- paths & strings
   {"QP040", Kind::Path, Severity::Warning, "Linux /proc layout",
-   "QNX has /proc, but its layout differs (/proc/<pid>/as, devctl(DCMD_PROC_*)). For the executable name use _cmdname(NULL) from <process.h>, or argv[0].", "", false},
+   "QNX has /proc, but a process directory holds as, cmdline, ctl, exefile, mappings, pmap and vmstat: no exe, maps, status or fd, and "
+   "there is no /proc/meminfo or /proc/cpuinfo. Executable path: read /proc/self/exefile (a text file) or call _cmdname(NULL) from "
+   "<process.h>. System details: the system page (SYSPAGE_ENTRY) and devctl(DCMD_PROC_*).", "", false},
   {"QP041", Kind::Path, Severity::Warning, "Linux sysfs path",
    "There is no sysfs on QNX. Hardware is exposed by resource managers under /dev — talk to them with open()/devctl().", "", false},
   {"QP042", Kind::Path, Severity::Info, "Hard-coded /dev/shm path",

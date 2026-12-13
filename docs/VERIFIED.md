@@ -8,7 +8,7 @@ cc: targets available in /root/qnx800/host/linux/x86_64/etc/qcc:
 	12.2.0,gcc_ntoaarch64le
 ```
 
-**158 / 158 probes match the rules.**
+**172 / 172 probes match the rules.**
 
 | Rule | Probe | Result on QNX 8.0 |
 |---|---|---|
@@ -170,3 +170,44 @@ cc: targets available in /root/qnx800/host/linux/x86_64/etc/qcc:
 | QP066 | `qcc -V..._cpp (Dinkum C++ library)` | ✅ absent on QNX |
 | QP066 | `qcc -V..._cxx (LLVM libc++)` | ✅ available |
 | QP066 | `qcc -V..._gpp (GNU libstdc++)` | ℹ️ exists |
+| QP043 | `CLOCK_BOOTTIME` | ✅ absent on QNX |
+| QP043 | `CLOCK_MONOTONIC_RAW` | ✅ absent on QNX |
+| QP043 | `CLOCK_MONOTONIC_COARSE` | ✅ absent on QNX |
+| QP043 | `CLOCK_REALTIME_COARSE` | ✅ absent on QNX |
+| QP043 | `CLOCK_MONOTONIC` | ✅ available |
+| QP044 | `socket() with only <netinet/in.h>` | ✅ absent on QNX |
+| QP044 | `socket() with <sys/socket.h> (-lsocket)` | ✅ available |
+| QP060 | `socket() linked without -lsocket` | ✅ absent on QNX |
+| QP060 | `socket() linked with -lsocket` | ✅ available |
+| QP061 | `dlopen() without -ldl` | ✅ available |
+| QP061 | `pthread_create() without -lpthread` | ✅ available |
+| QP061 | `timer_create() without -lrt` | ✅ available |
+| QP064 | `qcc -static-libstdc++` | ✅ absent on QNX |
+| QP064 | `qcc -static-libgcc` | ✅ absent on QNX |
+
+## Run-time checks on a QNX 8.0 target
+
+Paths and services cannot be checked by compiling. These run on a live target booted with `qnxport target up`:
+
+```
+QNX qnxport-target 8.0.0 2026/10/30-09:09:47EDT QEMU_virt aarch64le
+```
+
+| Rule | Check | Result |
+|---|---|---|
+| QP040 | `/proc/self/exe` | ✅ absent on the target |
+| QP040 | `/proc/self/maps` | ✅ absent on the target |
+| QP040 | `/proc/self/status` | ✅ absent on the target |
+| QP040 | `/proc/self/fd` | ✅ absent on the target |
+| QP040 | `/proc/meminfo` | ✅ absent on the target |
+| QP040 | `/proc/cpuinfo` | ✅ absent on the target |
+| QP040 | `/proc/loadavg` | ✅ absent on the target |
+| QP040 | `/proc/mounts` | ✅ absent on the target |
+| QP040 | `/proc/self/exefile (QNX)` | ✅ present on the target |
+| QP040 | `/proc/self/cmdline` | ✅ present on the target |
+| QP041 | `/sys` | ✅ absent on the target |
+| QP042 | `/dev/shm` | ✅ absent on the target |
+| QP042 | `/dev/shmem (QNX)` | ✅ present on the target |
+| advice | `/dev/mqueue` | ✅ present on the target |
+| QP049 | `io-pkt running` | ✅ absent on the target |
+| QP049 | `io-sock running` | ✅ present on the target |
