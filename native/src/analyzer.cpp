@@ -150,6 +150,7 @@ const Rule* matchInclude(std::string_view h) {
   if (h == "sys/epoll.h") return R("QP002");
   if (h == "sys/prctl.h") return R("QP003");
   if (h == "sys/sysinfo.h") return R("QP004");
+  if (h == "sys/syscall.h") return R("QP020");
   if (h == "sys/eventfd.h" || h == "sys/timerfd.h" || h == "sys/signalfd.h") return R("QP006");
   if (h == "sys/vfs.h" || h == "sys/statfs.h") return R("QP007");
   if (h == "sys/sendfile.h") return R("QP008");
@@ -212,6 +213,7 @@ const std::unordered_map<std::string_view, const Rule*>& callRules() {
     for (auto n : {"pci_attach", "pci_attach_device", "pci_find_device"}) m[n] = R("QP080");
     for (auto n : {"qnx_spawn", "qnx_getclock", "qnx_osinfo", "qnx_proxy_attach", "qnx_name_attach", "getprio", "setprio"}) m[n] = R("QP081");
     m["MsgKeyData"] = R("QP082");
+    for (auto n : {"sysinfo", "get_nprocs", "get_nprocs_conf", "get_phys_pages", "get_avphys_pages"}) m[n] = R("QP004");
     for (auto n : {"getrandom", "getentropy", "arc4random", "arc4random_buf", "arc4random_uniform"}) m[n] = R("QP024");
     for (auto n : {"malloc_trim", "malloc_info", "malloc_stats"}) m[n] = R("QP025");
     for (auto n : {"clone", "clone3", "unshare", "setns", "pivot_root"}) m[n] = R("QP026");
@@ -612,6 +614,8 @@ class Analyzer {
         } else if (auto f = flagRules().find(t.text); f != flagRules().end()) {
           add(R(f->second), t.pos, t.text.size());
           if (const char* rep = clockReplacement(t.text)) fix(std::string("Use ") + rep, t.pos, t.pos + t.text.size(), rep);
+        } else if (t.text == "_SC_PHYS_PAGES" || t.text == "_SC_AVPHYS_PAGES") {
+          add(R("QP070"), t.pos, t.text.size());  // compiles on QNX, but sysconf() answers -1 at run time
         }
       } else if (t.kind == Tok::String) {
         const size_t q = t.text.find('"');  // skips any u8/L/u/U prefix

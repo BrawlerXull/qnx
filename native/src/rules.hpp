@@ -46,8 +46,9 @@ inline constexpr Rule RULES[] = {
    "QNX has no epoll. Use poll()/select() for portable code, or ionotify() with pulses delivered to a channel for an event-driven QNX-native design.", QDOCS "/i/ionotify.html", false},
   {"QP003", Kind::Include, Severity::Error, "prctl() is Linux-only",
    "Thread names: pthread_setname_np(). Privileges: procmgr_ability().", QDOCS "/p/procmgr_ability.html", false},
-  {"QP004", Kind::Include, Severity::Error, "sysinfo() is Linux-only",
-   "CPU count: sysconf(_SC_NPROCESSORS_ONLN). System details: the system page (SYSPAGE_ENTRY in <sys/syspage.h>).", "", false},
+  {"QP004", Kind::Include, Severity::Error, "sysinfo() / get_nprocs() are Linux-only",
+   "CPU count: sysconf(_SC_NPROCESSORS_ONLN). Total RAM: sum the \"ram\" entries of SYSPAGE_ENTRY(asinfo) (<sys/syspage.h>) — "
+   "sysconf(_SC_PHYS_PAGES) returns -1 on QNX. Free memory: st_size of stat(\"/proc\").", "", false},
   {"QP006", Kind::Include, Severity::Error, "eventfd / timerfd / signalfd headers do not exist",
    "Wake-ups: pipe() or MsgSendPulse(). Timers: timer_create() with SIGEV_PULSE (or TimerTimeout()). Signals: sigwaitinfo() in a dedicated thread.", QDOCS "/t/timer_create.html", false},
   {"QP007", Kind::Include, Severity::Error, "statfs headers do not exist",
@@ -76,7 +77,8 @@ inline constexpr Rule RULES[] = {
    "QNX has no mtab/getmntent(). Query file systems with statvfs() on known mount points.", "", false},
   // ---------------------------------------------------------------- calls
   {"QP020", Kind::Call, Severity::Error, "syscall() does not exist on QNX",
-   "QNX is a microkernel with no Linux syscall table, and has no syscall(). Call the libc function instead (e.g. gettid() from <process.h>).", "", false},
+   "QNX is a microkernel with no Linux syscall table: no syscall() and no <sys/syscall.h>. Call the libc function instead (e.g. gettid() "
+   "from <process.h> for SYS_gettid).", "", false},
   {"QP021", Kind::Call, Severity::Warning, "epoll call",
    "Replace with poll()/select(), or ionotify() + MsgReceive() for a QNX-native event loop.", QDOCS "/i/ionotify.html", false},
   {"QP022", Kind::Call, Severity::Warning, "eventfd / timerfd / signalfd call",
@@ -161,6 +163,10 @@ inline constexpr Rule RULES[] = {
   {"QP066", Kind::Build, Severity::Error, "Target or C++ variant that QNX 8.0 dropped",
    "QNX 8.0 builds for aarch64le and x86_64 only (qcc -Vgcc_ntoaarch64le / -Vgcc_ntox86_64): the 32-bit targets (armv7, x86) are gone, "
    "and so is the Dinkum C++ library (_cpp variants). Use _cxx (LLVM libc++) or _gpp (GNU libstdc++).", "", false},
+  // ---------------------------------------------------------------- builds, but behaves differently at run time
+  {"QP070", Kind::Flag, Severity::Warning, "sysconf(_SC_PHYS_PAGES) returns -1 on QNX",
+   "_SC_PHYS_PAGES and _SC_AVPHYS_PAGES compile on QNX 8.0, but sysconf() returns -1 for them. Total RAM: sum the \"ram\" entries of "
+   "SYSPAGE_ENTRY(asinfo) (<sys/syspage.h>). Free memory: st_size of stat(\"/proc\").", "", false},
   // ---------------------------------------------------------------- older QNX code moving to 8.0
   {"QP080", Kind::Call, Severity::Error, "QNX 6 PCI server API was removed",
    "<hw/pci.h>, pci_attach(), pci_attach_device() and pci_find_device() are gone. Use libpci: <pci/pci.h> with pci_device_find(), "

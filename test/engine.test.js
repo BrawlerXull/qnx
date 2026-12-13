@@ -85,6 +85,8 @@ const CASES = [
   ['QNX 6 PCI API and QNX 4 calls are errors', '#include <hw/pci.h>\nint h = pci_attach(0);\nqnx_spawn(0);\nMsgKeyData(0, 0, 0, 0, 0);\n', ['1:QP080:error', '2:QP080:error', '3:QP081:error', '4:QP082:error']],
   ['QNX 4 code under !__QNXNTO__ is compiled out', '#if defined(__QNX__) && !defined(__QNXNTO__)\n#include <sys/kernel.h>\n#endif\n', ['2:QP081:info']],
   ['io-pkt drivers in strings', 'char *d = "devnp-e1000.so";\n', ['1:QP049:warning']],
+    ['<sys/syscall.h> and sysinfo()/get_nprocs() calls', '#include <sys/syscall.h>\nint n = get_nprocs();\nsysinfo(&si);\n', ['1:QP020:error', '2:QP004:error', '3:QP004:error']],
+  ['sysconf(_SC_PHYS_PAGES) builds but returns -1 on QNX', 'long p = sysconf(_SC_PHYS_PAGES);\n#ifdef _SC_PHYS_PAGES\n#endif\n', ['1:QP070:warning']],
     ['system headers alone do not', '#include <stdio.h>\n#include <netinet/in.h>\nint s = socket(AF_INET, SOCK_STREAM, 0);\n', ['3:QP044:warning']],
 ];
 

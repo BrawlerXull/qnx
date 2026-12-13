@@ -47,6 +47,24 @@ TARGET_CHECKS = [
     ("QP049", "present", "io-sock running", "pidin ar | grep -q '[i]o-sock'"),
 ]
 
+# Programs built with qcc and run on the target: each prints 1 when the behaviour is present, 0 when not.
+TARGET_PROGRAMS = [
+    ("QP070", "missing", "sysconf(_SC_PHYS_PAGES) > 0 at run time",
+     '#include <stdio.h>\n#include <unistd.h>\nint main(void){ printf("%d", sysconf(_SC_PHYS_PAGES) > 0); return 0; }\n'),
+    ("QP070", "missing", "sysconf(_SC_AVPHYS_PAGES) > 0 at run time",
+     '#include <stdio.h>\n#include <unistd.h>\nint main(void){ printf("%d", sysconf(_SC_AVPHYS_PAGES) > 0); return 0; }\n'),
+    ("QP070", "present", "SYSPAGE_ENTRY(asinfo) \"ram\" entries give the RAM size",
+     '#include <stdio.h>\n#include <string.h>\n#include <sys/syspage.h>\nint main(void){ const struct asinfo_entry *as = SYSPAGE_ENTRY(asinfo);'
+     ' size_t n = _syspage_ptr->asinfo.entry_size / sizeof *as; const char *s = SYSPAGE_ENTRY(strings)->data; unsigned long long t = 0;'
+     ' for (size_t i = 0; i < n; i++) if (!strcmp(s + as[i].name, "ram")) t += as[i].end - as[i].start + 1; printf("%d", t > (64ull << 20)); return 0; }\n'),
+    ("QP004", "present", "sysconf(_SC_NPROCESSORS_ONLN) > 0 at run time",
+     '#include <stdio.h>\n#include <unistd.h>\nint main(void){ printf("%d", sysconf(_SC_NPROCESSORS_ONLN) > 0); return 0; }\n'),
+    ("QP040", "present", "_cmdname() returns the executable path",
+     '#include <stdio.h>\n#include <process.h>\nint main(void){ char b[512]; printf("%d", _cmdname(b) != NULL && b[0] == \'/\'); return 0; }\n'),
+    ("QP020", "present", "gettid() from <process.h>",
+     '#include <stdio.h>\n#include <process.h>\nint main(void){ printf("%d", gettid() > 0); return 0; }\n'),
+]
+
 PROBES = [
     # ---------------------------------------------------------------- headers (rules QP001–QP011)
     ("QP001", "missing", "<linux/limits.h>", inc("linux/limits.h")),
@@ -200,4 +218,12 @@ PROBES = [
     ("QP061", "present", "timer_create() without -lrt", call(["time.h"], "timer_create")),
     ("QP064", "missing", "qcc -static-libstdc++", inc("stdio.h"), {"libs": ["-static-libstdc++"]}),
     ("QP064", "missing", "qcc -static-libgcc", inc("stdio.h"), {"libs": ["-static-libgcc"]}),
+    # ---------------------------------------------------------------- found while writing the codelab
+    ("QP020", "missing", "<sys/syscall.h>", inc("sys/syscall.h")),
+    ("QP004", "missing", "sysinfo() in any library", linked("sysinfo")),
+    ("QP004", "missing", "get_nprocs() in any library", linked("get_nprocs")),
+    ("QP004", "missing", "get_nprocs_conf() in any library", linked("get_nprocs_conf")),
+    ("QP004", "missing", "get_phys_pages() in any library", linked("get_phys_pages")),
+    ("QP070", "check", "sysconf(_SC_PHYS_PAGES) compiles", sym(["unistd.h"], "(void)sysconf(_SC_PHYS_PAGES)")),
+    ("advice", "present", "dprintf()", call(["stdio.h"], "dprintf")),
 ]

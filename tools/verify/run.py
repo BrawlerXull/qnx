@@ -47,8 +47,36 @@ def on_target():
     script = "uname -a; " + "; ".join(f"if {t}; then echo {i} 1; else echo {i} 0; fi" for i, (_, _, _, t) in enumerate(TARGET_CHECKS))
     lines = subprocess.run([q, "target", "ssh", script], capture_output=True, text=True).stdout.strip().splitlines()
     got = dict(l.split() for l in lines[1:] if len(l.split()) == 2)
-    return {"uname": lines[0] if lines else "", "checks": [
-        {"rule": r, "expect": e, "what": w, "present": got.get(str(i)) == "1"} for i, (r, e, w, _) in enumerate(TARGET_CHECKS)]}
+    checks = [{"rule": r, "expect": e, "what": w, "present": got.get(str(i)) == "1"} for i, (r, e, w, _) in enumerate(TARGET_CHECKS)]
+    checks += run_programs(q)
+    return {"uname": lines[0] if lines else "", "checks": checks}
+
+
+def run_programs(q):
+    """Build TARGET_PROGRAMS with qcc for aarch64le, copy them to the target and run them: behaviour, not just declarations."""
+    from probes import TARGET_PROGRAMS
+    import tempfile, shutil
+    d = pathlib.Path(tempfile.mkdtemp(prefix="qnxport-verify-"))
+    try:
+        for i, (_, _, _, code) in enumerate(TARGET_PROGRAMS):
+            (d / f"t{i}.c").write_text(code)
+        build = " && ".join(f"qcc -Vgcc_ntoaarch64le -std=gnu11 t{i}.c -o t{i}" for i in range(len(TARGET_PROGRAMS)))
+        subprocess.run(["docker", "run", "--rm", "--platform", "linux/amd64", "--hostname", "qnxport-sdp", "--mac-address", "02:42:ac:11:00:42",
+                        "-v", "qnx-sdp:/root", "-v", f"{d}:/w", "-w", "/w", "qnxport/sdp:8.0", "bash", "-lc",
+                        f"source /root/qnx800/qnxsdp-env.sh >/dev/null && {build}"], check=True, capture_output=True)
+        key = pathlib.Path(os.environ.get("QNXPORT_HOME", pathlib.Path.home() / ".qnxport/target")) / "id_ed25519"
+        bins = [str(d / f"t{i}") for i in range(len(TARGET_PROGRAMS))]
+        subprocess.run(["ssh", "-p", "2222", "-i", str(key), "-o", "StrictHostKeyChecking=no", "-o", "UserKnownHostsFile=/dev/null", "-o",
+                        "LogLevel=ERROR", "root@localhost", "mkdir -p /tmp/qnxport-verify"], check=True)
+        subprocess.run(["scp", "-q", "-P", "2222", "-i", str(key), "-o", "StrictHostKeyChecking=no", "-o", "UserKnownHostsFile=/dev/null",
+                        "-o", "LogLevel=ERROR", *bins, "root@localhost:/tmp/qnxport-verify/"], check=True)
+        script = "; ".join(f"echo {i} $(/tmp/qnxport-verify/t{i})" for i in range(len(TARGET_PROGRAMS))) + "; rm -rf /tmp/qnxport-verify"
+        out = subprocess.run([q, "target", "ssh", script], capture_output=True, text=True).stdout.split("\n")
+        got = dict(l.split() for l in out if len(l.split()) == 2)
+        return [{"rule": r, "expect": e, "what": w + " (program run on QNX)", "present": got.get(str(i)) == "1"}
+                for i, (r, e, w, _) in enumerate(TARGET_PROGRAMS)]
+    finally:
+        shutil.rmtree(d, ignore_errors=True)
 
 
 def host():

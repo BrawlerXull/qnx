@@ -178,7 +178,7 @@ int cmdScan(const Args& a) {
     std::cout << pretty(scan.findings, color, lineOf);
     auto c = count(scan.findings);
     const char* r = color ? "\x1b[0m" : "";
-    std::cout << (color ? "\x1b[1m" : "") << scan.filesScanned << " files" << r << " · build system: " << scan.buildSystem << " · "
+    std::cout << (color ? "\x1b[1m" : "") << scan.filesScanned << (scan.filesScanned == 1 ? " file" : " files") << r << " · build system: " << scan.buildSystem << " · "
               << (color ? "\x1b[31m" : "") << c.error << " errors" << r << " · " << (color ? "\x1b[33m" : "") << c.warning << " warnings" << r
               << " · " << (color ? "\x1b[34m" : "") << c.info << " info" << r << "\n";
     const Readiness rd = readiness(scan);
