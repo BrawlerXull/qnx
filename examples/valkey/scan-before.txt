@@ -1,0 +1,779 @@
+cmake/Modules/ValkeySetup.cmake:240:38: info: Explicit pthread / dl / rt library [QP061]
+ 240 |     add_valkey_server_linker_option("-ldl")
+     |                                      ^~~~
+  = help: On QNX threads, dlopen and realtime functions are in libc, so these libraries are unnecessary. Prefer CMake find_package(Threads) + Threads::Threads.
+
+cmake/Modules/ValkeySetup.cmake:244:38: info: Explicit pthread / dl / rt library [QP061]
+ 244 |     add_valkey_server_linker_option("-ldl")
+     |                                      ^~~~
+  = help: On QNX threads, dlopen and realtime functions are in libc, so these libraries are unnecessary. Prefer CMake find_package(Threads) + Threads::Threads.
+
+deps/fast_float/ffc.h:397:1: warning: #error reached when building for QNX [QP051]
+ 397 | #error Unknown platform (16-bit, unsupported)
+     | ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  = help: This platform check falls through to #error on QNX (__QNX__ is defined; __linux__, __APPLE__, _WIN32 are not). Add a `defined(__QNX__)` branch.
+
+deps/fast_float/ffc.h:403:1: warning: #error reached when building for QNX [QP051]
+ 403 | #error Unknown platform (not 32-bit, not 64-bit?)
+     | ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  = help: This platform check falls through to #error on QNX (__QNX__ is defined; __linux__, __APPLE__, _WIN32 are not). Add a `defined(__QNX__)` branch.
+
+deps/hdr_histogram/hdr_atomic.h:142:1: warning: #error reached when building for QNX [QP051]
+ 142 | #error "Unable to determine atomic operations for your platform"
+     | ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  = help: This platform check falls through to #error on QNX (__QNX__ is defined; __linux__, __APPLE__, _WIN32 are not). Add a `defined(__QNX__)` branch.
+
+deps/jemalloc/Makefile.in:532:134: info: Explicit pthread / dl / rt library [QP061]
+ 532 |  $(CC) $(TEST_LD_MODE) $(LDTARGET) $(filter %.$(O),$^) $(call RPATH,$(objroot)lib) $(LJEMALLOC) $(LDFLAGS) $(filter-out -lm,$(filter -lrt -pthread -lstdc++,$(LIBS))) $(LM) $(EXTRA_LDFLAGS)
+     |                                                                                                                                      ^~~~
+  = help: On QNX threads, dlopen and realtime functions are in libc, so these libraries are unnecessary. Prefer CMake find_package(Threads) + Threads::Threads.
+
+deps/jemalloc/configure.ac:1817:51: info: Explicit pthread / dl / rt library [QP061]
+ 1817 |         [AC_CHECK_LIB([dl], [dlsym], [LIBS="$LIBS -ldl"], [have_dlsym="0"])]),
+      |                                                   ^~~~
+  = help: On QNX threads, dlopen and realtime functions are in libc, so these libraries are unnecessary. Prefer CMake find_package(Threads) + Threads::Threads.
+
+deps/jemalloc/configure.ac:1881:39: info: Explicit pthread / dl / rt library [QP061]
+ 1881 | dnl Cray wrapper compiler often adds `-lrt` when using `-static`. Check with
+      |                                       ^~~~
+  = help: On QNX threads, dlopen and realtime functions are in libc, so these libraries are unnecessary. Prefer CMake find_package(Threads) + Threads::Threads.
+
+deps/jemalloc/configure.ac:1884:45: info: Explicit pthread / dl / rt library [QP061]
+ 1884 |   if test "$ac_cv_search_clock_gettime" != "-lrt"; then
+      |                                             ^~~~
+  = help: On QNX threads, dlopen and realtime functions are in libc, so these libraries are unnecessary. Prefer CMake find_package(Threads) + Threads::Threads.
+
+deps/jemalloc/include/jemalloc/internal/atomic.h:22:1: warning: #error reached when building for QNX [QP051]
+ 22 | #  error "Don't have atomics implemented on this platform."
+    | ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  = help: This platform check falls through to #error on QNX (__QNX__ is defined; __linux__, __APPLE__, _WIN32 are not). Add a `defined(__QNX__)` branch.
+
+deps/jemalloc/include/jemalloc/internal/jemalloc_internal_inlines_a.h:16:25: info: sched_getcpu()/getcpu() do not exist (behind a feature check) [QP030]
+ 16 |  return (malloc_cpuid_t)sched_getcpu();
+    |                         ^~~~~~~~~~~~
+  = help: Pin the thread with ThreadCtl(_NTO_TCTL_RUNMASK, …) if you need to know where it runs.
+  = docs: https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.lib_ref/topic/t/threadctl.html
+
+deps/jemalloc/include/jemalloc/internal/malloc_io.h:80:16: info: syscall() does not exist on QNX (compiled out on QNX) [QP020]
+ 80 |  long result = syscall(SYS_write, fd, buf, count);
+    |                ^~~~~~~
+  = help: QNX is a microkernel with no Linux syscall table, and has no syscall(). Call the libc function instead (e.g. gettid() from <process.h>).
+
+deps/jemalloc/include/jemalloc/internal/malloc_io.h:94:16: info: syscall() does not exist on QNX (compiled out on QNX) [QP020]
+ 94 |  long result = syscall(SYS_read, fd, buf, count);
+    |                ^~~~~~~
+  = help: QNX is a microkernel with no Linux syscall table, and has no syscall(). Call the libc function instead (e.g. gettid() from <process.h>).
+
+deps/jemalloc/include/msvc_compat/C99/stdint.h:33:1: info: #error reached when building for QNX (platform-specific file) [QP051]
+ 33 | #error "Use this header only with Microsoft Visual C++ compilers!"
+    | ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  = help: This platform check falls through to #error on QNX (__QNX__ is defined; __linux__, __APPLE__, _WIN32 are not). Add a `defined(__QNX__)` branch.
+
+deps/jemalloc/src/background_thread.c:101:10: info: Linux CPU-affinity API (behind a feature check) [QP023]
+ 101 |  return (sched_setaffinity(0, sizeof(cpu_set_t), &cpuset) != 0);
+     |          ^~~~~~~~~~~~~~~~~
+  = help: Set a thread's runmask with ThreadCtl(_NTO_TCTL_RUNMASK, …) or _NTO_TCTL_RUNMASK_GET_AND_SET_INHERIT.
+  = docs: https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.lib_ref/topic/t/threadctl.html
+
+deps/jemalloc/src/background_thread.c:104:12: warning: Linux CPU-affinity API [QP023]
+ 104 |  int ret = pthread_setaffinity_np(pthread_self(), sizeof(cpuset_t),
+     |            ^~~~~~~~~~~~~~~~~~~~~~
+  = help: Set a thread's runmask with ThreadCtl(_NTO_TCTL_RUNMASK, …) or _NTO_TCTL_RUNMASK_GET_AND_SET_INHERIT.
+  = docs: https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.lib_ref/topic/t/threadctl.html
+
+deps/jemalloc/src/background_thread.c:107:12: info: Linux CPU-affinity API (compiled out on QNX) [QP023]
+ 107 |  int ret = pthread_setaffinity_np(pthread_self(), cpuset_size(cpuset),
+     |            ^~~~~~~~~~~~~~~~~~~~~~
+  = help: Set a thread's runmask with ThreadCtl(_NTO_TCTL_RUNMASK, …) or _NTO_TCTL_RUNMASK_GET_AND_SET_INHERIT.
+  = docs: https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.lib_ref/topic/t/threadctl.html
+
+deps/jemalloc/src/jemalloc.c:742:3: info: Linux CPU-affinity API (behind a feature check) [QP023]
+ 742 |   sched_getaffinity(0, sizeof(set), &set);
+     |   ^~~~~~~~~~~~~~~~~
+  = help: Set a thread's runmask with ThreadCtl(_NTO_TCTL_RUNMASK, …) or _NTO_TCTL_RUNMASK_GET_AND_SET_INHERIT.
+  = docs: https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.lib_ref/topic/t/threadctl.html
+
+deps/jemalloc/src/jemalloc.c:744:3: warning: Linux CPU-affinity API [QP023]
+ 744 |   pthread_getaffinity_np(pthread_self(), sizeof(set), &set);
+     |   ^~~~~~~~~~~~~~~~~~~~~~
+  = help: Set a thread's runmask with ThreadCtl(_NTO_TCTL_RUNMASK, …) or _NTO_TCTL_RUNMASK_GET_AND_SET_INHERIT.
+  = docs: https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.lib_ref/topic/t/threadctl.html
+
+deps/jemalloc/src/jemalloc.c:779:2: info: Linux CPU-affinity API (behind a feature check) [QP023]
+ 779 |  sched_getaffinity(0, sizeof(set), &set);
+     |  ^~~~~~~~~~~~~~~~~
+  = help: Set a thread's runmask with ThreadCtl(_NTO_TCTL_RUNMASK, …) or _NTO_TCTL_RUNMASK_GET_AND_SET_INHERIT.
+  = docs: https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.lib_ref/topic/t/threadctl.html
+
+deps/jemalloc/src/jemalloc.c:781:2: warning: Linux CPU-affinity API [QP023]
+ 781 |  pthread_getaffinity_np(pthread_self(), sizeof(set), &set);
+     |  ^~~~~~~~~~~~~~~~~~~~~~
+  = help: Set a thread's runmask with ThreadCtl(_NTO_TCTL_RUNMASK, …) or _NTO_TCTL_RUNMASK_GET_AND_SET_INHERIT.
+  = docs: https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.lib_ref/topic/t/threadctl.html
+
+deps/jemalloc/src/jemalloc.c:3263:11: info: glibc internal header (compiled out on QNX) [QP011]
+ 3263 | #include <features.h> // defines __GLIBC__ if we are compiling against glibc
+      |           ^~~~~~~~~~
+  = help: <features.h>, <gnu/…> and <bits/…> are glibc internals. Include the public POSIX header instead.
+
+deps/jemalloc/src/nstime.c:192:16: info: Linux-only clock id (behind a feature check) [QP043]
+ 192 |  clock_gettime(CLOCK_MONOTONIC_COARSE, &ts);
+     |                ^~~~~~~~~~~~~~~~~~~~~~
+  = help: CLOCK_BOOTTIME / CLOCK_MONOTONIC_RAW / *_COARSE do not exist on QNX. Use CLOCK_MONOTONIC (or CLOCK_REALTIME for *_REALTIME_COARSE).
+
+deps/jemalloc/src/pages.c:496:30: info: Linux-only flag or constant (behind a feature check) [QP027]
+ 496 |  return (madvise(addr, size, MADV_HUGEPAGE) != 0);
+     |                              ^~~~~~~~~~~~~
+  = help: This constant is not defined on QNX 8.0. Guard its use with `#ifdef <NAME>` so the code still builds.
+
+deps/jemalloc/src/pages.c:546:29: info: Linux-only flag or constant (behind a feature check) [QP027]
+ 546 |  return madvise(addr, size, MADV_DONTDUMP) != 0;
+     |                             ^~~~~~~~~~~~~
+  = help: This constant is not defined on QNX 8.0. Guard its use with `#ifdef <NAME>` so the code still builds.
+
+deps/jemalloc/src/pages.c:627:13: info: syscall() does not exist on QNX (compiled out on QNX) [QP020]
+ 627 |   fd = (int)syscall(SYS_open, "/proc/sys/vm/overcommit_memory", O_RDONLY |
+     |             ^~~~~~~
+  = help: QNX is a microkernel with no Linux syscall table, and has no syscall(). Call the libc function instead (e.g. gettid() from <process.h>).
+
+deps/jemalloc/src/pages.c:627:31: info: Linux /proc layout (compiled out on QNX) [QP040]
+ 627 |   fd = (int)syscall(SYS_open, "/proc/sys/vm/overcommit_memory", O_RDONLY |
+     |                               ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  = help: QNX has /proc, but its layout differs (/proc/<pid>/as, devctl(DCMD_PROC_*)). For the executable name use _cmdname(NULL) from <process.h>, or argv[0].
+
+deps/jemalloc/src/pages.c:630:13: info: syscall() does not exist on QNX (compiled out on QNX) [QP020]
+ 630 |   fd = (int)syscall(SYS_open, "/proc/sys/vm/overcommit_memory", O_RDONLY);
+     |             ^~~~~~~
+  = help: QNX is a microkernel with no Linux syscall table, and has no syscall(). Call the libc function instead (e.g. gettid() from <process.h>).
+
+deps/jemalloc/src/pages.c:630:31: info: Linux /proc layout (compiled out on QNX) [QP040]
+ 630 |   fd = (int)syscall(SYS_open, "/proc/sys/vm/overcommit_memory", O_RDONLY);
+     |                               ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  = help: QNX has /proc, but its layout differs (/proc/<pid>/as, devctl(DCMD_PROC_*)). For the executable name use _cmdname(NULL) from <process.h>, or argv[0].
+
+deps/jemalloc/src/pages.c:637:13: info: syscall() does not exist on QNX (compiled out on QNX) [QP020]
+ 637 |   fd = (int)syscall(SYS_openat,
+     |             ^~~~~~~
+  = help: QNX is a microkernel with no Linux syscall table, and has no syscall(). Call the libc function instead (e.g. gettid() from <process.h>).
+
+deps/jemalloc/src/pages.c:638:14: info: Linux /proc layout (compiled out on QNX) [QP040]
+ 638 |    AT_FDCWD, "/proc/sys/vm/overcommit_memory", O_RDONLY | O_CLOEXEC);
+     |              ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  = help: QNX has /proc, but its layout differs (/proc/<pid>/as, devctl(DCMD_PROC_*)). For the executable name use _cmdname(NULL) from <process.h>, or argv[0].
+
+deps/jemalloc/src/pages.c:640:13: info: syscall() does not exist on QNX (compiled out on QNX) [QP020]
+ 640 |   fd = (int)syscall(SYS_openat,
+     |             ^~~~~~~
+  = help: QNX is a microkernel with no Linux syscall table, and has no syscall(). Call the libc function instead (e.g. gettid() from <process.h>).
+
+deps/jemalloc/src/pages.c:641:14: info: Linux /proc layout (compiled out on QNX) [QP040]
+ 641 |    AT_FDCWD, "/proc/sys/vm/overcommit_memory", O_RDONLY);
+     |              ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  = help: QNX has /proc, but its layout differs (/proc/<pid>/as, devctl(DCMD_PROC_*)). For the executable name use _cmdname(NULL) from <process.h>, or argv[0].
+
+deps/jemalloc/src/pages.c:648:13: info: Linux /proc layout (behind a feature check) [QP040]
+ 648 |   fd = open("/proc/sys/vm/overcommit_memory", O_RDONLY | O_CLOEXEC);
+     |             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  = help: QNX has /proc, but its layout differs (/proc/<pid>/as, devctl(DCMD_PROC_*)). For the executable name use _cmdname(NULL) from <process.h>, or argv[0].
+
+deps/jemalloc/src/pages.c:650:13: info: Linux /proc layout (behind a feature check) [QP040]
+ 650 |   fd = open("/proc/sys/vm/overcommit_memory", O_RDONLY);
+     |             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  = help: QNX has /proc, but its layout differs (/proc/<pid>/as, devctl(DCMD_PROC_*)). For the executable name use _cmdname(NULL) from <process.h>, or argv[0].
+
+deps/jemalloc/src/pages.c:663:2: info: syscall() does not exist on QNX (compiled out on QNX) [QP020]
+ 663 |  syscall(SYS_close, fd);
+     |  ^~~~~~~
+  = help: QNX is a microkernel with no Linux syscall table, and has no syscall(). Call the libc function instead (e.g. gettid() from <process.h>).
+
+deps/jemalloc/src/pages.c:716:16: info: syscall() does not exist on QNX (compiled out on QNX) [QP020]
+ 716 |  int fd = (int)syscall(SYS_open,
+     |                ^~~~~~~
+  = help: QNX is a microkernel with no Linux syscall table, and has no syscall(). Call the libc function instead (e.g. gettid() from <process.h>).
+
+deps/jemalloc/src/pages.c:717:6: info: Linux sysfs path (compiled out on QNX) [QP041]
+ 717 |      "/sys/kernel/mm/transparent_hugepage/enabled", O_RDONLY);
+     |      ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  = help: There is no sysfs on QNX. Hardware is exposed by resource managers under /dev — talk to them with open()/devctl().
+
+deps/jemalloc/src/pages.c:719:16: info: syscall() does not exist on QNX (compiled out on QNX) [QP020]
+ 719 |  int fd = (int)syscall(SYS_openat,
+     |                ^~~~~~~
+  = help: QNX is a microkernel with no Linux syscall table, and has no syscall(). Call the libc function instead (e.g. gettid() from <process.h>).
+
+deps/jemalloc/src/pages.c:720:17: info: Linux sysfs path (compiled out on QNX) [QP041]
+ 720 |       AT_FDCWD, "/sys/kernel/mm/transparent_hugepage/enabled", O_RDONLY);
+     |                 ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  = help: There is no sysfs on QNX. Hardware is exposed by resource managers under /dev — talk to them with open()/devctl().
+
+deps/jemalloc/src/pages.c:722:16: info: Linux sysfs path (behind a feature check) [QP041]
+ 722 |  int fd = open("/sys/kernel/mm/transparent_hugepage/enabled", O_RDONLY);
+     |                ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  = help: There is no sysfs on QNX. Hardware is exposed by resource managers under /dev — talk to them with open()/devctl().
+
+deps/jemalloc/src/pages.c:730:2: info: syscall() does not exist on QNX (compiled out on QNX) [QP020]
+ 730 |  syscall(SYS_close, fd);
+     |  ^~~~~~~
+  = help: QNX is a microkernel with no Linux syscall table, and has no syscall(). Call the libc function instead (e.g. gettid() from <process.h>).
+
+deps/jemalloc/src/pages.c:792:17: info: Linux-only flag or constant (compiled out on QNX) [QP027]
+ 792 |   mmap_flags |= MAP_NORESERVE;
+     |                 ^~~~~~~~~~~~~
+  = help: This constant is not defined on QNX 8.0. Guard its use with `#ifdef <NAME>` so the code still builds.
+
+deps/libvalkey/Makefile:224:19: info: Explicit pthread / dl / rt library [QP061]
+ 224 |   REAL_LDFLAGS += -ldl -lnsl -lsocket
+     |                   ^~~~
+  = help: On QNX threads, dlopen and realtime functions are in libc, so these libraries are unnecessary. Prefer CMake find_package(Threads) + Threads::Threads.
+
+deps/libvalkey/examples/Makefile:88:55: info: Explicit pthread / dl / rt library [QP061]
+ 88 |  $(CC) -o $@ $(CFLAGS) -I$(LIBUV_DIR)/include $< -luv -lpthread -lrt $(STLIBNAME)
+    |                                                       ^~~~~~~~~
+  = help: On QNX threads, dlopen and realtime functions are in libc, so these libraries are unnecessary. Prefer CMake find_package(Threads) + Threads::Threads.
+
+deps/libvalkey/examples/Makefile:92:77: info: Explicit pthread / dl / rt library [QP061]
+ 92 |  $(CC) -o $@ $(CFLAGS) -I$(LIBUV_DIR)/include $< $(LIBUV_DIR)/.libs/libuv.a -lpthread -lrt $(STLIBNAME)
+    |                                                                             ^~~~~~~~~
+  = help: On QNX threads, dlopen and realtime functions are in libc, so these libraries are unnecessary. Prefer CMake find_package(Threads) + Threads::Threads.
+
+deps/libvalkey/include/valkey/adapters/libsdevent.h:7:11: error: systemd API [QP017]
+ 7 | #include <systemd/sd-event.h>
+   |           ^~~~~~~~~~~~~~~~~~
+  = help: Log with slog2 (<sys/slog2.h>, slog2f()); let the System Launch and Monitor (SLM) manage start-up and restarts.
+
+deps/libvalkey/include/valkey/adapters/qt.h:96:9: info: Socket API used without <sys/socket.h> [QP044]
+ 96 |         connect(m_read, SIGNAL(activated(int)), this, SLOT(read()));
+    |         ^~~~~~~
+  = help: glibc pulls <sys/socket.h> in through other headers; QNX does not, so socket()/send()/recv() become implicit declarations. Include <sys/socket.h> directly.
+
+deps/libvalkey/src/net.c:65:21: info: Socket API used without <sys/socket.h> [QP044]
+ 65 |     ssize_t nread = recv(c->fd, buf, bufcap, 0);
+    |                     ^~~~
+  = help: glibc pulls <sys/socket.h> in through other headers; QNX does not, so socket()/send()/recv() become implicit declarations. Include <sys/socket.h> directly.
+
+deps/libvalkey/src/rdma.c:31:1: info: Linux-only branch without a QNX branch (compiled out on QNX) [QP050]
+ 31 | #ifdef __linux__ /* currently RDMA is only supported on Linux */
+    | ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  = help: This file has a __linux__ branch but never mentions __QNX__. Check that the fallback path builds on QNX, or add an explicit `#elif defined(__QNX__)` branch.
+
+deps/libvalkey/src/rdma.c:51:11: info: epoll is Linux-only (compiled out on QNX) [QP002]
+ 51 | #include <sys/epoll.h>
+    |           ^~~~~~~~~~~
+  = help: QNX has no epoll. Use poll()/select() for portable code, or ionotify() with pulses delivered to a channel for an event-driven QNX-native design.
+  = docs: https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.lib_ref/topic/i/ionotify.html
+
+deps/libvalkey/src/rdma.c:52:11: info: eventfd / timerfd / signalfd headers do not exist (compiled out on QNX) [QP006]
+ 52 | #include <sys/eventfd.h>
+    |           ^~~~~~~~~~~~~
+  = help: Wake-ups: pipe() or MsgSendPulse(). Timers: timer_create() with SIGEV_PULSE (or TimerTimeout()). Signals: sigwaitinfo() in a dedicated thread.
+  = docs: https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.lib_ref/topic/t/timer_create.html
+
+deps/libvalkey/src/rdma.c:321:9: info: epoll call (compiled out on QNX) [QP021]
+ 321 |     if (epoll_ctl(epfd, EPOLL_CTL_ADD, fd, &event)) {
+     |         ^~~~~~~~~
+  = help: Replace with poll()/select(), or ionotify() + MsgReceive() for a QNX-native event loop.
+  = docs: https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.lib_ref/topic/i/ionotify.html
+
+deps/libvalkey/src/rdma.c:674:18: info: epoll call (compiled out on QNX) [QP021]
+ 674 |         nevent = epoll_wait(c->fd, events, sizeof(events) / sizeof(events[0]), timed);
+     |                  ^~~~~~~~~~
+  = help: Replace with poll()/select(), or ionotify() + MsgReceive() for a QNX-native event loop.
+  = docs: https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.lib_ref/topic/i/ionotify.html
+
+deps/libvalkey/src/rdma.c:1051:18: info: epoll call (compiled out on QNX) [QP021]
+ 1051 |         nevent = epoll_wait(c->fd, events, sizeof(events) / sizeof(events[0]), end - now);
+      |                  ^~~~~~~~~~
+  = help: Replace with poll()/select(), or ionotify() + MsgReceive() for a QNX-native event loop.
+  = docs: https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.lib_ref/topic/i/ionotify.html
+
+deps/libvalkey/src/rdma.c:1196:17: info: eventfd / timerfd / signalfd call (compiled out on QNX) [QP022]
+ 1196 |     ctx->evfd = eventfd(0, EFD_CLOEXEC | EFD_NONBLOCK);
+      |                 ^~~~~~~
+  = help: pipe() or MsgSendPulse() for wake-ups, timer_create() + SIGEV_PULSE for timers, sigwaitinfo() for signals.
+  = docs: https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.lib_ref/topic/t/timer_create.html
+
+deps/libvalkey/src/rdma.c:1202:13: info: epoll call (compiled out on QNX) [QP021]
+ 1202 |     c->fd = epoll_create1(0);
+      |             ^~~~~~~~~~~~~
+  = help: Replace with poll()/select(), or ionotify() + MsgReceive() for a QNX-native event loop.
+  = docs: https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.lib_ref/topic/i/ionotify.html
+
+deps/libvalkey/src/rdma.c:1288:1: error: #error reached when building for QNX [QP051]
+ 1288 | #error "BUILD ERROR: RDMA is only supported on linux"
+      | ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  = help: This platform check falls through to #error on QNX (__QNX__ is defined; __linux__, __APPLE__, _WIN32 are not). Add a `defined(__QNX__)` branch.
+
+deps/libvalkey/tests/CMakeLists.txt:103:61: info: Explicit pthread / dl / rt library [QP061]
+ 103 |   target_link_libraries(ut_connect_fallback valkey_unittest dl)
+     |                                                             ^~
+  = help: On QNX threads, dlopen and realtime functions are in libc, so these libraries are unnecessary. Prefer CMake find_package(Threads) + Threads::Threads.
+
+deps/libvalkey/tests/ut_connect_fallback.c:64:5: info: Socket API used without <sys/socket.h> [QP044]
+ 64 | int connect(int sockfd, const struct sockaddr *addr, socklen_t addrlen) {
+    |     ^~~~~~~
+  = help: glibc pulls <sys/socket.h> in through other headers; QNX does not, so socket()/send()/recv() become implicit declarations. Include <sys/socket.h> directly.
+
+deps/lua/etc/Makefile:15:21: info: Explicit pthread / dl / rt library [QP061]
+ 15 | #MYLIBS= -lm -Wl,-E -ldl -lreadline -lhistory -lncurses
+    |                     ^~~~
+  = help: On QNX threads, dlopen and realtime functions are in libc, so these libraries are unnecessary. Prefer CMake find_package(Threads) + Threads::Threads.
+
+deps/lua/src/Makefile:103:77: info: Explicit pthread / dl / rt library [QP061]
+ 103 |  $(MAKE) all CC="xlc" CFLAGS="-O2 -DLUA_USE_POSIX -DLUA_USE_DLOPEN" MYLIBS="-ldl" MYLDFLAGS="-brtl -bexpall"
+     |                                                                             ^~~~
+  = help: On QNX threads, dlopen and realtime functions are in libc, so these libraries are unnecessary. Prefer CMake find_package(Threads) + Threads::Threads.
+
+deps/lua/src/Makefile:118:54: info: Explicit pthread / dl / rt library [QP061]
+ 118 |  $(MAKE) all MYCFLAGS=-DLUA_USE_LINUX MYLIBS="-Wl,-E -ldl -lreadline -lhistory -lncurses"
+     |                                                      ^~~~
+  = help: On QNX threads, dlopen and realtime functions are in libc, so these libraries are unnecessary. Prefer CMake find_package(Threads) + Threads::Threads.
+
+deps/lua/src/Makefile:135:66: info: Explicit pthread / dl / rt library [QP061]
+ 135 |  $(MAKE) all MYCFLAGS="-DLUA_USE_POSIX -DLUA_USE_DLOPEN" MYLIBS="-ldl"
+     |                                                                  ^~~~
+  = help: On QNX threads, dlopen and realtime functions are in libc, so these libraries are unnecessary. Prefer CMake find_package(Threads) + Threads::Threads.
+
+src/CMakeLists.txt:40:5: warning: `if(UNIX AND NOT APPLE)` is also true on QNX [QP062]
+ 40 |     if (UNIX AND NOT APPLE)
+    |     ^~~~~~~~~~~~~~~~~~~~~~~
+  = help: This CMake branch is usually meant for Linux, but CMake sets UNIX on QNX too. Test `CMAKE_SYSTEM_NAME STREQUAL "Linux"`, or add a QNX branch first.
+
+src/Makefile:168:44: info: Explicit pthread / dl / rt library [QP061]
+ 168 |  FINAL_LIBS+= -ldl -lnsl -lsocket -lresolv -lpthread -lrt
+     |                                            ^~~~~~~~~
+  = help: On QNX threads, dlopen and realtime functions are in libc, so these libraries are unnecessary. Prefer CMake find_package(Threads) + Threads::Threads.
+
+src/Makefile:176:15: info: Explicit pthread / dl / rt library [QP061]
+ 176 |  FINAL_LIBS+= -ldl
+     |               ^~~~
+  = help: On QNX threads, dlopen and realtime functions are in libc, so these libraries are unnecessary. Prefer CMake find_package(Threads) + Threads::Threads.
+
+src/Makefile:191:21: info: Explicit pthread / dl / rt library [QP061]
+ 191 |         FINAL_LIBS+=-ldl -pthread -lcrypt -lbsd
+     |                     ^~~~
+  = help: On QNX threads, dlopen and realtime functions are in libc, so these libraries are unnecessary. Prefer CMake find_package(Threads) + Threads::Threads.
+
+src/Makefile:195:15: info: Explicit pthread / dl / rt library [QP061]
+ 195 |  FINAL_LIBS+= -lpthread
+     |               ^~~~~~~~~
+  = help: On QNX threads, dlopen and realtime functions are in libc, so these libraries are unnecessary. Prefer CMake find_package(Threads) + Threads::Threads.
+
+src/Makefile:205:15: info: Explicit pthread / dl / rt library [QP061]
+ 205 |  FINAL_LIBS+= -lpthread
+     |               ^~~~~~~~~
+  = help: On QNX threads, dlopen and realtime functions are in libc, so these libraries are unnecessary. Prefer CMake find_package(Threads) + Threads::Threads.
+
+src/Makefile:215:15: info: Explicit pthread / dl / rt library [QP061]
+ 215 |  FINAL_LIBS+= -lpthread -lexecinfo
+     |               ^~~~~~~~~
+  = help: On QNX threads, dlopen and realtime functions are in libc, so these libraries are unnecessary. Prefer CMake find_package(Threads) + Threads::Threads.
+
+src/Makefile:220:15: info: Explicit pthread / dl / rt library [QP061]
+ 220 |  FINAL_LIBS+= -lpthread -lexecinfo
+     |               ^~~~~~~~~
+  = help: On QNX threads, dlopen and realtime functions are in libc, so these libraries are unnecessary. Prefer CMake find_package(Threads) + Threads::Threads.
+
+src/Makefile:225:15: info: Explicit pthread / dl / rt library [QP061]
+ 225 |  FINAL_LIBS+= -lpthread -lexecinfo
+     |               ^~~~~~~~~
+  = help: On QNX threads, dlopen and realtime functions are in libc, so these libraries are unnecessary. Prefer CMake find_package(Threads) + Threads::Threads.
+
+src/Makefile:230:15: info: Explicit pthread / dl / rt library [QP061]
+ 230 |  FINAL_LIBS+= -lpthread -lexecinfo
+     |               ^~~~~~~~~
+  = help: On QNX threads, dlopen and realtime functions are in libc, so these libraries are unnecessary. Prefer CMake find_package(Threads) + Threads::Threads.
+
+src/Makefile:236:15: info: Explicit pthread / dl / rt library [QP061]
+ 236 |  FINAL_LIBS+= -lpthread
+     |               ^~~~~~~~~
+  = help: On QNX threads, dlopen and realtime functions are in libc, so these libraries are unnecessary. Prefer CMake find_package(Threads) + Threads::Threads.
+
+src/Makefile:240:14: info: Explicit pthread / dl / rt library [QP061]
+ 240 |  FINAL_LIBS+=-ldl -pthread -lrt
+     |              ^~~~
+  = help: On QNX threads, dlopen and realtime functions are in libc, so these libraries are unnecessary. Prefer CMake find_package(Threads) + Threads::Threads.
+
+src/ae_epoll.c:32:11: info: epoll is Linux-only (platform-specific file) [QP002]
+ 32 | #include <sys/epoll.h>
+    |           ^~~~~~~~~~~
+  = help: QNX has no epoll. Use poll()/select() for portable code, or ionotify() with pulses delivered to a channel for an event-driven QNX-native design.
+  = docs: https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.lib_ref/topic/i/ionotify.html
+
+src/ae_epoll.c:50:19: info: epoll call (platform-specific file) [QP021]
+ 50 |     state->epfd = epoll_create(1024); /* 1024 is just a hint for the kernel */
+    |                   ^~~~~~~~~~~~
+  = help: Replace with poll()/select(), or ionotify() + MsgReceive() for a QNX-native event loop.
+  = docs: https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.lib_ref/topic/i/ionotify.html
+
+src/ae_epoll.c:83:9: info: epoll call (platform-specific file) [QP021]
+ 83 |     if (epoll_ctl(state->epfd, op, fd, &ee) == -1) return -1;
+    |         ^~~~~~~~~
+  = help: Replace with poll()/select(), or ionotify() + MsgReceive() for a QNX-native event loop.
+  = docs: https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.lib_ref/topic/i/ionotify.html
+
+src/ae_epoll.c:97:9: info: epoll call (platform-specific file) [QP021]
+ 97 |         epoll_ctl(state->epfd, EPOLL_CTL_MOD, fd, &ee);
+    |         ^~~~~~~~~
+  = help: Replace with poll()/select(), or ionotify() + MsgReceive() for a QNX-native event loop.
+  = docs: https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.lib_ref/topic/i/ionotify.html
+
+src/ae_epoll.c:101:9: info: epoll call (platform-specific file) [QP021]
+ 101 |         epoll_ctl(state->epfd, EPOLL_CTL_DEL, fd, &ee);
+     |         ^~~~~~~~~
+  = help: Replace with poll()/select(), or ionotify() + MsgReceive() for a QNX-native event loop.
+  = docs: https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.lib_ref/topic/i/ionotify.html
+
+src/ae_epoll.c:110:14: info: epoll call (platform-specific file) [QP021]
+ 110 |     retval = epoll_wait(state->epfd, state->events, MIN(state->events_size, setsize),
+     |              ^~~~~~~~~~
+  = help: Replace with poll()/select(), or ionotify() + MsgReceive() for a QNX-native event loop.
+  = docs: https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.lib_ref/topic/i/ionotify.html
+
+src/ae_select.c:68:33: info: select() fd set limited to 256 on QNX [QP045]
+ 68 |     if (add_mask & AE_READABLE) FD_SET(fd, &state->rfds);
+    |                                 ^~~~~~
+  = help: QNX's FD_SETSIZE is 256 (Linux: 1024). FD_SET() on a larger fd corrupts memory. Prefer poll(), or bounds-check fds.
+
+src/ae_select.c:69:33: info: select() fd set limited to 256 on QNX [QP045]
+ 69 |     if (add_mask & AE_WRITABLE) FD_SET(fd, &state->wfds);
+    |                                 ^~~~~~
+  = help: QNX's FD_SETSIZE is 256 (Linux: 1024). FD_SET() on a larger fd corrupts memory. Prefer poll(), or bounds-check fds.
+
+src/anet.c:169:1: info: Linux-only branch without a QNX branch [QP050]
+ 169 | #if !(defined(_AIX) || defined(__APPLE__) || defined(__DragonFly__) || defined(__FreeBSD__) || defined(__illumos__) || \
+     | ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  = help: This file has a __linux__ branch but never mentions __QNX__. Check that the fallback path builds on QNX, or add an explicit `#elif defined(__QNX__)` branch.
+
+src/config.h:40:1: info: Linux-only branch without a QNX branch (compiled out on QNX) [QP050]
+ 40 | #ifdef __linux__
+    | ^~~~~~~~~~~~~~~~
+  = help: This file has a __linux__ branch but never mentions __QNX__. Check that the fallback path builds on QNX, or add an explicit `#elif defined(__QNX__)` branch.
+
+src/config.h:41:11: info: glibc internal header (compiled out on QNX) [QP011]
+ 41 | #include <features.h>
+    |           ^~~~~~~~~~
+  = help: <features.h>, <gnu/…> and <bits/…> are glibc internals. Include the public POSIX header instead.
+
+src/debug.c:57:11: info: <execinfo.h> (glibc backtrace) does not exist (behind a feature check) [QP009]
+ 57 | #include <execinfo.h>
+    |           ^~~~~~~~~~
+  = help: Use QNX's backtrace library: <backtrace.h>, bt_get_backtrace(), link -lbacktrace.
+
+src/debug.c:1405:1: info: Linux-only branch without a QNX branch (compiled out on QNX) [QP050]
+ 1405 | #elif defined(__linux__)
+      | ^~~~~~~~~~~~~~~~~~~~~~~~
+  = help: This file has a __linux__ branch but never mentions __QNX__. Check that the fallback path builds on QNX, or add an explicit `#elif defined(__QNX__)` branch.
+
+src/debug.c:2012:11: info: prctl() is Linux-only (compiled out on QNX) [QP003]
+ 2012 | #include <sys/prctl.h>
+      |           ^~~~~~~~~~~
+  = help: Thread names: pthread_setname_np(). Privileges: procmgr_ability().
+  = docs: https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.lib_ref/topic/p/procmgr_ability.html
+
+src/debug.c:2037:22: info: syscall() does not exist on QNX (compiled out on QNX) [QP020]
+ 2037 |     trace_data.tid = syscall(SYS_gettid);
+      |                      ^~~~~~~
+  = help: QNX is a microkernel with no Linux syscall table, and has no syscall(). Call the libc function instead (e.g. gettid() from <process.h>).
+
+src/debug.c:2062:25: info: syscall() does not exist on QNX (compiled out on QNX) [QP020]
+ 2062 |     pid_t calling_tid = syscall(SYS_gettid);
+      |                         ^~~~~~~
+  = help: QNX is a microkernel with no Linux syscall table, and has no syscall(). Call the libc function instead (e.g. gettid() from <process.h>).
+
+src/debug.c:2292:16: info: Linux /proc layout (behind a feature check) [QP040]
+ 2292 |     fp = fopen("/proc/self/maps", "r");
+      |                ^~~~~~~~~~~~~~~~~
+  = help: QNX has /proc, but its layout differs (/proc/<pid>/as, devctl(DCMD_PROC_*)). For the executable name use _cmdname(NULL) from <process.h>, or argv[0].
+
+src/debug.c:2792:25: info: syscall() does not exist on QNX (compiled out on QNX) [QP020]
+ 2792 |     pid_t calling_tid = syscall(SYS_gettid);
+      |                         ^~~~~~~
+  = help: QNX is a microkernel with no Linux syscall table, and has no syscall(). Call the libc function instead (e.g. gettid() from <process.h>).
+
+src/debug.c:2799:21: info: syscall() does not exist on QNX (compiled out on QNX) [QP020]
+ 2799 |     while ((nread = syscall(SYS_getdents64, dir, buff, PATH_MAX))) {
+      |                     ^~~~~~~
+  = help: QNX is a microkernel with no Linux syscall table, and has no syscall(). Call the libc function instead (e.g. gettid() from <process.h>).
+
+src/fmacros.h:35:1: info: Linux-only branch without a QNX branch (compiled out on QNX) [QP050]
+ 35 | #if defined(__linux__)
+    | ^~~~~~~~~~~~~~~~~~~~~~
+  = help: This file has a __linux__ branch but never mentions __QNX__. Check that the fallback path builds on QNX, or add an explicit `#elif defined(__QNX__)` branch.
+
+src/fmacros.h:95:11: info: glibc internal header (compiled out on QNX) [QP011]
+ 95 | #include <features.h>
+    |           ^~~~~~~~~~
+  = help: <features.h>, <gnu/…> and <bits/…> are glibc internals. Include the public POSIX header instead.
+
+src/latency.c:488:32: warning: Linux sysfs path [QP041]
+ 488 |                                "/sys/kernel/mm/transparent_hugepage/enabled', make sure to also add it into "
+     |                                ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  = help: There is no sysfs on QNX. Hardware is exposed by resource managers under /dev — talk to them with open()/devctl().
+
+src/modules/Makefile:41:42: info: Explicit pthread / dl / rt library [QP061]
+ 41 |  $(LD) -o $@ $^ $(SHOBJ_LDFLAGS) $(LIBS) -lpthread -lc
+    |                                          ^~~~~~~~~
+  = help: On QNX threads, dlopen and realtime functions are in libc, so these libraries are unnecessary. Prefer CMake find_package(Threads) + Threads::Threads.
+
+src/modules/lua/engine_lua.c:342:5: info: glibc malloc extension (compiled out on QNX) [QP025]
+ 342 |     malloc_trim(0);
+     |     ^~~~~~~~~~~
+  = help: malloc_trim()/malloc_info()/malloc_stats() are glibc-only (mallinfo() and malloc_usable_size() do exist). Guard with __GLIBC__.
+
+src/monotonic.c:37:1: info: Linux-only branch without a QNX branch (compiled out on QNX) [QP050]
+ 37 | #if defined(USE_PROCESSOR_CLOCK) && defined(__x86_64__) && defined(__linux__) && defined(__SIZEOF_INT128__)
+    | ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  = help: This file has a __linux__ branch but never mentions __QNX__. Check that the fallback path builds on QNX, or add an explicit `#elif defined(__QNX__)` branch.
+
+src/monotonic.c:57:15: info: Linux sysfs path (compiled out on QNX) [QP041]
+ 57 |     f = fopen("/sys/devices/system/clocksource/clocksource0/current_clocksource", "r");
+    |               ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  = help: There is no sysfs on QNX. Hardware is exposed by resource managers under /dev — talk to them with open()/devctl().
+
+src/monotonic.c:121:27: info: Linux /proc layout (compiled out on QNX) [QP040]
+ 121 |     FILE *cpuinfo = fopen("/proc/cpuinfo", "r");
+     |                           ^~~~~~~~~~~~~~~
+  = help: QNX has /proc, but its layout differs (/proc/<pid>/as, devctl(DCMD_PROC_*)). For the executable name use _cmdname(NULL) from <process.h>, or argv[0].
+
+src/object.c:948:1: info: Linux-only branch without a QNX branch (compiled out on QNX) [QP050]
+ 948 | #if defined(USE_JEMALLOC) && defined(__linux__)
+     | ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  = help: This file has a __linux__ branch but never mentions __QNX__. Check that the fallback path builds on QNX, or add an explicit `#elif defined(__QNX__)` branch.
+
+src/rdma.c:21:1: info: Linux-only branch without a QNX branch (compiled out on QNX) [QP050]
+ 21 | #if defined __linux__ && defined USE_RDMA /* currently RDMA is only supported on Linux */
+    | ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  = help: This file has a __linux__ branch but never mentions __QNX__. Check that the fallback path builds on QNX, or add an explicit `#elif defined(__QNX__)` branch.
+
+src/rdma.c:225:29: info: Linux-only flag or constant (compiled out on QNX) [QP027]
+ 225 |     madvise(ptr, real_size, MADV_DONTDUMP);                 /* no need to dump this VMA on coredump */
+     |                             ^~~~~~~~~~~~~
+  = help: This constant is not defined on QNX 8.0. Guard its use with `#ifdef <NAME>` so the code still builds.
+
+src/server.c:86:1: info: Linux-only branch without a QNX branch (compiled out on QNX) [QP050]
+ 86 | #ifdef __linux__
+    | ^~~~~~~~~~~~~~~~
+  = help: This file has a __linux__ branch but never mentions __QNX__. Check that the fallback path builds on QNX, or add an explicit `#elif defined(__QNX__)` branch.
+
+src/server.c:2806:22: info: Linux /proc layout (behind a feature check) [QP040]
+ 2806 |     FILE *fp = fopen("/proc/sys/net/core/somaxconn", "r");
+      |                      ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  = help: QNX has /proc, but its layout differs (/proc/<pid>/as, devctl(DCMD_PROC_*)). For the executable name use _cmdname(NULL) from <process.h>, or argv[0].
+
+src/server.c:7316:11: info: prctl() is Linux-only (compiled out on QNX) [QP003]
+ 7316 | #include <sys/prctl.h>
+      |           ^~~~~~~~~~~
+  = help: Thread names: pthread_setname_np(). Privileges: procmgr_ability().
+  = docs: https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.lib_ref/topic/p/procmgr_ability.html
+
+src/server.c:7863:15: info: systemd call (behind a feature check) [QP039]
+ 7863 |     int ret = sd_notify(0, sd_notify_msg);
+      |               ^~~~~~~~~
+  = help: Log with slog2f(); report readiness/health to SLM or your own supervisor instead of sd_notify().
+
+src/server.h:60:11: info: systemd API (behind a feature check) [QP017]
+ 60 | #include <systemd/sd-daemon.h>
+    |           ^~~~~~~~~~~~~~~~~~~
+  = help: Log with slog2 (<sys/slog2.h>, slog2f()); let the System Launch and Monitor (SLM) manage start-up and restarts.
+
+src/setcpuaffinity.c:32:1: info: Linux-only branch without a QNX branch (compiled out on QNX) [QP050]
+ 32 | #ifdef __linux__
+    | ^~~~~~~~~~~~~~~~
+  = help: This file has a __linux__ branch but never mentions __QNX__. Check that the fallback path builds on QNX, or add an explicit `#elif defined(__QNX__)` branch.
+
+src/setcpuaffinity.c:141:5: info: Linux CPU-affinity API (compiled out on QNX) [QP023]
+ 141 |     sched_setaffinity(0, sizeof(cpuset), &cpuset);
+     |     ^~~~~~~~~~~~~~~~~
+  = help: Set a thread's runmask with ThreadCtl(_NTO_TCTL_RUNMASK, …) or _NTO_TCTL_RUNMASK_GET_AND_SET_INHERIT.
+  = docs: https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.lib_ref/topic/t/threadctl.html
+
+src/setcpuaffinity.c:147:5: info: Linux CPU-affinity API (compiled out on QNX) [QP023]
+ 147 |     pthread_setaffinity_np(pthread_self(), sizeof(cpuset), &cpuset);
+     |     ^~~~~~~~~~~~~~~~~~~~~~
+  = help: Set a thread's runmask with ThreadCtl(_NTO_TCTL_RUNMASK, …) or _NTO_TCTL_RUNMASK_GET_AND_SET_INHERIT.
+  = docs: https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.lib_ref/topic/t/threadctl.html
+
+src/setcpuaffinity.c:150:5: info: Linux CPU-affinity API (compiled out on QNX) [QP023]
+ 150 |     pthread_setaffinity_np(pthread_self(), cpuset_size(cpuset), cpuset);
+     |     ^~~~~~~~~~~~~~~~~~~~~~
+  = help: Set a thread's runmask with ThreadCtl(_NTO_TCTL_RUNMASK, …) or _NTO_TCTL_RUNMASK_GET_AND_SET_INHERIT.
+  = docs: https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.lib_ref/topic/t/threadctl.html
+
+src/setproctitle.c:51:1: info: Linux-only branch without a QNX branch (compiled out on QNX) [QP050]
+ 51 | #if (defined __linux || defined __APPLE__)
+    | ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  = help: This file has a __linux__ branch but never mentions __QNX__. Check that the fallback path builds on QNX, or add an explicit `#elif defined(__QNX__)` branch.
+
+src/socket.c:145:5: info: Socket API used without <sys/socket.h> [QP044]
+ 145 |     shutdown(conn->fd, SHUT_RDWR);
+     |     ^~~~~~~~
+  = help: glibc pulls <sys/socket.h> in through other headers; QNX does not, so socket()/send()/recv() become implicit declarations. Include <sys/socket.h> directly.
+
+src/socket.c:439:1: info: Linux-only branch without a QNX branch (compiled out on QNX) [QP050]
+ 439 | #if defined(__linux__)
+     | ^~~~~~~~~~~~~~~~~~~~~~
+  = help: This file has a __linux__ branch but never mentions __QNX__. Check that the fallback path builds on QNX, or add an explicit `#elif defined(__QNX__)` branch.
+
+src/syscheck.c:45:1: info: Linux-only branch without a QNX branch (compiled out on QNX) [QP050]
+ 45 | #ifdef __linux__
+    | ^~~~~~~~~~~~~~~~
+  = help: This file has a __linux__ branch but never mentions __QNX__. Check that the fallback path builds on QNX, or add an explicit `#elif defined(__QNX__)` branch.
+
+src/syscheck.c:141:37: info: Linux sysfs path (compiled out on QNX) [QP041]
+ 141 |         sds avail = read_sysfs_line("/sys/devices/system/clocksource/clocksource0/available_clocksource");
+     |                                     ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  = help: There is no sysfs on QNX. Hardware is exposed by resource managers under /dev — talk to them with open()/devctl().
+
+src/syscheck.c:142:36: info: Linux sysfs path (compiled out on QNX) [QP041]
+ 142 |         sds curr = read_sysfs_line("/sys/devices/system/clocksource/clocksource0/current_clocksource");
+     |                                    ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  = help: There is no sysfs on QNX. Hardware is exposed by resource managers under /dev — talk to them with open()/devctl().
+
+src/syscheck.c:153:39: info: Linux sysfs path (compiled out on QNX) [QP041]
+ 153 |                                       "/sys/devices/system/clocksource/clocksource0/current_clocksource' as root. "
+     |                                       ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  = help: There is no sysfs on QNX. Hardware is exposed by resource managers under /dev — talk to them with open()/devctl().
+
+src/syscheck.c:181:32: info: Linux sysfs path (compiled out on QNX) [QP041]
+ 181 |     sds curr = read_sysfs_line("/sys/devices/system/clocksource/clocksource0/current_clocksource");
+     |                                ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  = help: There is no sysfs on QNX. Hardware is exposed by resource managers under /dev — talk to them with open()/devctl().
+
+src/syscheck.c:201:22: info: Linux /proc layout (compiled out on QNX) [QP040]
+ 201 |     FILE *fp = fopen("/proc/sys/vm/overcommit_memory", "r");
+     |                      ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  = help: QNX has /proc, but its layout differs (/proc/<pid>/as, devctl(DCMD_PROC_*)). For the executable name use _cmdname(NULL) from <process.h>, or argv[0].
+
+src/syscheck.c:232:22: info: Linux sysfs path (compiled out on QNX) [QP041]
+ 232 |     FILE *fp = fopen("/sys/kernel/mm/transparent_hugepage/enabled", "r");
+     |                      ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  = help: There is no sysfs on QNX. Hardware is exposed by resource managers under /dev — talk to them with open()/devctl().
+
+src/syscheck.h:37:1: info: Linux-only branch without a QNX branch (compiled out on QNX) [QP050]
+ 37 | #ifdef __linux__
+    | ^~~~~~~~~~~~~~~~
+  = help: This file has a __linux__ branch but never mentions __QNX__. Check that the fallback path builds on QNX, or add an explicit `#elif defined(__QNX__)` branch.
+
+src/threads_mngr.c:34:1: info: Linux-only branch without a QNX branch (compiled out on QNX) [QP050]
+ 34 | #ifdef __linux__
+    | ^~~~~~~~~~~~~~~~
+  = help: This file has a __linux__ branch but never mentions __QNX__. Check that the fallback path builds on QNX, or add an explicit `#elif defined(__QNX__)` branch.
+
+src/threads_mngr.c:98:9: info: syscall() does not exist on QNX (compiled out on QNX) [QP020]
+ 98 |         syscall(SYS_tgkill, pid, tids[i], THREADS_SIGNAL);
+    |         ^~~~~~~
+  = help: QNX is a microkernel with no Linux syscall table, and has no syscall(). Call the libc function instead (e.g. gettid() from <process.h>).
+
+src/threads_mngr.c:128:88: info: syscall() does not exist on QNX (compiled out on QNX) [QP020]
+ 128 |         serverLogFromHandler(LL_WARNING, "tid %ld: ThreadsManager g_callback is NULL", syscall(SYS_gettid));
+     |                                                                                        ^~~~~~~
+  = help: QNX is a microkernel with no Linux syscall table, and has no syscall(). Call the libc function instead (e.g. gettid() from <process.h>).
+
+src/unit/CMakeLists.txt:153:1: warning: `if(UNIX AND NOT APPLE)` is also true on QNX [QP062]
+ 153 | if (UNIX AND NOT APPLE)
+     | ^~~~~~~~~~~~~~~~~~~~~~~
+  = help: This CMake branch is usually meant for Linux, but CMake sets UNIX on QNX too. Test `CMAKE_SYSTEM_NAME STREQUAL "Linux"`, or add a QNX branch first.
+
+src/unit/Makefile:275:16: info: Explicit pthread / dl / rt library [QP061]
+ 275 |   -lm -pthread -ldl
+     |                ^~~~
+  = help: On QNX threads, dlopen and realtime functions are in libc, so these libraries are unnecessary. Prefer CMake find_package(Threads) + Threads::Threads.
+
+src/unit/Makefile:282:21: info: Explicit pthread / dl / rt library [QP061]
+ 282 |   -lrt -lm -pthread -ldl $(if $(COVERAGE),-lgcov)
+     |                     ^~~~
+  = help: On QNX threads, dlopen and realtime functions are in libc, so these libraries are unnecessary. Prefer CMake find_package(Threads) + Threads::Threads.
+
+src/unit/test_socket_prioritization.cpp:13:1: info: Linux-only branch without a QNX branch (compiled out on QNX) [QP050]
+ 13 | #ifdef __linux__
+    | ^~~~~~~~~~~~~~~~
+  = help: This file has a __linux__ branch but never mentions __QNX__. Check that the fallback path builds on QNX, or add an explicit `#elif defined(__QNX__)` branch.
+
+src/unit/test_socket_prioritization.cpp:14:11: info: epoll is Linux-only (compiled out on QNX) [QP002]
+ 14 | #include <sys/epoll.h>
+    |           ^~~~~~~~~~~
+  = help: QNX has no epoll. Use poll()/select() for portable code, or ionotify() with pulses delivered to a channel for an event-driven QNX-native design.
+  = docs: https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.lib_ref/topic/i/ionotify.html
+
+src/unit/test_socket_prioritization.cpp:673:16: info: epoll call (compiled out on QNX) [QP021]
+ 673 |     int epfd = epoll_create1(0);
+     |                ^~~~~~~~~~~~~
+  = help: Replace with poll()/select(), or ionotify() + MsgReceive() for a QNX-native event loop.
+  = docs: https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.lib_ref/topic/i/ionotify.html
+
+src/unit/test_socket_prioritization.cpp:684:19: info: epoll call (compiled out on QNX) [QP021]
+ 684 |         ASSERT_EQ(epoll_ctl(epfd, EPOLL_CTL_ADD, pipes[i][0], &ee), 0);
+     |                   ^~~~~~~~~
+  = help: Replace with poll()/select(), or ionotify() + MsgReceive() for a QNX-native event loop.
+  = docs: https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.lib_ref/topic/i/ionotify.html
+
+src/unit/test_socket_prioritization.cpp:698:17: info: epoll call (compiled out on QNX) [QP021]
+ 698 |     int ready = epoll_wait(epfd, events, 3, 0);
+     |                 ^~~~~~~~~~
+  = help: Replace with poll()/select(), or ionotify() + MsgReceive() for a QNX-native event loop.
+  = docs: https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.lib_ref/topic/i/ionotify.html
+
+src/unit/test_socket_prioritization.cpp:726:13: info: epoll call (compiled out on QNX) [QP021]
+ 726 |     ready = epoll_wait(epfd, events, 3, 0);
+     |             ^~~~~~~~~~
+  = help: Replace with poll()/select(), or ionotify() + MsgReceive() for a QNX-native event loop.
+  = docs: https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.lib_ref/topic/i/ionotify.html
+
+src/unit/test_socket_prioritization.cpp:748:13: info: epoll call (compiled out on QNX) [QP021]
+ 748 |     ready = epoll_wait(epfd, events, 3, 0);
+     |             ^~~~~~~~~~
+  = help: Replace with poll()/select(), or ionotify() + MsgReceive() for a QNX-native event loop.
+  = docs: https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.lib_ref/topic/i/ionotify.html
+
+src/unit/test_util.cpp:22:1: info: Linux-only branch without a QNX branch (compiled out on QNX) [QP050]
+ 22 | #if defined(__linux__)
+    | ^~~~~~~~~~~~~~~~~~~~~~
+  = help: This file has a __linux__ branch but never mentions __QNX__. Check that the fallback path builds on QNX, or add an explicit `#elif defined(__QNX__)` branch.
+
+src/unit/test_util.cpp:23:11: info: Linux kernel header (<linux/…>, <asm/…>) (compiled out on QNX) [QP001]
+ 23 | #include <linux/magic.h>
+    |           ^~~~~~~~~~~~~
+  = help: Kernel UAPI headers do not exist on QNX. Find the POSIX equivalent, or keep this code behind `#if defined(__linux__)` and add a `__QNX__` branch.
+
+src/unit/test_util.cpp:24:11: info: statfs headers do not exist (compiled out on QNX) [QP007]
+ 24 | #include <sys/statfs.h>
+    |           ^~~~~~~~~~~~
+  = help: Use <sys/statvfs.h> and statvfs() — POSIX, and available on QNX.
+
+src/util.c:1318:1: info: Linux-only branch without a QNX branch (compiled out on QNX) [QP050]
+ 1318 | #if defined(__linux__) || defined(__sun)
+      | ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  = help: This file has a __linux__ branch but never mentions __QNX__. Check that the fallback path builds on QNX, or add an explicit `#elif defined(__QNX__)` branch.
+
+src/valkey-cli.c:2317:9: info: select() fd set limited to 256 on QNX [QP045]
+ 2317 |         FD_SET(context->fd, &readfds);
+      |         ^~~~~~
+  = help: QNX's FD_SETSIZE is 256 (Linux: 1024). FD_SET() on a larger fd corrupts memory. Prefer poll(), or bounds-check fds.
+
+src/valkey-cli.c:2318:9: info: select() fd set limited to 256 on QNX [QP045]
+ 2318 |         FD_SET(STDIN_FILENO, &readfds);
+      |         ^~~~~~
+  = help: QNX's FD_SETSIZE is 256 (Linux: 1024). FD_SET() on a larger fd corrupts memory. Prefer poll(), or bounds-check fds.
+
+src/zmalloc.c:41:1: info: Linux-only branch without a QNX branch (compiled out on QNX) [QP050]
+ 41 | #ifdef __linux__
+    | ^~~~~~~~~~~~~~~~
+  = help: This file has a __linux__ branch but never mentions __QNX__. Check that the fallback path builds on QNX, or add an explicit `#elif defined(__QNX__)` branch.
+
+src/zmalloc.c:895:5: info: glibc malloc extension (compiled out on QNX) [QP025]
+ 895 |     malloc_trim(0);
+     |     ^~~~~~~~~~~
+  = help: malloc_trim()/malloc_info()/malloc_stats() are glibc-only (mallinfo() and malloc_usable_size() do exist). Guard with __GLIBC__.
+
+tests/rdma/Makefile:10:31: info: Explicit pthread / dl / rt library [QP061]
+ 10 |  @$(CC) $^ -o $@ $(RDMA_LIBS) -lpthread -g
+    |                               ^~~~~~~~~
+  = help: On QNX threads, dlopen and realtime functions are in libc, so these libraries are unnecessary. Prefer CMake find_package(Threads) + Threads::Threads.
+
+tests/rdma/rdma-test.c:13:1: error: #error reached when building for QNX [QP051]
+ 13 | #error "BUILD ERROR: RDMA is only supported on Linux"
+    | ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  = help: This platform check falls through to #error on QNX (__QNX__ is defined; __linux__, __APPLE__, _WIN32 are not). Add a `defined(__QNX__)` branch.
+
+916 files · build system: cmake · 3 errors · 10 warnings · 136 info
+QNX readiness 99% (913/916 files error-free)

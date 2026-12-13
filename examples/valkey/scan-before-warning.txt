@@ -1,0 +1,70 @@
+deps/fast_float/ffc.h:397:1: warning: #error reached when building for QNX [QP051]
+ 397 | #error Unknown platform (16-bit, unsupported)
+     | ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  = help: This platform check falls through to #error on QNX (__QNX__ is defined; __linux__, __APPLE__, _WIN32 are not). Add a `defined(__QNX__)` branch.
+
+deps/fast_float/ffc.h:403:1: warning: #error reached when building for QNX [QP051]
+ 403 | #error Unknown platform (not 32-bit, not 64-bit?)
+     | ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  = help: This platform check falls through to #error on QNX (__QNX__ is defined; __linux__, __APPLE__, _WIN32 are not). Add a `defined(__QNX__)` branch.
+
+deps/hdr_histogram/hdr_atomic.h:142:1: warning: #error reached when building for QNX [QP051]
+ 142 | #error "Unable to determine atomic operations for your platform"
+     | ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  = help: This platform check falls through to #error on QNX (__QNX__ is defined; __linux__, __APPLE__, _WIN32 are not). Add a `defined(__QNX__)` branch.
+
+deps/jemalloc/include/jemalloc/internal/atomic.h:22:1: warning: #error reached when building for QNX [QP051]
+ 22 | #  error "Don't have atomics implemented on this platform."
+    | ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  = help: This platform check falls through to #error on QNX (__QNX__ is defined; __linux__, __APPLE__, _WIN32 are not). Add a `defined(__QNX__)` branch.
+
+deps/jemalloc/src/background_thread.c:104:12: warning: Linux CPU-affinity API [QP023]
+ 104 |  int ret = pthread_setaffinity_np(pthread_self(), sizeof(cpuset_t),
+     |            ^~~~~~~~~~~~~~~~~~~~~~
+  = help: Set a thread's runmask with ThreadCtl(_NTO_TCTL_RUNMASK, …) or _NTO_TCTL_RUNMASK_GET_AND_SET_INHERIT.
+  = docs: https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.lib_ref/topic/t/threadctl.html
+
+deps/jemalloc/src/jemalloc.c:744:3: warning: Linux CPU-affinity API [QP023]
+ 744 |   pthread_getaffinity_np(pthread_self(), sizeof(set), &set);
+     |   ^~~~~~~~~~~~~~~~~~~~~~
+  = help: Set a thread's runmask with ThreadCtl(_NTO_TCTL_RUNMASK, …) or _NTO_TCTL_RUNMASK_GET_AND_SET_INHERIT.
+  = docs: https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.lib_ref/topic/t/threadctl.html
+
+deps/jemalloc/src/jemalloc.c:781:2: warning: Linux CPU-affinity API [QP023]
+ 781 |  pthread_getaffinity_np(pthread_self(), sizeof(set), &set);
+     |  ^~~~~~~~~~~~~~~~~~~~~~
+  = help: Set a thread's runmask with ThreadCtl(_NTO_TCTL_RUNMASK, …) or _NTO_TCTL_RUNMASK_GET_AND_SET_INHERIT.
+  = docs: https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.lib_ref/topic/t/threadctl.html
+
+deps/libvalkey/include/valkey/adapters/libsdevent.h:7:11: error: systemd API [QP017]
+ 7 | #include <systemd/sd-event.h>
+   |           ^~~~~~~~~~~~~~~~~~
+  = help: Log with slog2 (<sys/slog2.h>, slog2f()); let the System Launch and Monitor (SLM) manage start-up and restarts.
+
+deps/libvalkey/src/rdma.c:1288:1: error: #error reached when building for QNX [QP051]
+ 1288 | #error "BUILD ERROR: RDMA is only supported on linux"
+      | ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  = help: This platform check falls through to #error on QNX (__QNX__ is defined; __linux__, __APPLE__, _WIN32 are not). Add a `defined(__QNX__)` branch.
+
+src/CMakeLists.txt:40:5: warning: `if(UNIX AND NOT APPLE)` is also true on QNX [QP062]
+ 40 |     if (UNIX AND NOT APPLE)
+    |     ^~~~~~~~~~~~~~~~~~~~~~~
+  = help: This CMake branch is usually meant for Linux, but CMake sets UNIX on QNX too. Test `CMAKE_SYSTEM_NAME STREQUAL "Linux"`, or add a QNX branch first.
+
+src/latency.c:488:32: warning: Linux sysfs path [QP041]
+ 488 |                                "/sys/kernel/mm/transparent_hugepage/enabled', make sure to also add it into "
+     |                                ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  = help: There is no sysfs on QNX. Hardware is exposed by resource managers under /dev — talk to them with open()/devctl().
+
+src/unit/CMakeLists.txt:153:1: warning: `if(UNIX AND NOT APPLE)` is also true on QNX [QP062]
+ 153 | if (UNIX AND NOT APPLE)
+     | ^~~~~~~~~~~~~~~~~~~~~~~
+  = help: This CMake branch is usually meant for Linux, but CMake sets UNIX on QNX too. Test `CMAKE_SYSTEM_NAME STREQUAL "Linux"`, or add a QNX branch first.
+
+tests/rdma/rdma-test.c:13:1: error: #error reached when building for QNX [QP051]
+ 13 | #error "BUILD ERROR: RDMA is only supported on Linux"
+    | ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  = help: This platform check falls through to #error on QNX (__QNX__ is defined; __linux__, __APPLE__, _WIN32 are not). Add a `defined(__QNX__)` branch.
+
+916 files · build system: cmake · 3 errors · 10 warnings · 0 info
+QNX readiness 99% (913/916 files error-free)

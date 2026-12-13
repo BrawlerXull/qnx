@@ -1,0 +1,170 @@
+diff --git a/src/Makefile b/src/Makefile
+index 92bf776..e48964a 100644
+--- a/src/Makefile
++++ b/src/Makefile
+@@ -234,6 +234,15 @@ ifeq ($(uname_S),Haiku)
+ 	FINAL_CFLAGS+= -DBSD_SOURCE
+ 	FINAL_LDFLAGS+= -lbsd -lnetwork
+ 	FINAL_LIBS+= -lpthread
++else
++ifeq ($(uname_S),QNX)
++	# QNX Neutrino: sockets are in libsocket; pthread, dlopen and clock_* are
++	# in libc (there is no libdl or librt). There is no epoll or kqueue, so ae
++	# uses select(); QNX's default FD_SETSIZE of 256 is below the event loop
++	# size for the default maxclients (10000 + 128), so raise it.
++	FINAL_CFLAGS+= -DFD_SETSIZE=16384
++	FINAL_LDFLAGS+= -rdynamic
++	FINAL_LIBS+= -lsocket
+ else
+ 	# All the other OSes (notably Linux)
+ 	FINAL_LDFLAGS+= -rdynamic
+@@ -248,6 +257,7 @@ endif
+ endif
+ endif
+ endif
++endif
+ 
+ ifdef OPENSSL_PREFIX
+ 	OPENSSL_CFLAGS=-I$(OPENSSL_PREFIX)/include
+diff --git a/src/config.h b/src/config.h
+index 580b0ae..86e3e11 100644
+--- a/src/config.h
++++ b/src/config.h
+@@ -42,6 +42,24 @@
+ #include <fcntl.h>
+ #endif
+ 
++#ifdef __QNX__
++/* QNX's <limits.h> #undefs IOV_MAX (POSIX allows it to be runtime-only); the
++ * kernel limit is UIO_MAXIOV from <sys/uio.h>, 1024 like Linux. Include
++ * <limits.h> first so a later include cannot #undef it again. <sys/param.h>
++ * on QNX does not provide the BSD/glibc MIN()/MAX() macros. */
++#include <limits.h>
++#include <sys/uio.h>
++#ifndef IOV_MAX
++#define IOV_MAX UIO_MAXIOV
++#endif
++#ifndef MIN
++#define MIN(a, b) (((a) < (b)) ? (a) : (b))
++#endif
++#ifndef MAX
++#define MAX(a, b) (((a) > (b)) ? (a) : (b))
++#endif
++#endif
++
+ #if defined(__APPLE__) && defined(MAC_OS_X_VERSION_MAX_ALLOWED) && MAC_OS_X_VERSION_MAX_ALLOWED >= 1060
+ #define MAC_OS_10_6_DETECTED
+ #endif
+diff --git a/src/endianconv.h b/src/endianconv.h
+index 71a28a7..428262c 100644
+--- a/src/endianconv.h
++++ b/src/endianconv.h
+@@ -10,6 +10,16 @@
+ #include "config.h"
+ #include <stdint.h>
+ 
++#ifdef __QNX__
++/* QNX's <net/netbyte.h> (pulled in by <netinet/in.h>) defines bswap16/32/64
++ * as macros, which break the function definitions below. Include it here so
++ * its include guard is set, then drop the macros. */
++#include <net/netbyte.h>
++#undef bswap16
++#undef bswap32
++#undef bswap64
++#endif
++
+ /* These bswap functions compile to a single bswap instruction. Verified for GCC
+  * and Clang with -O2 and -O3.
+  *
+diff --git a/src/fmacros.h b/src/fmacros.h
+index 6a46090..cadbbb8 100644
+--- a/src/fmacros.h
++++ b/src/fmacros.h
+@@ -50,7 +50,14 @@
+ #define _ALL_SOURCE
+ #endif
+ 
+-#if defined(__linux__) || defined(__OpenBSD__)
++/* QNX: _QNX_SOURCE is the counterpart of _GNU_SOURCE (exposes asprintf, bzero,
++ * etc. next to POSIX). <sys/platform.h> rejects an empty _XOPEN_SOURCE: it
++ * must be 500, 600 or 700. */
++#if defined(__QNX__)
++#define _QNX_SOURCE
++#endif
++
++#if defined(__linux__) || defined(__OpenBSD__) || defined(__QNX__)
+ #define _XOPEN_SOURCE 700
+ /*
+  * On NetBSD, _XOPEN_SOURCE undefines _NETBSD_SOURCE and
+diff --git a/src/modules/lua/script_lua.c b/src/modules/lua/script_lua.c
+index 3519b85..8ee9d47 100644
+--- a/src/modules/lua/script_lua.c
++++ b/src/modules/lua/script_lua.c
+@@ -766,7 +766,7 @@ static void luaProcessReplyError(const char *err, lua_State *lua) {
+             const char *err_prefix = "ACL failure in script: ";
+             size_t err_len = strlen(err_prefix) + strlen(err + strlen("NOPERM ")) + 1;
+             char *err_msg = ValkeyModule_Alloc(err_len * sizeof(char));
+-            bzero(err_msg, err_len);
++            memset(err_msg, 0, err_len); /* bzero() is not declared on QNX (removed in POSIX.1-2008) */
+             strcpy(err_msg, err_prefix);
+             strcat(err_msg, err + strlen("NOPERM "));
+             luaPushError(lua, err_msg);
+diff --git a/src/server.c b/src/server.c
+index f40b888..f80c1a1 100644
+--- a/src/server.c
++++ b/src/server.c
+@@ -7364,7 +7364,17 @@ void createPidFile(void) {
+ void daemonize(void) {
+     int fd;
+ 
++#ifdef __QNX__
++    /* The module GIL is already locked here (moduleInitModulesSystem). QNX
++     * mutexes record their owning process, so the forked child could neither
++     * unlock it (EPERM) nor lock it again: the event loop would deadlock in
++     * afterSleep(). Release it across fork() and re-take it in the child. */
++    moduleReleaseGIL();
++#endif
+     if (valkey_fork() != 0) exit(0); /* parent exits */
++#ifdef __QNX__
++    moduleAcquireGIL();
++#endif
+     setsid();                        /* create a new session */
+ 
+     /* Every output goes to /dev/null. If the server is daemonized but
+diff --git a/src/server.h b/src/server.h
+index 8d35933..4766e17 100644
+--- a/src/server.h
++++ b/src/server.h
+@@ -1755,7 +1755,9 @@ typedef struct rdbSaveInfo {
+ 
+ #define RDB_SAVE_INFO_INIT {-1, 0, "0000000000000000000000000000000000000000", -1}
+ 
+-struct malloc_stats {
++/* Not named 'malloc_stats': QNX's <malloc.h>, included by <stdlib.h>, already
++ * defines a struct with that name. */
++struct valkey_malloc_stats {
+     size_t zmalloc_used;
+     size_t process_rss;
+     size_t allocator_allocated;
+@@ -2044,7 +2046,7 @@ struct valkeyServer {
+     long long stat_sync_partial_ok;                        /* Number of accepted PSYNC requests. */
+     long long stat_sync_partial_err;                       /* Number of unaccepted PSYNC requests. */
+     commandlog commandlog[COMMANDLOG_TYPE_NUM];            /* Logs of commands. */
+-    struct malloc_stats cron_malloc_stats;                 /* sampled in serverCron(). */
++    struct valkey_malloc_stats cron_malloc_stats;                 /* sampled in serverCron(). */
+     long long stat_net_input_bytes;                        /* Bytes read from network. */
+     long long stat_net_output_bytes;                       /* Bytes written to network. */
+     long long stat_net_repl_input_bytes;                   /* Bytes read during replication, added to stat_net_input_bytes in 'info'. */
+diff --git a/src/util.c b/src/util.c
+index b34e641..fa47a1b 100644
+--- a/src/util.c
++++ b/src/util.c
+@@ -1315,7 +1315,7 @@ sds getAbsolutePath(char *filename) {
+  * i.e timezone variables are linux specific.
+  */
+ long getTimeZone(void) {
+-#if defined(__linux__) || defined(__sun)
++#if defined(__linux__) || defined(__sun) || defined(__QNX__)
+     return timezone;
+ #else
+     struct timezone tz;

@@ -49,7 +49,8 @@ runs:
         {
           echo "## QNX 8.0 portability"
           echo "| QNX readiness | Errors | Warnings |"; echo "|---|---|---|"; echo "| $R% | $E | $W |"
-          echo; "$Q" scan "$SCAN_PATH" --min="$MIN" --format=markdown | sed -n '/## Checklist/,$p' | head -200
+          # qnxport exits 1 when it finds errors; under pipefail that must not end the step
+          echo; { "$Q" scan "$SCAN_PATH" --min="$MIN" --format=markdown || true; } | sed -n '/## Checklist/,$p' | head -200
         } >> "$GITHUB_STEP_SUMMARY"
     - name: Upload to code scanning
       if: inputs.upload-sarif == 'true'
