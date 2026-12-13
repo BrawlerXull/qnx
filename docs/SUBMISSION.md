@@ -17,11 +17,14 @@ Bringing existing C/C++ code to QNX usually starts with a compiler error, then a
 qnxport is a single C++ binary (also compiled to WebAssembly) that covers the whole porting loop:
 
 - **`scan`**: 70 rules covering what will not build or will behave differently on QNX 8.0. Each finding shows the source, the QNX replacement and a link to the QNX 8.0 docs. The scanner evaluates `#if` from QNX's point of view, so code under `#ifdef __linux__`, behind a failing `HAVE_*` feature check, or in `*_linux.c` files is reported as info, not error. A Linux `#if` chain that falls through to `#error` on QNX is an error. Build files are checked too: missing `-lsocket`/`-lfsnotify`, `if(UNIX AND NOT APPLE)`, an outdated `config.sub`, and options qcc rejects. There are also rules for older QNX code moving to 8.0: the QNX 6 PCI API, the QNX 4 API, and dropped 32-bit targets.
+- **Already ported?** `scan` names the dependencies (and the project itself) that already have a QNX recipe in QNX's [qnx-ports/build-files](https://github.com/qnx-ports/build-files) (153 ports): curl's scan points at the QNX recipes for c-ares, nghttp2, zstd, zlib and libuv, so nobody ports them twice.
 - **`fix`**: mechanical fixes as a `git apply`-able diff, or applied in place. It never touches compiled-out code, and running it twice changes nothing.
 - **`report`**: a self-contained HTML page with a readiness score, highlighted source and fix previews, plus a Markdown checklist.
-- **`init` / `build`**: generates CMake toolchain files and Meson cross files, then cross-compiles with qcc in the QNX SDP. On a Mac, the SDP runs in Docker.
-- **`target up`**: builds a QNX 8.0 image with `mkqnximage` and boots it in QEMU on your laptop, SSH-ready in about 9 s. **`run`** builds, copies to the target and runs your program there.
-- **VS Code extension**: diagnostics as you type from the same engine compiled to WebAssembly (no language server, nothing to install), with quick fixes.
+- **`init` / `build`**: generates CMake toolchain files and Meson cross files, then cross-compiles with qcc in the QNX SDP. On a Mac, the SDP runs in Docker. `init --qnx-ports` writes a build recipe in the qnx-ports layout (recursive make, both architectures, the link flags the scan found), so a finished port builds like QNX's own ports and can be contributed upstream.
+- **`target up`**: builds a QNX 8.0 image with `mkqnximage` and boots it in QEMU on your laptop, SSH-ready in about 9 s. **`run`** builds, copies to the target and runs your program there. If it crashes, `run` copies the core dump QNX's `dumper` wrote and prints a backtrace with the SDP's gdb (`#0 average (n=4, r=0x0) at crashy.c:5`).
+- **VS Code extension**: diagnostics as you type from the same engine compiled to WebAssembly (no language server, nothing to install), with quick fixes. Tested in a real VS Code in CI.
+- **Every other editor (`qnxport lsp`)**: a Language Server with the same diagnostics and quick fixes for Neovim, Helix, Emacs, Sublime Text, Kate and CLion.
+- **Easy to try:** static release binaries for Linux and macOS with a one-line installer, a Codespaces dev container, a pre-commit hook, and a browser playground.
 - **GitHub Action**: SARIF into code scanning (including SARIF `fixes`) and a severity gate.
 - **MCP server (`qnxport mcp`)**: 11 tools, so an AI coding agent can scan, fix, build and run on QNX, and check its own work on the target.
 - **A codelab** that ports a Linux epoll/timerfd service to QNX, then rewrites it QNX-native with timer pulses, `ionotify()` and slog2.
