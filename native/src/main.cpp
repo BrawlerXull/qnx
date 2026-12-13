@@ -6,6 +6,7 @@
 #include <algorithm>
 #include <chrono>
 #include <cstdio>
+#include <csignal>
 #include <ctime>
 #include <cstring>
 #include <filesystem>
@@ -53,7 +54,7 @@ BUILD & RUN
                       --qnx-ports[=<dir>] [--name=<n>]   a recipe in qnx-ports/build-files layout
   build [path]      Cross-compile with the QNX SDP (Docker on macOS, or a local SDP)
   deploy [path]     Copy "artifacts" to the QNX target over SSH
-  run [path]        build + deploy + run "run" on the target
+  run [path]        build + deploy + run "run" on the target; on a crash, fetch the core and show a backtrace
   doctor [path]     Check Docker, the SDP and the target
 
 AI AGENTS
@@ -323,12 +324,84 @@ int cmdDeploy(const Args& a) {
   return exec(scpArgv(c, files));
 }
 
+/** Run argv and return its stdout (stderr discarded). */
+std::string output(const std::vector<std::string>& argv) {
+  int fd[2];
+  if (pipe(fd) != 0) return {};
+  pid_t pid = fork();
+  if (pid < 0) { close(fd[0]); close(fd[1]); return {}; }
+  if (pid == 0) {
+    dup2(fd[1], 1);
+    if (FILE* n = std::fopen("/dev/null", "w")) dup2(fileno(n), 2);
+    close(fd[0]); close(fd[1]);
+    std::vector<char*> cargv;
+    for (auto& x : argv) cargv.push_back(const_cast<char*>(x.c_str()));
+    cargv.push_back(nullptr);
+    execvp(cargv[0], cargv.data());
+    _exit(127);
+  }
+  close(fd[1]);
+  std::string out;
+  char buf[4096];
+  for (ssize_t n; (n = read(fd[0], buf, sizeof buf)) > 0;) out.append(buf, size_t(n));
+  close(fd[0]);
+  int st = 0;
+  waitpid(pid, &st, 0);
+  while (!out.empty() && (out.back() == '\n' || out.back() == '\r' || out.back() == ' ')) out.pop_back();
+  return out;
+}
+
+/** After a failed `run`: QNX's dumper writes a core for a crashed process. Fetch it and print a backtrace with the SDP's gdb. */
+int diagnoseCrash(const Args& a, const Config& c, int rc, const std::string& before, const std::string& after) {
+  const bool color = useColor(a);
+  const char* b = color ? "\x1b[1m" : "";
+  const char* r = color ? "\x1b[0m" : "";
+  if (rc > 128 && rc < 128 + 64) std::fprintf(stderr, "%sthe program was killed by signal %d (%s)%s\n", b, rc - 128, strsignal(rc - 128), r);
+  std::string core;
+  {
+    std::istringstream in(after);
+    for (std::string l; std::getline(in, l);) {
+      if (before.find(l) != std::string::npos) continue;
+      const size_t sp = l.rfind(' ');
+      if (sp != std::string::npos) { core = l.substr(sp + 1); break; }
+    }
+  }
+  if (core.empty()) {
+    if (rc > 128) std::fprintf(stderr, "no core file found: is dumper running on the target? (`pidin ar | grep dumper`)\n");
+    return rc;
+  }
+  std::fprintf(stderr, "%score dump on the target: %s%s\n", b, core.c_str(), r);
+  const fs::path dir = fs::path(a.path) / ".qnxport" / "cores";
+  std::error_code ec;
+  fs::create_directories(dir, ec);
+  const std::string name = fs::path(core).filename().string();
+  if (exec(scpFromArgv(c, core, (dir / name).string()), true, false) != 0) return rc;
+  // the core is named after the program: sensor_hub.core → the artifact called sensor_hub
+  std::string prog = name.substr(0, name.find(".core"));
+  std::string binary;
+  for (const auto& art : c.artifacts) if (fs::path(art).filename() == prog) binary = art;
+  if (binary.empty() && !c.artifacts.empty()) binary = c.artifacts.front();
+  if (binary.empty()) return rc;
+  const std::string cpu = c.arch == "x86_64" ? "x86_64" : "aarch64";
+  const std::string gdb = "nto" + cpu + "-gdb -q -batch -ex 'set sysroot $QNX_TARGET/" + c.arch + "' -ex 'bt' -ex 'info registers pc' '" +
+                          binary + "' '.qnxport/cores/" + name + "'";
+  std::fprintf(stderr, "%sbacktrace (SDP gdb):%s\n", b, r);
+  exec(sdpArgv(c, a.path, {gdb}), false, false);
+  std::fprintf(stderr, "core kept at %s\n", (dir / name).c_str());
+  return rc;
+}
+
 int cmdRun(const Args& a) {
   Config c = loadConfig(a.path);
   if (c.run.empty()) { std::fprintf(stderr, "qnxport: add a \"run\" command to %s\n", kConfigFile); return 2; }
   if (int rc = cmdBuild(a)) return rc;
   if (int rc = cmdDeploy(a)) return rc;
-  return exec(sshArgv(c, "cd " + c.dir + " && " + c.run));
+  // Where QNX's dumper writes cores; listed before and after, a new or changed line is this run's core.
+  static const char* kList = "ls -l /data/var/dumper/*.core* /var/dumps/*.core* 2>/dev/null";
+  const std::string before = a.has("no-core") ? "" : output(sshArgv(c, kList));
+  const int rc = exec(sshArgv(c, "cd " + c.dir + " && " + c.run));
+  if (rc == 0 || a.has("no-core")) return rc;
+  return diagnoseCrash(a, c, rc, before, output(sshArgv(c, kList)));
 }
 
 // ------------------------------------------------------------------ fix

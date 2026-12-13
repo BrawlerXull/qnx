@@ -43,5 +43,7 @@ std::vector<std::string> buildCommands(const std::string& buildSystem, const std
 std::vector<std::string> sdpArgv(const Config& c, const std::string& root, const std::vector<std::string>& cmds);
 std::vector<std::string> sshArgv(const Config& c, const std::string& remote);
 std::vector<std::string> scpArgv(const Config& c, const std::vector<std::string>& files);
+/** Copy one file from the target to the host. */
+std::vector<std::string> scpFromArgv(const Config& c, const std::string& remote, const std::string& local);
 
 }  // namespace qnxport

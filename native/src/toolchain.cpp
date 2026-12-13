@@ -155,6 +155,14 @@ std::vector<std::string> sshArgv(const Config& c, const std::string& remote) {
   return a;
 }
 
+std::vector<std::string> scpFromArgv(const Config& c, const std::string& remote, const std::string& local) {
+  std::vector<std::string> a = {"scp", "-P", std::to_string(c.port)};
+  for (auto& o : sshOpts(c)) a.push_back(o);
+  a.push_back(c.user + "@" + c.host + ":" + remote);
+  a.push_back(local);
+  return a;
+}
+
 std::vector<std::string> scpArgv(const Config& c, const std::vector<std::string>& files) {
   std::vector<std::string> a = {"scp", "-P", std::to_string(c.port)};
   for (auto& o : sshOpts(c)) a.push_back(o);

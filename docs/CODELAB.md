@@ -319,5 +319,6 @@ The last four lines come from slogger2, QNX's system logger, via `slog2info`.
 |---|---|
 | `License key is not activated` during SDP install | `setup-sdp.sh` activates the key for the container's pinned hostname and MAC address. Run qcc through `qnxport` or `scripts/sdp-shell.sh`, which use the same identity. |
 | `target up` waits a long time for sshd | The first boot generates SSH host keys under emulation. Later boots are ready in about 9 s. |
+| The program crashes on QNX (`Memory fault (core dumped)`) | `qnxport run` notices: it copies the core QNX's `dumper` wrote (`/data/var/dumper`) to `.qnxport/cores/` and prints a backtrace with the SDP's gdb, e.g. `#0 average (n=4, r=0x0) at crashy.c:5`. Build with `-g` for line numbers. |
 | `target up --accel=hvf` fails on Apple Silicon | Expected: QNX's startup needs a GIC CPU interface that Apple cores and QEMU's HVF board do not provide. The default (TCG) works. |
 | `bind/listen: Address already in use` | A previous run is still up: `qnxport target ssh "slay -f sensor_hub"`. |
