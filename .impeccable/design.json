@@ -1,0 +1,745 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-14T14:44:16+00:00",
+  "title": "Design System: qnxport",
+  "extensions": {
+    "colorMeta": {
+      "paper": {
+        "role": "neutral",
+        "displayName": "Bond Paper",
+        "canonical": "oklch(98.8% 0.001 106)",
+        "tonalRamp": [
+          "oklch(15% 0.001 106)",
+          "oklch(26% 0.001 106)",
+          "oklch(38% 0.001 106)",
+          "oklch(49% 0.001 106)",
+          "oklch(61% 0.001 106)",
+          "oklch(72% 0.001 106)",
+          "oklch(84% 0.001 106)",
+          "oklch(95% 0.001 106)"
+        ]
+      },
+      "ink": {
+        "role": "primary",
+        "displayName": "Printer Ink",
+        "canonical": "oklch(23.2% 0.004 286)",
+        "tonalRamp": [
+          "oklch(15% 0.004 286)",
+          "oklch(26% 0.004 286)",
+          "oklch(38% 0.004 286)",
+          "oklch(49% 0.004 286)",
+          "oklch(61% 0.004 286)",
+          "oklch(72% 0.004 286)",
+          "oklch(84% 0.004 286)",
+          "oklch(95% 0.004 286)"
+        ]
+      },
+      "graphite": {
+        "role": "neutral",
+        "displayName": "Graphite",
+        "canonical": "oklch(48.8% 0.011 286)",
+        "tonalRamp": [
+          "oklch(15% 0.011 286)",
+          "oklch(26% 0.011 286)",
+          "oklch(38% 0.011 286)",
+          "oklch(49% 0.011 286)",
+          "oklch(61% 0.011 286)",
+          "oklch(72% 0.011 286)",
+          "oklch(84% 0.011 286)",
+          "oklch(95% 0.011 286)"
+        ]
+      },
+      "hairline": {
+        "role": "neutral",
+        "displayName": "Hairline",
+        "canonical": "oklch(92.4% 0.004 106)",
+        "tonalRamp": [
+          "oklch(15% 0.004 106)",
+          "oklch(26% 0.004 106)",
+          "oklch(38% 0.004 106)",
+          "oklch(49% 0.004 106)",
+          "oklch(61% 0.004 106)",
+          "oklch(72% 0.004 106)",
+          "oklch(84% 0.004 106)",
+          "oklch(95% 0.004 106)"
+        ]
+      },
+      "card": {
+        "role": "neutral",
+        "displayName": "Card White",
+        "canonical": "oklch(100.0% 0.000 90)",
+        "tonalRamp": [
+          "oklch(15% 0.000 90)",
+          "oklch(26% 0.000 90)",
+          "oklch(38% 0.000 90)",
+          "oklch(49% 0.000 90)",
+          "oklch(61% 0.000 90)",
+          "oklch(72% 0.000 90)",
+          "oklch(84% 0.000 90)",
+          "oklch(95% 0.000 90)"
+        ]
+      },
+      "code-well": {
+        "role": "neutral",
+        "displayName": "Code Well",
+        "canonical": "oklch(96.7% 0.003 106)",
+        "tonalRamp": [
+          "oklch(15% 0.003 106)",
+          "oklch(26% 0.003 106)",
+          "oklch(38% 0.003 106)",
+          "oklch(49% 0.003 106)",
+          "oklch(61% 0.003 106)",
+          "oklch(72% 0.003 106)",
+          "oklch(84% 0.003 106)",
+          "oklch(95% 0.003 106)"
+        ]
+      },
+      "error": {
+        "role": "semantic",
+        "displayName": "Compiler Red",
+        "canonical": "oklch(54.2% 0.186 27)",
+        "tonalRamp": [
+          "oklch(15% 0.051 27)",
+          "oklch(26% 0.089 27)",
+          "oklch(38% 0.128 27)",
+          "oklch(49% 0.166 27)",
+          "oklch(61% 0.166 27)",
+          "oklch(72% 0.128 27)",
+          "oklch(84% 0.089 27)",
+          "oklch(95% 0.051 27)"
+        ]
+      },
+      "warning": {
+        "role": "semantic",
+        "displayName": "Caution Amber",
+        "canonical": "oklch(52.3% 0.119 64)",
+        "tonalRamp": [
+          "oklch(15% 0.032 64)",
+          "oklch(26% 0.057 64)",
+          "oklch(38% 0.082 64)",
+          "oklch(49% 0.106 64)",
+          "oklch(61% 0.106 64)",
+          "oklch(72% 0.082 64)",
+          "oklch(84% 0.057 64)",
+          "oklch(95% 0.032 64)"
+        ]
+      },
+      "info": {
+        "role": "semantic",
+        "displayName": "Link Blue",
+        "canonical": "oklch(53.4% 0.125 252)",
+        "tonalRamp": [
+          "oklch(15% 0.034 252)",
+          "oklch(26% 0.060 252)",
+          "oklch(38% 0.086 252)",
+          "oklch(49% 0.112 252)",
+          "oklch(61% 0.112 252)",
+          "oklch(72% 0.086 252)",
+          "oklch(84% 0.060 252)",
+          "oklch(95% 0.034 252)"
+        ]
+      },
+      "good": {
+        "role": "semantic",
+        "displayName": "Pass Green",
+        "canonical": "oklch(50.3% 0.120 153)",
+        "tonalRamp": [
+          "oklch(15% 0.033 153)",
+          "oklch(26% 0.057 153)",
+          "oklch(38% 0.082 153)",
+          "oklch(49% 0.107 153)",
+          "oklch(61% 0.107 153)",
+          "oklch(72% 0.082 153)",
+          "oklch(84% 0.057 153)",
+          "oklch(95% 0.033 153)"
+        ]
+      },
+      "selection": {
+        "role": "neutral",
+        "displayName": "Selection Blush",
+        "canonical": "oklch(94.5% 0.024 24)",
+        "tonalRamp": [
+          "oklch(15% 0.007 24)",
+          "oklch(26% 0.012 24)",
+          "oklch(38% 0.017 24)",
+          "oklch(49% 0.022 24)",
+          "oklch(61% 0.022 24)",
+          "oklch(72% 0.017 24)",
+          "oklch(84% 0.012 24)",
+          "oklch(95% 0.007 24)"
+        ]
+      },
+      "terminal": {
+        "role": "neutral",
+        "displayName": "Terminal Black",
+        "canonical": "oklch(20.6% 0.006 286)",
+        "tonalRamp": [
+          "oklch(15% 0.006 286)",
+          "oklch(26% 0.006 286)",
+          "oklch(38% 0.006 286)",
+          "oklch(49% 0.006 286)",
+          "oklch(61% 0.006 286)",
+          "oklch(72% 0.006 286)",
+          "oklch(84% 0.006 286)",
+          "oklch(95% 0.006 286)"
+        ]
+      },
+      "terminal-ink": {
+        "role": "neutral",
+        "displayName": "Phosphor White",
+        "canonical": "oklch(93.5% 0.004 286)",
+        "tonalRamp": [
+          "oklch(15% 0.004 286)",
+          "oklch(26% 0.004 286)",
+          "oklch(38% 0.004 286)",
+          "oklch(49% 0.004 286)",
+          "oklch(61% 0.004 286)",
+          "oklch(72% 0.004 286)",
+          "oklch(84% 0.004 286)",
+          "oklch(95% 0.004 286)"
+        ]
+      },
+      "terminal-dim": {
+        "role": "neutral",
+        "displayName": "Terminal Dim",
+        "canonical": "oklch(64.3% 0.013 286)",
+        "tonalRamp": [
+          "oklch(15% 0.013 286)",
+          "oklch(26% 0.013 286)",
+          "oklch(38% 0.013 286)",
+          "oklch(49% 0.013 286)",
+          "oklch(61% 0.013 286)",
+          "oklch(72% 0.013 286)",
+          "oklch(84% 0.013 286)",
+          "oklch(95% 0.013 286)"
+        ]
+      },
+      "terminal-error": {
+        "role": "semantic",
+        "displayName": "Terminal Red",
+        "canonical": "oklch(71.0% 0.183 27)",
+        "tonalRamp": [
+          "oklch(15% 0.050 27)",
+          "oklch(26% 0.088 27)",
+          "oklch(38% 0.126 27)",
+          "oklch(49% 0.164 27)",
+          "oklch(61% 0.164 27)",
+          "oklch(72% 0.126 27)",
+          "oklch(84% 0.088 27)",
+          "oklch(95% 0.050 27)"
+        ]
+      },
+      "terminal-good": {
+        "role": "semantic",
+        "displayName": "Terminal Green",
+        "canonical": "oklch(73.0% 0.145 155)",
+        "tonalRamp": [
+          "oklch(15% 0.039 155)",
+          "oklch(26% 0.070 155)",
+          "oklch(38% 0.100 155)",
+          "oklch(49% 0.130 155)",
+          "oklch(61% 0.130 155)",
+          "oklch(72% 0.100 155)",
+          "oklch(84% 0.070 155)",
+          "oklch(95% 0.039 155)"
+        ]
+      },
+      "terminal-chrome": {
+        "role": "neutral",
+        "displayName": "Chrome Graphite",
+        "canonical": "oklch(25.8% 0.007 286)",
+        "tonalRamp": [
+          "oklch(15% 0.007 286)",
+          "oklch(26% 0.007 286)",
+          "oklch(38% 0.007 286)",
+          "oklch(49% 0.007 286)",
+          "oklch(61% 0.007 286)",
+          "oklch(72% 0.007 286)",
+          "oklch(84% 0.007 286)",
+          "oklch(95% 0.007 286)"
+        ]
+      },
+      "terminal-rule": {
+        "role": "neutral",
+        "displayName": "Terminal Rule",
+        "canonical": "oklch(29.5% 0.009 286)",
+        "tonalRamp": [
+          "oklch(15% 0.009 286)",
+          "oklch(26% 0.009 286)",
+          "oklch(38% 0.009 286)",
+          "oklch(49% 0.009 286)",
+          "oklch(61% 0.009 286)",
+          "oklch(72% 0.009 286)",
+          "oklch(84% 0.009 286)",
+          "oklch(95% 0.009 286)"
+        ]
+      },
+      "paper-dark": {
+        "role": "neutral",
+        "displayName": "Bond Paper (dark)",
+        "canonical": "oklch(19.2% 0.004 286)",
+        "tonalRamp": [
+          "oklch(15% 0.004 286)",
+          "oklch(26% 0.004 286)",
+          "oklch(38% 0.004 286)",
+          "oklch(49% 0.004 286)",
+          "oklch(61% 0.004 286)",
+          "oklch(72% 0.004 286)",
+          "oklch(84% 0.004 286)",
+          "oklch(95% 0.004 286)"
+        ],
+        "scheme": "dark",
+        "lightCounterpart": "paper"
+      },
+      "ink-dark": {
+        "role": "primary",
+        "displayName": "Printer Ink (dark)",
+        "canonical": "oklch(94.4% 0.003 286)",
+        "tonalRamp": [
+          "oklch(15% 0.003 286)",
+          "oklch(26% 0.003 286)",
+          "oklch(38% 0.003 286)",
+          "oklch(49% 0.003 286)",
+          "oklch(61% 0.003 286)",
+          "oklch(72% 0.003 286)",
+          "oklch(84% 0.003 286)",
+          "oklch(95% 0.003 286)"
+        ],
+        "scheme": "dark",
+        "lightCounterpart": "ink"
+      },
+      "graphite-dark": {
+        "role": "neutral",
+        "displayName": "Graphite (dark)",
+        "canonical": "oklch(71.8% 0.011 286)",
+        "tonalRamp": [
+          "oklch(15% 0.011 286)",
+          "oklch(26% 0.011 286)",
+          "oklch(38% 0.011 286)",
+          "oklch(49% 0.011 286)",
+          "oklch(61% 0.011 286)",
+          "oklch(72% 0.011 286)",
+          "oklch(84% 0.011 286)",
+          "oklch(95% 0.011 286)"
+        ],
+        "scheme": "dark",
+        "lightCounterpart": "graphite"
+      },
+      "hairline-dark": {
+        "role": "neutral",
+        "displayName": "Hairline (dark)",
+        "canonical": "oklch(28.7% 0.007 286)",
+        "tonalRamp": [
+          "oklch(15% 0.007 286)",
+          "oklch(26% 0.007 286)",
+          "oklch(38% 0.007 286)",
+          "oklch(49% 0.007 286)",
+          "oklch(61% 0.007 286)",
+          "oklch(72% 0.007 286)",
+          "oklch(84% 0.007 286)",
+          "oklch(95% 0.007 286)"
+        ],
+        "scheme": "dark",
+        "lightCounterpart": "hairline"
+      },
+      "card-dark": {
+        "role": "neutral",
+        "displayName": "Card White (dark)",
+        "canonical": "oklch(22.3% 0.006 286)",
+        "tonalRamp": [
+          "oklch(15% 0.006 286)",
+          "oklch(26% 0.006 286)",
+          "oklch(38% 0.006 286)",
+          "oklch(49% 0.006 286)",
+          "oklch(61% 0.006 286)",
+          "oklch(72% 0.006 286)",
+          "oklch(84% 0.006 286)",
+          "oklch(95% 0.006 286)"
+        ],
+        "scheme": "dark",
+        "lightCounterpart": "card"
+      },
+      "code-well-dark": {
+        "role": "neutral",
+        "displayName": "Code Well (dark)",
+        "canonical": "oklch(24.5% 0.008 286)",
+        "tonalRamp": [
+          "oklch(15% 0.008 286)",
+          "oklch(26% 0.008 286)",
+          "oklch(38% 0.008 286)",
+          "oklch(49% 0.008 286)",
+          "oklch(61% 0.008 286)",
+          "oklch(72% 0.008 286)",
+          "oklch(84% 0.008 286)",
+          "oklch(95% 0.008 286)"
+        ],
+        "scheme": "dark",
+        "lightCounterpart": "code-well"
+      },
+      "error-dark": {
+        "role": "semantic",
+        "displayName": "Compiler Red (dark)",
+        "canonical": "oklch(71.0% 0.183 27)",
+        "tonalRamp": [
+          "oklch(15% 0.050 27)",
+          "oklch(26% 0.088 27)",
+          "oklch(38% 0.126 27)",
+          "oklch(49% 0.164 27)",
+          "oklch(61% 0.164 27)",
+          "oklch(72% 0.126 27)",
+          "oklch(84% 0.088 27)",
+          "oklch(95% 0.050 27)"
+        ],
+        "scheme": "dark",
+        "lightCounterpart": "error"
+      },
+      "warning-dark": {
+        "role": "semantic",
+        "displayName": "Caution Amber (dark)",
+        "canonical": "oklch(77.7% 0.146 71)",
+        "tonalRamp": [
+          "oklch(15% 0.040 71)",
+          "oklch(26% 0.070 71)",
+          "oklch(38% 0.101 71)",
+          "oklch(49% 0.131 71)",
+          "oklch(61% 0.131 71)",
+          "oklch(72% 0.101 71)",
+          "oklch(84% 0.070 71)",
+          "oklch(95% 0.040 71)"
+        ],
+        "scheme": "dark",
+        "lightCounterpart": "warning"
+      },
+      "info-dark": {
+        "role": "semantic",
+        "displayName": "Link Blue (dark)",
+        "canonical": "oklch(72.0% 0.124 253)",
+        "tonalRamp": [
+          "oklch(15% 0.034 253)",
+          "oklch(26% 0.059 253)",
+          "oklch(38% 0.085 253)",
+          "oklch(49% 0.111 253)",
+          "oklch(61% 0.111 253)",
+          "oklch(72% 0.085 253)",
+          "oklch(84% 0.059 253)",
+          "oklch(95% 0.034 253)"
+        ],
+        "scheme": "dark",
+        "lightCounterpart": "info"
+      },
+      "good-dark": {
+        "role": "semantic",
+        "displayName": "Pass Green (dark)",
+        "canonical": "oklch(73.0% 0.145 155)",
+        "tonalRamp": [
+          "oklch(15% 0.039 155)",
+          "oklch(26% 0.070 155)",
+          "oklch(38% 0.100 155)",
+          "oklch(49% 0.130 155)",
+          "oklch(61% 0.130 155)",
+          "oklch(72% 0.100 155)",
+          "oklch(84% 0.070 155)",
+          "oklch(95% 0.039 155)"
+        ],
+        "scheme": "dark",
+        "lightCounterpart": "good"
+      },
+      "selection-dark": {
+        "role": "neutral",
+        "displayName": "Selection Blush (dark)",
+        "canonical": "oklch(27.3% 0.052 25)",
+        "tonalRamp": [
+          "oklch(15% 0.014 25)",
+          "oklch(26% 0.025 25)",
+          "oklch(38% 0.036 25)",
+          "oklch(49% 0.047 25)",
+          "oklch(61% 0.047 25)",
+          "oklch(72% 0.036 25)",
+          "oklch(84% 0.025 25)",
+          "oklch(95% 0.014 25)"
+        ],
+        "scheme": "dark",
+        "lightCounterpart": "selection"
+      },
+      "terminal-dark": {
+        "role": "neutral",
+        "displayName": "Terminal Black (dark)",
+        "canonical": "oklch(16.5% 0.004 286)",
+        "tonalRamp": [
+          "oklch(15% 0.004 286)",
+          "oklch(26% 0.004 286)",
+          "oklch(38% 0.004 286)",
+          "oklch(49% 0.004 286)",
+          "oklch(61% 0.004 286)",
+          "oklch(72% 0.004 286)",
+          "oklch(84% 0.004 286)",
+          "oklch(95% 0.004 286)"
+        ],
+        "scheme": "dark",
+        "lightCounterpart": "terminal"
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "The single hero question; one per page."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Section headings phrased as plain claims."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "In-section heading beside a control (engine strip)."
+      },
+      "lede": {
+        "displayName": "Lede",
+        "purpose": "Hero one-sentence answer in graphite, max 62ch."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Prose, max 62ch, tabular numerals."
+      },
+      "caption": {
+        "displayName": "Caption",
+        "purpose": "Figure captions, notes, platform line, footer."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Uppercase severity chips only."
+      },
+      "mono": {
+        "displayName": "Mono",
+        "purpose": "Commands, rule ids, selector pills, install field."
+      },
+      "mono-surface": {
+        "displayName": "Mono (surface)",
+        "purpose": "Code inside drawn editor frames."
+      },
+      "mono-terminal": {
+        "displayName": "Mono (terminal)",
+        "purpose": "Output inside terminal and QNX shell frames; source and caret lines keep white-space: pre."
+      },
+      "mono-session": {
+        "displayName": "Mono (session)",
+        "purpose": "Closing command walkthrough."
+      }
+    },
+    "shadows": [
+      {
+        "name": "popover-lift",
+        "value": "0 6px 18px rgb(0 0 0 / .12)",
+        "purpose": "Drawn editor hover popover only; nothing else casts a shadow."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-answer",
+        "value": "cubic-bezier(.16,1,.3,1)",
+        "purpose": "Answer-swap keyframe easing."
+      },
+      {
+        "name": "duration-answer",
+        "value": "500ms",
+        "purpose": "Answer swap: one synchronized crossfade of all five frame bodies at once (opacity .25 and blur(3px) to clear), no stagger."
+      },
+      {
+        "name": "duration-state",
+        "value": "150ms",
+        "purpose": "Border, colour, background and 1px press transitions on controls."
+      },
+      {
+        "name": "copy-confirm",
+        "value": "1600ms",
+        "purpose": "How long the copy button reads 'Copied' in pass green."
+      },
+      {
+        "name": "reduced-motion",
+        "value": "prefers-reduced-motion: reduce",
+        "purpose": "Removes the answer-swap animation and smooth scrolling."
+      }
+    ],
+    "focus": {
+      "value": "outline: 2px solid var(--info); outline-offset: 3px; border-radius: 4px",
+      "purpose": "Global focus-visible ring."
+    },
+    "breakpoints": [
+      {
+        "name": "strip-scroll",
+        "value": "1180px"
+      },
+      {
+        "name": "single-column",
+        "value": "860px"
+      },
+      {
+        "name": "compact",
+        "value": "520px"
+      }
+    ],
+    "themes": {
+      "mechanism": "prefers-color-scheme: dark overrides the same custom properties; no manual toggle",
+      "customProperties": {
+        "--bg": "paper",
+        "--fg": "ink",
+        "--mute": "graphite",
+        "--line": "hairline",
+        "--card": "card",
+        "--code": "code-well",
+        "--err": "error",
+        "--warn": "warning",
+        "--info": "info",
+        "--good": "good",
+        "--sel": "selection",
+        "--term": "terminal",
+        "--term-fg": "terminal-ink",
+        "--term-dim": "terminal-dim",
+        "--term-err": "terminal-error",
+        "--term-good": "terminal-good"
+      }
+    }
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Ink-filled call to action; one per action group.",
+      "html": "<a class=\"ds-btn ds-btn-primary\" href=\"#\">Try it in the browser</a>",
+      "css": ".ds-btn{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:9px;border:1px solid var(--line,#e6e6e3);background:var(--card,#fff);color:var(--fg,#1d1d1f);font:600 15px -apple-system,BlinkMacSystemFont,\"Segoe UI\",Inter,Roboto,sans-serif;text-decoration:none;transition:border-color .15s,background .15s,transform .15s}.ds-btn-primary{background:var(--fg,#1d1d1f);border-color:var(--fg,#1d1d1f);color:var(--bg,#fbfbfa)}.ds-btn-primary:hover{background:color-mix(in srgb,var(--fg,#1d1d1f) 86%,var(--bg,#fbfbfa))}.ds-btn:active{transform:translateY(1px)}.ds-btn:focus-visible{outline:2px solid var(--info,#2f6fb3);outline-offset:3px}"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Card-filled hairline button beside the primary.",
+      "html": "<a class=\"ds-btn2\" href=\"#\">Port a service in 15 minutes</a>",
+      "css": ".ds-btn2{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:9px;border:1px solid var(--line,#e6e6e3);background:var(--card,#fff);color:var(--fg,#1d1d1f);font:600 15px -apple-system,BlinkMacSystemFont,\"Segoe UI\",Inter,Roboto,sans-serif;text-decoration:none;transition:border-color .15s,transform .15s}.ds-btn2:hover{border-color:var(--mute,#5f5f66)}.ds-btn2:active{transform:translateY(1px)}.ds-btn2:focus-visible{outline:2px solid var(--info,#2f6fb3);outline-offset:3px}"
+    },
+    {
+      "name": "Severity Chips",
+      "kind": "chip",
+      "refersTo": "severity-chip",
+      "description": "Outlined uppercase pill in its severity colour.",
+      "html": "<span class=\"ds-chip ds-err\">error</span> <span class=\"ds-chip ds-warn\">warning</span> <span class=\"ds-chip ds-info\">info</span>",
+      "css": ".ds-chip{font:600 11px/1.5 -apple-system,BlinkMacSystemFont,\"Segoe UI\",Inter,Roboto,sans-serif;text-transform:uppercase;letter-spacing:.04em;padding:0 6px;border-radius:99px;border:1px solid currentColor}.ds-err{color:var(--err,#c4302b)}.ds-warn{color:var(--warn,#985800)}.ds-info{color:var(--info,#2f6fb3)}"
+    },
+    {
+      "name": "Finding Selector",
+      "kind": "chip",
+      "refersTo": "finding-selector",
+      "description": "Radio group of mono pills that swaps the finding shown in every frame.",
+      "html": "<div class=\"ds-pick\" role=\"radiogroup\"><button role=\"radio\" aria-checked=\"true\"><span class=\"ds-pc\">error</span> epoll</button><button role=\"radio\" aria-checked=\"false\"><span class=\"ds-pc\">error</span> CLOCK_BOOTTIME</button></div>",
+      "css": ".ds-pick{display:flex;gap:6px;flex-wrap:wrap}.ds-pick button{display:inline-flex;align-items:center;gap:8px;font:500 13.5px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:var(--mute,#5f5f66);background:var(--card,#fff);border:1px solid var(--line,#e6e6e3);border-radius:99px;padding:6px 12px 6px 7px;cursor:pointer;transition:border-color .15s,color .15s}.ds-pick button:hover{color:var(--fg,#1d1d1f);border-color:var(--mute,#5f5f66)}.ds-pick button[aria-checked=true]{color:var(--fg,#1d1d1f);border-color:var(--fg,#1d1d1f)}.ds-pick button:focus-visible{outline:2px solid var(--info,#2f6fb3);outline-offset:3px}.ds-pc{color:var(--err,#c4302b);font:600 11px/1.5 -apple-system,BlinkMacSystemFont,\"Segoe UI\",Inter,Roboto,sans-serif;text-transform:uppercase;letter-spacing:.04em;padding:0 6px;border-radius:99px;border:1px solid currentColor}"
+    },
+    {
+      "name": "Install Command",
+      "kind": "input",
+      "refersTo": "install-command",
+      "description": "Recessed mono command field joined to a copy button.",
+      "html": "<div class=\"ds-install\"><code>curl -fsSL https://…/install.sh | sh</code><button type=\"button\">Copy</button></div>",
+      "css": ".ds-install{display:flex;align-items:stretch;border:1px solid var(--line,#e6e6e3);background:var(--code,#f4f4f2);border-radius:10px;max-width:640px;overflow:hidden}.ds-install code{flex:1;padding:12px 14px;font:13.5px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;white-space:nowrap;overflow-x:auto;color:var(--fg,#1d1d1f)}.ds-install button{border:0;border-left:1px solid var(--line,#e6e6e3);background:var(--card,#fff);color:var(--fg,#1d1d1f);font:500 13px -apple-system,BlinkMacSystemFont,\"Segoe UI\",Inter,Roboto,sans-serif;padding:0 14px;cursor:pointer}.ds-install button:hover{background:var(--bg,#fbfbfa)}.ds-install button:focus-visible{outline:2px solid var(--info,#2f6fb3);outline-offset:-2px}"
+    },
+    {
+      "name": "Navigation Bar",
+      "kind": "nav",
+      "refersTo": "",
+      "description": "Text wordmark left, graphite links right, hairline below.",
+      "html": "<header class=\"ds-bar\"><a class=\"ds-mark\" href=\"#\">qnxport</a><nav><a href=\"#\">Playground</a><a href=\"#\">Codelab</a><a href=\"#\">Rules</a><a href=\"#\">GitHub</a></nav></header>",
+      "css": ".ds-bar{display:flex;align-items:center;gap:24px;padding:16px 24px;border-bottom:1px solid var(--line,#e6e6e3);font-family:-apple-system,BlinkMacSystemFont,\"Segoe UI\",Inter,Roboto,sans-serif}.ds-mark{font-weight:700;font-size:18px;letter-spacing:-.02em;color:var(--fg,#1d1d1f);text-decoration:none}.ds-bar nav{display:flex;gap:4px 20px;margin-left:auto}.ds-bar nav a{color:var(--mute,#5f5f66);text-decoration:none;font-size:14.5px}.ds-bar nav a:hover{color:var(--fg,#1d1d1f)}.ds-bar a:focus-visible{outline:2px solid var(--info,#2f6fb3);outline-offset:3px;border-radius:4px}"
+    },
+    {
+      "name": "Terminal Surface Frame",
+      "kind": "custom",
+      "refersTo": "surface-frame-terminal",
+      "description": "Hairline frame drawn as a terminal, with neutral chrome dots and real output.",
+      "html": "<figure class=\"ds-frame\"><div class=\"ds-chrome\"><i></i><i></i><i></i><span>zsh — sensor-hub</span></div><pre class=\"ds-tbody\"><span class=\"ds-pr\">$</span> qnxport scan sensor_hub.c\nsensor_hub.c:13:11: <span class=\"ds-e\">error:</span> epoll is Linux-only [QP002]\n<span class=\"ds-src\"> 13 | #include &lt;sys/epoll.h&gt;</span>\n<span class=\"ds-dim\">  = help:</span> Use poll()/select() or ionotify().</pre><figcaption>Terminal</figcaption></figure>",
+      "css": ".ds-frame{margin:0;max-width:300px;font-family:-apple-system,BlinkMacSystemFont,\"Segoe UI\",Inter,Roboto,sans-serif}.ds-chrome{display:flex;align-items:center;gap:6px;height:30px;padding:0 10px;font-size:11.5px;background:#232327;color:#8c8c95;border:1px solid #2c2c31;border-radius:10px 10px 0 0}.ds-chrome i{width:9px;height:9px;border-radius:50%;background:#3a3a40}.ds-chrome span{margin:0 auto}.ds-tbody{margin:0;min-height:160px;padding:12px;font:11px/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:var(--term,#17171a);color:#e9e9ec;border:1px solid #2c2c31;border-top:0;border-radius:0 0 10px 10px;white-space:pre-wrap}.ds-src{white-space:pre}.ds-pr{color:#4cc27f}.ds-e{color:#ff6b61}.ds-dim{color:#8c8c95}.ds-frame figcaption{font-size:13px;font-weight:600;padding-top:9px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--fg,#1d1d1f)}"
+    },
+    {
+      "name": "Finding Card",
+      "kind": "card",
+      "refersTo": "finding-card",
+      "description": "Playground and browser-frame finding with chip, rule id, help and outlined fix.",
+      "html": "<div class=\"ds-finding\"><p class=\"ds-top\"><span class=\"ds-fc\">error</span> <b>QP043</b> <span class=\"ds-t\">Linux-only clock id</span></p><p class=\"ds-h\">CLOCK_BOOTTIME does not exist on QNX. Use CLOCK_MONOTONIC.</p><span class=\"ds-fix\">Apply fix: Use CLOCK_MONOTONIC</span></div>",
+      "css": ".ds-finding{background:var(--card,#fff);border:1px solid var(--line,#e6e6e3);border-radius:9px;padding:10px 12px;font:12px/1.55 -apple-system,BlinkMacSystemFont,\"Segoe UI\",Inter,Roboto,sans-serif;color:var(--fg,#1d1d1f);max-width:320px}.ds-finding p{margin:0}.ds-top{display:flex;gap:6px;align-items:baseline;flex-wrap:wrap}.ds-top b{font:600 11.5px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}.ds-t{font-weight:600}.ds-h{color:var(--mute,#5f5f66);margin-top:5px!important}.ds-fc{color:var(--err,#c4302b);font:600 11px/1.5 -apple-system,BlinkMacSystemFont,\"Segoe UI\",Inter,Roboto,sans-serif;text-transform:uppercase;letter-spacing:.04em;padding:0 6px;border-radius:99px;border:1px solid currentColor}.ds-fix{display:inline-block;margin-top:9px;border:1px solid var(--good,#1a7741);color:var(--good,#1a7741);border-radius:7px;padding:2px 8px}"
+    },
+    {
+      "name": "Ledger Table",
+      "kind": "custom",
+      "refersTo": "",
+      "description": "Verification ledger: mono rule ids, inline-code probes, pass-green verdicts.",
+      "html": "<table class=\"ds-ledger\"><thead><tr><th>Rule</th><th>Probe</th><th>Result on QNX 8.0</th></tr></thead><tbody><tr><td>QP002</td><td><code>&lt;sys/epoll.h&gt;</code></td><td><span class=\"ds-ok\">absent on QNX</span></td></tr><tr><td>QP043</td><td><code>CLOCK_MONOTONIC</code></td><td><span class=\"ds-ok\">available</span></td></tr></tbody></table>",
+      "css": ".ds-ledger{width:100%;border-collapse:collapse;font:14px/1.55 -apple-system,BlinkMacSystemFont,\"Segoe UI\",Inter,Roboto,sans-serif;color:var(--fg,#1d1d1f)}.ds-ledger th{text-align:left;font-size:12px;font-weight:600;color:var(--mute,#5f5f66);padding:0 12px 8px 0;border-bottom:1px solid var(--fg,#1d1d1f)}.ds-ledger td{padding:10px 12px 10px 0;border-bottom:1px solid var(--line,#e6e6e3);vertical-align:top}.ds-ledger td:first-child{font:600 13px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}.ds-ledger code{font:.875em ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:var(--code,#f4f4f2);border:1px solid var(--line,#e6e6e3);border-radius:5px;padding:.05em .35em}.ds-ok{color:var(--good,#1a7741);font-weight:600}"
+    },
+    {
+      "name": "Terminal Session",
+      "kind": "custom",
+      "refersTo": "terminal-session",
+      "description": "Standalone command walkthrough on terminal black.",
+      "html": "<pre class=\"ds-session\"><span class=\"ds-sp\">$</span> qnxport scan .        <span class=\"ds-sd\"># what breaks</span>\n<span class=\"ds-sp\">$</span> qnxport target up     <span class=\"ds-sd\"># boot QNX 8.0 in QEMU</span>\n<span class=\"ds-sp\">$</span> qnxport run .         <span class=\"ds-sd\"># build with qcc, copy, run</span></pre>",
+      "css": ".ds-session{margin:0;background:var(--term,#17171a);color:#e9e9ec;border-radius:12px;padding:20px 22px;font:14px/1.8 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;overflow-x:auto;max-width:900px}.ds-sp{color:#4cc27f}.ds-sd{color:#8c8c95}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Diagnostic Ledger",
+    "overview": "qnxport looks like a well-kept engineering printout: near-white paper, near-black ink, one-pixel hairlines, and nothing coloured unless a compiler would have coloured it. The system was born in the WebAssembly playground (`docs/playground/index.html`) and the landing page (`site/`) extends it rather than restyling it, so the product and its marketing share one surface. Authority comes from showing real output (diagnostics, probe results, measured percentages) in the typefaces developers read it in, not from decoration.\n\nDensity is moderate and editorial on the landing page (one idea per section, wide vertical breathing room between sections) and tight inside the drawn surfaces, which reproduce a terminal, an editor, an LSP client, a browser and a QNX shell at their real, small sizes. The interface is flat: depth comes from hairline borders and tonal steps between paper, card and code well, with a single soft shadow reserved for an editor hover popover. Everything follows the operating system's light or dark preference; there is no manual theme switch.\n\nThe system has no brand accent hue. Ink is the primary colour, and colour proper is a closed vocabulary of four severities borrowed from compiler output.",
+    "keyCharacteristics": [
+      "Paper, ink and hairline; flat surfaces separated by 1px borders, not shadows.",
+      "Colour only through the severity vocabulary: error red, warning amber, info blue, good green.",
+      "System sans for prose and headings; ui-monospace for anything that is program output, a command, a rule id or a number in a result.",
+      "Drawn product surfaces are plain hairline frames shaped like the real tools, never glossy device mockups.",
+      "Full light and dark token sets driven by `prefers-color-scheme`.",
+      "One motion moment (the synchronized answer swap), removed under reduced motion."
+    ],
+    "rules": [
+      {
+        "name": "The Compiler Colours Rule",
+        "body": "Saturated colour is allowed only when it carries a severity or a verdict (error, warning, info, good). There is no decorative accent, gradient or brand hue; the primary action is ink, not a colour.",
+        "section": "colors"
+      },
+      {
+        "name": "The Outlined Severity Rule",
+        "body": "Severity is worn as an outline in its own colour (chips, fix actions, squiggles), never as a filled block of red or green behind text. The one filled exception is the Neovim mode tag, which mirrors the real editor.",
+        "section": "colors"
+      },
+      {
+        "name": "The Same Palette, Both Lights Rule",
+        "body": "Every token has a dark counterpart chosen for the dark ground (error lifts to #ff6b61, info to #6aa8f0); a new colour is not added until both values exist.",
+        "section": "colors"
+      },
+      {
+        "name": "The Output Is Mono Rule",
+        "body": "Anything a program prints or a person types (commands, rule ids such as QP002, file:line locations, headers, probe expressions, percentages in a result) is set in ui-monospace. Prose, headings and buttons are never mono.",
+        "section": "typography"
+      },
+      {
+        "name": "The Tabular Numbers Rule",
+        "body": "Body text runs with tabular numerals so counts and percentages align in ledgers and bars.",
+        "section": "typography"
+      },
+      {
+        "name": "The Hairline Not Shadow Rule",
+        "body": "Separate surfaces with a 1px hairline and a tonal step. A shadow appears only where the real tool being depicted would draw one.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "**Do** keep the page on paper and ink, with hairline (1px) borders and tonal steps between paper, card and code well.",
+      "**Do** use a severity colour only to carry a severity or verdict, and wear it as an outline, squiggle or coloured text.",
+      "**Do** set commands, rule ids, locations and result numbers in ui-monospace, and prose in the system sans.",
+      "**Do** draw product surfaces as plain hairline frames shaped like the real tool, using the terminal palette for terminal-family frames.",
+      "**Do** define a dark value for every new token and let `prefers-color-scheme` switch them.",
+      "**Do** keep motion to short opacity and blur changes tied to a user action, and remove it under reduced motion.",
+      "**Do** keep one primary (ink) button per action group, with a 44px minimum target and the 2px info-blue focus ring."
+    ],
+    "donts": [
+      "**Don't** introduce a brand accent hue, gradients or a coloured primary button; ink is the primary.",
+      "**Don't** fill severity chips or banners with solid red or green behind text.",
+      "**Don't** add shadows to cards, buttons or frames; the popover lift is the only shadow.",
+      "**Don't** render the drawn surfaces as glossy device mockups or give window chrome coloured traffic lights.",
+      "**Don't** set headings or buttons in monospace, or command output in the sans.",
+      "**Don't** use QNX logos or marks; the wordmark is the plain text \"qnxport\"."
+    ]
+  }
+}

@@ -10,3 +10,6 @@ vscode/dist/
 .vscode-test/
 tools/eval/cache/
 tools/eval/__pycache__/
+/build/
+.vercel
+.env*

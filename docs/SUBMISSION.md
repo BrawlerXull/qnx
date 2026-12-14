@@ -24,7 +24,7 @@ qnxport is a single C++ binary (also compiled to WebAssembly) that covers the wh
 - **`target up`**: builds a QNX 8.0 image with `mkqnximage` and boots it in QEMU on your laptop, SSH-ready in about 9 s. **`run`** builds, copies to the target and runs your program there. If it crashes, `run` copies the core dump QNX's `dumper` wrote and prints a backtrace with the SDP's gdb (`#0 average (n=4, r=0x0) at crashy.c:5`).
 - **VS Code extension**: diagnostics as you type from the same engine compiled to WebAssembly (no language server, nothing to install), with quick fixes. Tested in a real VS Code in CI.
 - **Every other editor (`qnxport lsp`)**: a Language Server with the same diagnostics and quick fixes for Neovim, Helix, Emacs, Sublime Text, Kate and CLion.
-- **Easy to try:** static release binaries for Linux and macOS with a one-line installer, a Codespaces dev container, a pre-commit hook, and a browser playground.
+- **Easy to try:** static release binaries for Linux and macOS with a one-line installer, a Codespaces dev container, a pre-commit hook, and a browser playground at https://qnxport.vercel.app/playground/ (landing page: https://qnxport.vercel.app).
 - **GitHub Action**: SARIF into code scanning (including SARIF `fixes`) and a severity gate.
 - **MCP server (`qnxport mcp`)**: 11 tools, so an AI coding agent can scan, fix, build and run on QNX, and check its own work on the target.
 - **A codelab** that ports a Linux epoll/timerfd service to QNX, then rewrites it QNX-native with timer pulses, `ionotify()` and slog2.

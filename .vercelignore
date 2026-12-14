@@ -1,0 +1,10 @@
+# Upload only what the website build needs.
+/*
+!/site
+!/docs
+/docs/*
+!/docs/playground
+!/scripts
+/scripts/*
+!/scripts/build-site.sh
+!/vercel.json

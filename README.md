@@ -5,6 +5,8 @@
 [![CI](https://github.com/BrawlerXull/qnx/actions/workflows/ci.yml/badge.svg)](https://github.com/BrawlerXull/qnx/actions/workflows/ci.yml)
 ![rules](https://img.shields.io/badge/rules-78-blue) ![checks](https://img.shields.io/badge/verified%20against%20SDP%208.0-257%20checks-brightgreen) ![license](https://img.shields.io/badge/license-Apache--2.0-lightgrey)
 
+**Website: [qnxport.vercel.app](https://qnxport.vercel.app)** · **Try it in the browser: [qnxport.vercel.app/playground](https://qnxport.vercel.app/playground/)** (mirror: [brawlerxull.github.io/qnx](https://brawlerxull.github.io/qnx/))
+
 ```console
 $ qnxport scan test/fixtures/linuxy
 …
@@ -48,7 +50,7 @@ qnxport finds all of these in one pass, tells you the QNX replacement with a lin
 | **Upstream-ready recipes** | `qnxport init --qnx-ports` writes a build recipe in the [qnx-ports/build-files](https://github.com/qnx-ports/build-files) layout (recursive make, both architectures, the flags the scan found), so a finished port builds like QNX's own and can be contributed there |
 | **MCP server** | `qnxport mcp`: 11 tools so Claude Code, Cursor and other agents can scan, fix, build and run on QNX |
 | **QNX target** | `qnxport target up` builds a QNX 8.0 image with `mkqnximage` and boots it in QEMU; deploy and run work with no further setup. When the program crashes, `run` fetches the core QNX's `dumper` wrote and prints a backtrace with the SDP's gdb |
-| **Playground** | [`docs/playground/`](docs/playground/index.html): paste C/C++ in a browser and see QNX findings and apply fixes, with the WebAssembly engine running locally in the page |
+| **Playground** | [qnxport.vercel.app/playground](https://qnxport.vercel.app/playground/) (source: [`docs/playground/`](docs/playground/index.html)): paste C/C++ in a browser and see QNX findings and apply fixes, with the WebAssembly engine running locally in the page |
 | **Reports** | `QNX_PORTING.html` (readiness score, highlighted source, fix previews) and `QNX_PORTING.md` (checklist) |
 | **Runs on QNX** | qnxport cross-compiles itself with its own `build` command and runs on QNX 8.0, including the MCP server ([evidence](docs/EVIDENCE.md)) |
 
