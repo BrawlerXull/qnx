@@ -96,7 +96,7 @@ curl -fsSL https://raw.githubusercontent.com/BrawlerXull/qnx/main/install.sh | s
 
 No install at all: open the repository in GitHub Codespaces (*Code › Codespaces*). The dev container builds qnxport and
 installs the VS Code extension; `qnxport scan examples/codelab/sensor-hub` works right away. As a
-[pre-commit](https://pre-commit.com) hook: `{ repo: https://github.com/BrawlerXull/qnx, rev: v0.3.1, hooks: [{ id: qnxport }] }`.
+[pre-commit](https://pre-commit.com) hook: `{ repo: https://github.com/BrawlerXull/qnx, rev: v0.3.2, hooks: [{ id: qnxport }] }`.
 
 Or build from source:
 
@@ -125,8 +125,8 @@ The step-by-step tutorial is [docs/CODELAB.md](docs/CODELAB.md): it takes a smal
 
 ```sh
 make -C native wasm                  # WebAssembly engine (uses the emscripten Docker image)
-cd vscode && npm install && npm run package   # → qnxport-vscode-0.3.1.vsix
-code --install-extension qnxport-vscode-0.3.1.vsix
+cd vscode && npm install && npm run package   # → qnxport-vscode-0.3.2.vsix
+code --install-extension qnxport-vscode-0.3.2.vsix
 ```
 
 Diagnostics appear as you type in C/C++ files. Compiled-out code is faded. Quick fixes apply the engine's exact edits, add an `#elif defined(__QNX__)` branch, or open the QNX docs. *qnxport: Scan Workspace* uses the CLI when it is installed (adding the build-file rules) and falls back to WebAssembly.

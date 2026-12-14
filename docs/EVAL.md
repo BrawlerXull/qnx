@@ -51,8 +51,8 @@ scanned with `qnxport scan --format=json`. Only active findings count (`inactive
 | hunks, without SuiteSparse (660) | 21 (3%) | 41 (6%) | 43 (7%) |
 | build files modified by porters (239) | | 25 (10%) | |
 
-The table above is qnxport **before** this evaluation (rules 0.3.1). The evaluation's gap list then became nine rules,
-each checked with qcc first (QP005 `<pty.h>`→`<unix.h>`, QP010 `<elf.h>`/`<link.h>`→`<sys/…>`, QP052 `<endian.h>`/`<byteswap.h>`,
+The table above is qnxport **before** this evaluation (rules as of 0.3.1). The evaluation's gap list then became nine rules
+(released in 0.3.2), each checked with qcc first (QP005 `<pty.h>`→`<unix.h>`, QP010 `<elf.h>`/`<link.h>`→`<sys/…>`, QP052 `<endian.h>`/`<byteswap.h>`,
 QP053 Unix `#if` lists without QNX, QP054 `struct timeval`/`fd_set` without `<sys/time.h>`, QP068 CMake system-name lists,
 QP069 `regcomp` without libregex, QP071 `SA_RESTART`, `min`/`max` C functions under QP085, plus `SOL_TCP`/`IP_PKTINFO`
 under QP027). Rerun with those rules:
