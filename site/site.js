@@ -63,3 +63,38 @@ document.querySelectorAll('[data-copy]').forEach(b => b.addEventListener('click'
   b.dataset.done = ''; label.textContent = 'Copied';
   setTimeout(() => { delete b.dataset.done; label.textContent = 'Copy'; }, 1600);
 }));
+
+// Below 1240px the five frames become tabs: one surface at a time, full width and readable.
+const tabs = [...document.querySelectorAll('.surfaces [role=tab]')];
+function openTab(t, focus) {
+  tabs.forEach(x => {
+    const on = x === t;
+    x.setAttribute('aria-selected', on);
+    x.tabIndex = on ? 0 : -1;
+    document.getElementById(x.getAttribute('aria-controls')).classList.toggle('on', on);
+  });
+  if (focus) t.focus();
+}
+tabs.forEach((t, i) => {
+  t.addEventListener('click', () => openTab(t));
+  t.addEventListener('keydown', e => {
+    const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
+    if (e.key === 'Home') { e.preventDefault(); openTab(tabs[0], true); }
+    else if (e.key === 'End') { e.preventDefault(); openTab(tabs[tabs.length - 1], true); }
+    else if (d) { e.preventDefault(); openTab(tabs[(i + d + tabs.length) % tabs.length], true); }
+  });
+});
+if (tabs.length) openTab(tabs[0]);
+
+// Mark the section in view in the top bar.
+const links = [...document.querySelectorAll('.sections a')];
+const byId = new Map(links.map(a => [a.hash.slice(1), a]));
+const seen = new Map();
+const spy = new IntersectionObserver(entries => {
+  entries.forEach(e => seen.set(e.target.id, e.isIntersecting ? e.intersectionRatio : 0));
+  let best = null, ratio = 0;
+  for (const [id, r] of seen) if (r > ratio) { ratio = r; best = id; }
+  links.forEach(a => a.toggleAttribute('aria-current', false));
+  if (best && byId.has(best)) byId.get(best).setAttribute('aria-current', 'true');
+}, { rootMargin: '-60px 0px -45% 0px', threshold: [0, .1, .25, .5, .75, 1] });
+byId.forEach((_, id) => { const el = document.getElementById(id); if (el) spy.observe(el); });

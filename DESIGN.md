@@ -218,7 +218,8 @@ A neutral, near-achromatic paper-and-ink palette in which saturated colour appea
 
 ### Neutral
 - **Bond Paper** (paper / paper-dark): page ground; also the browser-frame body and the hover state behind the copy button.
-- **Graphite** (graphite / graphite-dark): secondary text: sublede, prose paragraphs, nav links at rest, captions, table headers, definition descriptions, editor line numbers. Hover on a hairline-bordered control moves its border to graphite.
+- **Reading Ink** (text #3a3a40 / text-dark #c9c9cf): long-form body text: section leads, prose paragraphs, definition descriptions, finding help. Darker than graphite so paragraphs read comfortably at 17px/1.6.
+- **Graphite** (graphite / graphite-dark): secondary text: sublede, nav links at rest, captions, table headers, definition descriptions, editor line numbers. Hover on a hairline-bordered control moves its border to graphite.
 - **Hairline** (hairline / hairline-dark): every structural border and divider, the traffic-light dots in drawn window chrome, and the scrollbar thumb.
 - **Card White** (card / card-dark): raised but unshadowed surfaces: buttons, selector pills, window chrome bars, finding cards, the hover popover.
 - **Code Well** (code-well / code-well-dark): recessed surfaces for code: the install command field, inline code, the inactive editor tab, the meter track.
@@ -269,14 +270,15 @@ Terminal surfaces keep one dark palette in both colour schemes; only their groun
 
 ## Layout
 
-A single centred column capped at 1360px with a fluid gutter (20px to 48px). The top bar spans the same width with a hairline below it. Sections are separated by large fluid gaps (72px to 128px) and contain at most one idea each.
+A single centred column capped at 1360px with a fluid gutter (20px to 48px). The top bar is sticky (60px, `--bar-h`), spans the same width with a hairline below it, and carries an in-page section nav (How it works, Verified, Measured, Use it, Port) whose current section is marked by scroll-spy with an ink underline; anchors land below the bar via `scroll-padding-top`. Each section after the strip opens with a heading and a one-line lead. Sections are separated by large fluid gaps (72px to 128px) and contain at most one idea each.
 
 Two-column sections split 5:7 (prose left, evidence right) with a fluid 28px to 72px gap; the proof section aligns its columns to the top, the measured section to the bottom. The engine strip is a five-column equal grid with 12px gaps. Definition rows use a 180px term column, a flexible description and an auto-width right-aligned code column with 32px between them.
 
 Responsive behaviour at three breakpoints:
-- **1180px:** the five-frame strip becomes a horizontally scrolling, scroll-snapped row of frames (each at least 270px, about a third of the width).
-- **860px:** two-column sections and definition rows collapse to one column; strip frames widen to about 78%; bar chart labels narrow to 96px.
-- **520px:** the third nav link hides, the ledger drops its rule-id column and lets code wrap, the command session shrinks to 12.5px and drops its comments onto their own indented line.
+- **1240px:** the five-frame strip becomes a tab list (Terminal, VS Code, LSP editor, Browser, On QNX) showing one readable frame at a time, at most 720px wide with 13px body text; arrow keys, Home and End move between tabs.
+- **980px:** the section nav hides (the wordmark, GitHub and Playground stay); the footer drops to three columns.
+- **860px:** two-column sections and definition rows collapse to one column; bar chart labels narrow to 96px.
+- **520px:** the GitHub link hides, the footer drops to two columns, the ledger drops its rule-id column and lets code wrap, the command session shrinks to 12.5px and drops its comments onto their own indented line.
 
 Component-internal spacing steps by 6, 8, 12, 16 and 22px; vertical rhythm inside a section uses 16px to 26px between heading, lede and controls.
 
@@ -329,7 +331,9 @@ Rows of label, 14px pill track in code well, and a 16px mono value. The subject'
 A standalone terminal-black panel (12px radius, 20px by 22px padding, 14px mono at line-height 1.8, max 900px, horizontal scroll) listing commands with green prompts and dim trailing comments.
 
 ### Navigation
-A plain top bar: a 700-weight 18px wordmark in ink at left, links at right in 14.5px graphite that turn ink on hover, no underline, hairline below the bar. A skip link appears on focus as an ink chip.
+A sticky top bar: a 700-weight 18px wordmark in ink at left, the section nav beside it, GitHub and a small primary Playground button at right. Links are 14.5px graphite, turning ink on hover; the current section gets an ink underline. Hairline below the bar. A skip link appears on focus as an ink chip. The footer is a grid: brand blurb, then Try, Docs and Proof link columns, then the legal line.
+
+The playground shares the bar (Home, Playground marked current, Rules, GitHub), adds a labelled toolbar (title, Example select, File name input, usage hint) and sticky severity filter pills above the findings. Below 860px it flows as a normal page: editor at 52vh, then findings.
 
 ### Motion: the answer swap
 Choosing a finding refills all five frames at once and replays one keyframe on every frame body simultaneously: a single synchronized crossfade from 25% opacity and a 3px blur to full clarity over 500ms on `cubic-bezier(.16,1,.3,1)`, with no per-frame stagger, so the five places visibly answer as one. Under `prefers-reduced-motion: reduce` the animation is removed (content swaps instantly) and smooth scrolling is turned off. Other state changes are 150ms colour and border transitions.

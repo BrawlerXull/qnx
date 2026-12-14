@@ -6,49 +6,97 @@
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <title>qnxport playground: will this C/C++ build on QNX 8.0?</title>
 <style>
-:root{--bg:#fbfbfa;--fg:#1d1d1f;--mute:#5f5f66;--line:#e6e6e3;--card:#fff;--code:#f4f4f2;--err:#c4302b;--warn:#985800;--info:#2f6fb3;--good:#1a7741;--sel:#fde7e5}
-@media (prefers-color-scheme:dark){:root{--bg:#141416;--fg:#ececee;--mute:#a3a3ab;--line:#2a2a2e;--card:#1b1b1e;--code:#202024;--err:#ff6b61;--warn:#f0a53a;--info:#6aa8f0;--good:#4cc27f;--sel:#3d1c1a}}
-*{box-sizing:border-box}html,body{height:100%}body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,sans-serif;display:flex;flex-direction:column}
-header{display:flex;gap:16px;align-items:center;flex-wrap:wrap;padding:14px 20px;border-bottom:1px solid var(--line)}
-h1{font-size:16px;margin:0;letter-spacing:-.01em}h1 span{color:var(--mute);font-weight:400}
-.ctl{display:flex;gap:8px;align-items:center;margin-left:auto;flex-wrap:wrap}
-button,input,select{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:7px;padding:5px 10px}
-button{cursor:pointer}button:hover{border-color:var(--mute)}input{width:150px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px}
-main{flex:1;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);min-height:0}
-@media (max-width:860px){main{grid-template-columns:1fr;grid-template-rows:55vh auto}}
+:root{--bg:#fbfbfa;--fg:#1d1d1f;--mute:#5f5f66;--text:#3a3a40;--line:#e6e6e3;--card:#fff;--code:#f4f4f2;--err:#c4302b;--warn:#985800;--info:#2f6fb3;--good:#1a7741;--sel:#fde7e5;--bar-h:56px;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;--sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,sans-serif}
+@media (prefers-color-scheme:dark){:root{--bg:#141416;--fg:#ececee;--mute:#a3a3ab;--text:#c9c9cf;--line:#2a2a2e;--card:#1b1b1e;--code:#202024;--err:#ff6b61;--warn:#f0a53a;--info:#6aa8f0;--good:#4cc27f;--sel:#3d1c1a}}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.55 var(--sans);display:flex;flex-direction:column;font-variant-numeric:tabular-nums}
+::selection{background:var(--sel);color:var(--fg)}
+:focus-visible{outline:2px solid var(--info);outline-offset:2px;border-radius:4px}
+a{color:var(--info);text-underline-offset:.18em}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.bar{border-bottom:1px solid var(--line);background:var(--bg)}
+.bar-in{display:flex;align-items:center;gap:24px;height:var(--bar-h);padding:0 20px}
+.mark{font-weight:700;font-size:17px;letter-spacing:-.02em;color:var(--fg);text-decoration:none}
+.bar nav{display:flex;gap:18px;margin-left:auto}
+.bar nav a{color:var(--mute);text-decoration:none;font-size:14px}
+.bar nav a:hover{color:var(--fg)}
+.bar nav a[aria-current=page]{color:var(--fg);font-weight:600}
+.tools{display:flex;align-items:center;gap:10px 16px;flex-wrap:wrap;padding:10px 20px;border-bottom:1px solid var(--line)}
+.tools h1{font-size:15px;margin:0 8px 0 0;letter-spacing:-.01em}
+.field{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mute)}
+button,input,select{font:inherit;color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:7px;padding:5px 10px}
+button{cursor:pointer}button:hover,select:hover,input:hover{border-color:var(--mute)}
+input{width:150px;font-family:var(--mono);font-size:13px}
+.hint{margin-left:auto;color:var(--mute);font-size:13px}
+main{flex:1;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);min-height:0}
 .ed{position:relative;border-right:1px solid var(--line);min-height:0}
-textarea{position:absolute;inset:0;width:100%;height:100%;resize:none;border:0;outline:0;padding:16px 20px;background:var(--code);color:var(--fg);font:13px/1.55 ui-monospace,SFMono-Regular,Menlo,monospace;tab-size:4;white-space:pre}
-.out{overflow:auto;padding:16px 20px;min-height:0}
-.sum{display:flex;gap:14px;align-items:baseline;margin:0 0 12px;font-variant-numeric:tabular-nums}.sum b{font-size:20px}
-.f{border:1px solid var(--line);background:var(--card);border-radius:9px;padding:10px 12px;margin:0 0 8px;cursor:pointer}
-.f:hover{border-color:var(--mute)}.f.dim{opacity:.62}
-.top{display:flex;gap:8px;align-items:baseline}.loc{font:12px ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--mute);margin-left:auto}
+textarea{position:absolute;inset:0;width:100%;height:100%;resize:none;border:0;outline:0;padding:16px 20px;background:var(--code);color:var(--fg);font:13.5px/1.6 var(--mono);tab-size:4;white-space:pre}
+textarea:focus-visible{box-shadow:inset 0 0 0 2px var(--info);border-radius:0}
+.out{overflow:auto;min-height:0;padding:0 20px 20px;scrollbar-color:var(--line) var(--bg)}
+.sum{position:sticky;top:0;z-index:1;display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0 -20px 12px;padding:12px 20px;background:var(--bg);border-bottom:1px solid var(--line)}
+.sum span{color:var(--mute);font-size:13px;margin-right:4px}
+.sum button{display:inline-flex;align-items:baseline;gap:6px;border-radius:99px;padding:3px 12px;font-size:13.5px;color:var(--mute)}
+.sum button b{font-size:16px}
+.sum button[aria-pressed=true]{border-color:currentColor;color:var(--fg)}
+.sum button[aria-pressed=false]{opacity:.6}
+.sum button[aria-pressed=false] b{color:var(--mute)}
+.f{border:1px solid var(--line);background:var(--card);border-radius:9px;padding:12px 14px;margin:0 0 8px;cursor:pointer}
+.f:hover{border-color:var(--mute)}.f.dim{opacity:.7}
+.top{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+.loc{font:12px var(--mono);color:var(--mute);margin-left:auto}
 .chip{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.04em;padding:1px 6px;border-radius:99px;border:1px solid currentColor}
-.id{font:600 12px ui-monospace,SFMono-Regular,Menlo,monospace}.t{font-weight:600}
-.help{color:var(--mute);margin:6px 0 0}.help a{color:var(--info)}.note{font-size:12.5px;color:var(--mute);margin-top:4px}
-.fix{margin-top:8px}.fix button{font-size:12.5px;padding:3px 9px;border-color:var(--good);color:var(--good)}
+.id{font:600 12.5px var(--mono)}.t{font-weight:600}
+.help{color:var(--text);margin:6px 0 0}.help a{color:var(--info)}.note{font-size:13px;color:var(--mute);margin-top:4px}
+.fix{margin-top:8px}.fix button{font-size:13px;padding:3px 10px;border-color:var(--good);color:var(--good)}
 .error{color:var(--err)}.warning{color:var(--warn)}.info{color:var(--info)}
 .empty{color:var(--mute);padding:24px 0}.empty b{color:var(--good)}
-footer{padding:8px 20px;border-top:1px solid var(--line);color:var(--mute);font-size:12px}footer a{color:inherit}
+footer{padding:9px 20px;border-top:1px solid var(--line);color:var(--mute);font-size:12.5px}footer a{color:inherit}
+@media (max-width:860px){
+  html,body{height:auto}
+  body{display:block}
+  .hint{margin-left:0;flex-basis:100%}
+  main{display:block}
+  .ed{height:52vh;border-right:0;border-bottom:1px solid var(--line)}
+  .out{overflow:visible}
+  .sum{top:0}
+  .bar nav{gap:14px}
+  .top .t{order:3;flex-basis:100%}
+}
+@media (max-width:420px){.bar nav a:nth-child(3){display:none}input{width:120px}}
 </style>
 </head>
 <body>
-<header>
-  <h1><a href="../" style="color:inherit;text-decoration:none">qnxport</a> <span>· will this build on QNX 8.0?</span></h1>
-  <div class="ctl">
-    <label for="sample" class="sr">Example</label>
-    <select id="sample" aria-label="Load an example">
+<header class="bar">
+  <div class="bar-in">
+    <a class="mark" href="../">qnxport</a>
+    <nav aria-label="Site">
+      <a href="../">Home</a>
+      <a href="./" aria-current="page">Playground</a>
+      <a href="https://github.com/BrawlerXull/qnx/blob/main/docs/RULES.md">Rules</a>
+      <a href="https://github.com/BrawlerXull/qnx">GitHub</a>
+    </nav>
+  </div>
+</header>
+<div class="tools">
+  <h1>Will this build on QNX 8.0?</h1>
+  <label class="field" for="sample">Example
+    <select id="sample">
       <option value="linux">Linux service (epoll, timerfd)</option>
       <option value="guarded">Guarded portable code</option>
       <option value="legacy">QNX 6 driver code</option>
       <option value="native">QNX-native (pulses)</option>
     </select>
-    <input id="file" value="server.c" aria-label="File name" title="The file name matters: linux.c or src/win/x.c are platform-specific">
-  </div>
-</header>
+  </label>
+  <label class="field" for="file">File name
+    <input id="file" value="server.c" title="The file name matters: linux.c or src/win/x.c are platform-specific">
+  </label>
+  <p class="hint">Edit or paste code; findings update as you type. Click a finding to select it in the editor.</p>
+</div>
 <main>
   <div class="ed"><textarea id="src" spellcheck="false" aria-label="C or C++ source"></textarea></div>
-  <section class="out" id="out" aria-live="polite"><p class="empty">Loading the engine…</p></section>
+  <section class="out" id="out" aria-label="Findings"><p class="empty">Loading the engine…</p></section>
 </main>
 <footer>The same C++ engine as the <a href="https://github.com/BrawlerXull/qnx">qnxport</a> CLI and VS Code extension, compiled to WebAssembly. Your code never leaves this page. The rules are verified against QNX SDP 8.0: <a href="https://github.com/BrawlerXull/qnx/blob/main/docs/VERIFIED.md">VERIFIED.md</a>.</footer>
 
@@ -140,6 +188,7 @@ const $ = s => document.querySelector(s);
 const src = $('#src'), out = $('#out'), file = $('#file'), sample = $('#sample');
 const esc = s => s.replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
 let engine, timer;
+const hidden = new Set();
 
 // Line/UTF-16 column → string index (JS strings are UTF-16, like the engine's columns).
 function offset(text, line, col) {
@@ -161,9 +210,13 @@ function scan() {
 
 function render(fs) {
   const n = s => fs.filter(x => x.severity === s).length;
-  let h = `<div class="sum"><b class="error">${n('error')}</b> errors <b class="warning">${n('warning')}</b> warnings <b class="info">${n('info')}</b> info</div>`;
+  const sev = [['error', 'errors'], ['warning', 'warnings'], ['info', 'info']];
+  let h = `<div class="sum" role="group" aria-label="Show findings by severity"><span>Show</span>` +
+    sev.map(([k, label]) => `<button type="button" class="${k}" data-sev="${k}" aria-pressed="${!hidden.has(k)}"><b>${n(k)}</b>${label}</button>`).join('') + '</div>';
   if (!fs.length) h += '<p class="empty"><b>✓</b> Nothing Linux-specific here. Next step: <code>qnxport build</code>.</p>';
+  else if (fs.every(f => hidden.has(f.severity))) h += '<p class="empty">All findings are filtered out. Turn a severity back on above.</p>';
   fs.forEach((f, i) => {
+    if (hidden.has(f.severity)) return;
     h += `<div class="f${f.inactive ? ' dim' : ''}" data-i="${i}"><div class="top"><span class="chip ${f.severity}">${f.severity}</span>` +
       `<span class="id">${f.ruleId}</span><span class="t">${esc(f.title)}</span><span class="loc">${f.line + 1}:${f.col + 1}</span></div>` +
       `<p class="help">${esc(f.suggestion)}${f.docs ? ` <a href="${esc(f.docs)}" target="_blank" rel="noopener">QNX docs ↗</a>` : ''}</p>` +
@@ -171,6 +224,12 @@ function render(fs) {
       (f.fixes || []).map((x, j) => `<div class="fix"><button data-i="${i}" data-j="${j}">✎ ${esc(x.label)}</button></div>`).join('') + '</div>';
   });
   out.innerHTML = h;
+  out.querySelectorAll('.sum button').forEach(b => b.addEventListener('click', () => {
+    const k = b.dataset.sev;
+    hidden.has(k) ? hidden.delete(k) : hidden.add(k);
+    render(fs);
+    out.querySelector(`.sum [data-sev="${k}"]`).focus();
+  }));
   out.querySelectorAll('.f').forEach(el => el.addEventListener('click', e => {
     if (e.target.closest('a,button')) return;
     const f = fs[+el.dataset.i];

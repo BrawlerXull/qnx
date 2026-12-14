@@ -15,13 +15,20 @@
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header class="bar">
-  <a class="mark" href="./" aria-label="qnxport home">qnxport</a>
-  <nav aria-label="Primary">
-    <a href="playground/">Playground</a>
-    <a href="https://github.com/BrawlerXull/qnx/blob/main/docs/CODELAB.md">Codelab</a>
-    <a href="https://github.com/BrawlerXull/qnx/blob/main/docs/RULES.md">Rules</a>
-    <a href="https://github.com/BrawlerXull/qnx">GitHub</a>
-  </nav>
+  <div class="bar-in">
+    <a class="mark" href="./" aria-label="qnxport home">qnxport</a>
+    <nav class="sections" aria-label="On this page">
+      <a href="#how">How it works</a>
+      <a href="#verified">Verified</a>
+      <a href="#measured">Measured</a>
+      <a href="#use">Use it</a>
+      <a href="#port">Port</a>
+    </nav>
+    <div class="bar-act">
+      <a class="gh" href="https://github.com/BrawlerXull/qnx">GitHub</a>
+      <a class="btn primary sm" href="playground/">Playground</a>
+    </div>
+  </div>
 </header>
 
 <main id="main">
@@ -43,7 +50,7 @@
     <p class="plat">macOS and Linux binaries · VS Code extension · runs on QNX&nbsp;8.0 aarch64 and x86_64</p>
   </div>
 
-  <div class="engine" aria-labelledby="engine-h">
+  <div class="engine" id="how" aria-labelledby="engine-h">
     <div class="engine-head">
       <h2 id="engine-h">One engine, the same answer everywhere</h2>
       <div class="pick" role="radiogroup" aria-label="Finding to show">
@@ -53,8 +60,15 @@
       </div>
     </div>
 
+    <div class="surfaces" role="tablist" aria-label="Where the finding is shown">
+      <button role="tab" aria-selected="true" aria-controls="f-term" id="t-term">Terminal</button>
+      <button role="tab" aria-selected="false" aria-controls="f-vsc" id="t-vsc">VS Code</button>
+      <button role="tab" aria-selected="false" aria-controls="f-nvim" id="t-nvim">LSP editor</button>
+      <button role="tab" aria-selected="false" aria-controls="f-web" id="t-web">Browser</button>
+      <button role="tab" aria-selected="false" aria-controls="f-qnx" id="t-qnx">On QNX</button>
+    </div>
     <div class="strip" id="strip">
-      <figure class="frame term">
+      <figure class="frame term" id="f-term" role="tabpanel" aria-labelledby="t-term">
         <div class="chrome"><i></i><i></i><i></i><span>zsh — sensor-hub</span></div>
         <pre class="body"><span class="pr">$</span> qnxport scan sensor_hub.c
 <span data-k="loc"></span>: <span class="e">error:</span> <span data-k="title"></span> [<span data-k="rule"></span>]
@@ -64,7 +78,7 @@
         <figcaption>Terminal</figcaption>
       </figure>
 
-      <figure class="frame vsc">
+      <figure class="frame vsc" id="f-vsc" role="tabpanel" aria-labelledby="t-vsc">
         <div class="chrome tabs"><span class="tab">sensor_hub.c</span></div>
         <div class="body code">
           <div class="cl"><b data-k="ln0"></b><span data-k="code0"></span></div>
@@ -78,7 +92,7 @@
         <figcaption>VS Code extension</figcaption>
       </figure>
 
-      <figure class="frame nvim">
+      <figure class="frame nvim" id="f-nvim" role="tabpanel" aria-labelledby="t-nvim">
         <div class="body code">
           <div class="cl"><b data-k="ln0"></b><span data-k="code0"></span></div>
           <div class="cl err"><b data-k="ln"></b><span><span data-k="pre"></span><u class="squig" data-k="tok"></u><span data-k="post"></span></span></div>
@@ -89,7 +103,7 @@
         <figcaption>Any LSP editor <span>(Neovim shown)</span></figcaption>
       </figure>
 
-      <figure class="frame web">
+      <figure class="frame web" id="f-web" role="tabpanel" aria-labelledby="t-web">
         <div class="chrome url"><span>qnxport.vercel.app/playground</span></div>
         <div class="body">
           <div class="finding">
@@ -101,7 +115,7 @@
         <figcaption>Browser <span>(WebAssembly)</span></figcaption>
       </figure>
 
-      <figure class="frame qnx">
+      <figure class="frame qnx" id="f-qnx" role="tabpanel" aria-labelledby="t-qnx">
         <div class="chrome"><i></i><i></i><i></i><span>root@qnxport-target</span></div>
         <pre class="body"><span class="pr">#</span> uname -a
 <span class="dim">QNX qnxport-target 8.0.0 QEMU_virt aarch64le</span>
@@ -115,7 +129,7 @@
   </div>
 </section>
 
-<section class="proof" aria-labelledby="proof-h">
+<section class="proof" id="verified" aria-labelledby="proof-h">
   <div class="prose">
     <h2 id="proof-h">Checked with qcc and on a live target, not from memory</h2>
     <p>Every claim qnxport makes about QNX has a probe: a small program compiled and linked with the QNX SDP&nbsp;8.0 compiler for aarch64 and x86_64, or run on a QNX&nbsp;8.0 target booted in QEMU. <strong>257 checks, 0 mismatches.</strong> The verifier overruled us more than once: <code>-lpthread</code> is not merely unnecessary on QNX&nbsp;8.0, the library does not exist and the link fails.</p>
@@ -136,7 +150,7 @@
   </table>
 </section>
 
-<section class="measured" aria-labelledby="eval-h">
+<section class="measured" id="measured" aria-labelledby="eval-h">
   <h2 id="eval-h">Measured against what QNX engineers actually changed</h2>
   <div class="eval">
     <div class="prose">
@@ -153,8 +167,9 @@
   </div>
 </section>
 
-<section class="get" aria-labelledby="get-h">
+<section class="get" id="use" aria-labelledby="get-h">
   <h2 id="get-h">Use it where you already work</h2>
+  <p class="lead">One binary, one engine. Pick the surface that fits your workflow.</p>
   <dl>
     <div><dt>Command line</dt><dd>Scan, fix with git-applyable diffs, build with the SDP in Docker, run and debug on a QEMU target.</dd><dd class="c"><code>qnxport scan .</code></dd></div>
     <div><dt>VS Code</dt><dd>Diagnostics as you type, quick fixes, a QNX readiness report.</dd><dd class="c"><a href="https://github.com/BrawlerXull/qnx/releases/latest/download/qnxport-vscode.vsix">qnxport-vscode.vsix</a></dd></div>
@@ -165,9 +180,11 @@
   </dl>
 </section>
 
-<section class="close" aria-labelledby="close-h">
+<section class="close" id="port" aria-labelledby="close-h">
   <h2 id="close-h">From Linux source to a binary running on QNX</h2>
-<pre class="session"><span class="pr">$</span> qnxport scan .            <span class="dim"># what breaks, and what to use instead</span>
+  <p class="lead">Four commands. The codelab walks through them on a real Linux service in about 15 minutes.</p>
+<pre class="session"><span class="pr">$</span> curl -fsSL https://raw.githubusercontent.com/BrawlerXull/qnx/main/install.sh | sh
+<span class="pr">$</span> qnxport scan .            <span class="dim"># what breaks, and what to use instead</span>
 <span class="pr">$</span> qnxport fix . --write     <span class="dim"># apply the mechanical fixes</span>
 <span class="pr">$</span> qnxport target up         <span class="dim"># boot QNX 8.0 in QEMU</span>
 <span class="pr">$</span> qnxport run .             <span class="dim"># build with qcc, copy, run; a crash comes back with a backtrace</span></pre>
@@ -179,8 +196,32 @@
 </main>
 
 <footer>
-  <p>qnxport · Apache-2.0 · built for the QNX Global Hackathon 2026. Not affiliated with or endorsed by BlackBerry QNX. QNX is a trademark of BlackBerry Limited.</p>
-  <p><a href="https://github.com/BrawlerXull/qnx/blob/main/docs/EVIDENCE.md">Captured evidence</a> · <a href="https://github.com/BrawlerXull/qnx/blob/main/docs/RULES.md">78 rules</a> · <a href="https://github.com/BrawlerXull/qnx/releases/latest">Releases</a></p>
+  <div class="foot">
+    <div>
+      <a class="mark" href="./">qnxport</a>
+      <p>Port C and C++ to QNX 8.0. Apache-2.0. Built for the QNX Global Hackathon 2026.</p>
+    </div>
+    <nav aria-label="Try">
+      <h2>Try</h2>
+      <a href="playground/">Browser playground</a>
+      <a href="#port">Install</a>
+      <a href="https://github.com/BrawlerXull/qnx/releases/latest">Releases and VS Code extension</a>
+    </nav>
+    <nav aria-label="Docs">
+      <h2>Docs</h2>
+      <a href="https://github.com/BrawlerXull/qnx/blob/main/docs/CODELAB.md">Codelab</a>
+      <a href="https://github.com/BrawlerXull/qnx/blob/main/docs/RULES.md">All 78 rules</a>
+      <a href="https://github.com/BrawlerXull/qnx/blob/main/docs/EDITORS.md">Editor setup</a>
+    </nav>
+    <nav aria-label="Proof">
+      <h2>Proof</h2>
+      <a href="https://github.com/BrawlerXull/qnx/blob/main/docs/VERIFIED.md">Verification (257 checks)</a>
+      <a href="https://github.com/BrawlerXull/qnx/blob/main/docs/EVAL.md">Evaluation on 72 ports</a>
+      <a href="https://github.com/BrawlerXull/qnx/blob/main/docs/EVIDENCE.md">Captured evidence</a>
+      <a href="https://github.com/BrawlerXull/qnx/tree/main/examples/valkey">Valkey on QNX</a>
+    </nav>
+  </div>
+  <p class="legal">Not affiliated with or endorsed by BlackBerry QNX. QNX is a trademark of BlackBerry Limited.</p>
 </footer>
 <script src="site.js" defer></script>
 </body>

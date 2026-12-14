@@ -6,6 +6,8 @@
 
 **Category:** Developer Tooling & Host Tools · also submitted for Best Codelab/Tutorial.
 
+**Website:** https://qnxport.vercel.app · **Try it in the browser (no install):** https://qnxport.vercel.app/playground/ · **Code:** https://github.com/BrawlerXull/qnx
+
 ---
 
 ## Inspiration
@@ -78,7 +80,13 @@ C++17 · WebAssembly (emscripten) · TypeScript · VS Code API · QNX SDP 8.0 (q
 
 ## Links
 
+- Website: https://qnxport.vercel.app (mirror: https://brawlerxull.github.io/qnx/)
+- Browser playground (WebAssembly, nothing uploaded): https://qnxport.vercel.app/playground/
 - Code: https://github.com/BrawlerXull/qnx
-- Codelab: docs/CODELAB.md
-- Evidence (generated from live runs): docs/EVIDENCE.md
-- Verification table: docs/VERIFIED.md
+- Install: `curl -fsSL https://raw.githubusercontent.com/BrawlerXull/qnx/main/install.sh | sh`
+- Latest release (CLI binaries, VS Code extension): https://github.com/BrawlerXull/qnx/releases/latest
+- Codelab: https://github.com/BrawlerXull/qnx/blob/main/docs/CODELAB.md
+- Evidence (generated from live runs): https://github.com/BrawlerXull/qnx/blob/main/docs/EVIDENCE.md
+- Verification table: https://github.com/BrawlerXull/qnx/blob/main/docs/VERIFIED.md
+- Evaluation against 72 qnx-ports projects: https://github.com/BrawlerXull/qnx/blob/main/docs/EVAL.md
+- Valkey on QNX 8.0: https://github.com/BrawlerXull/qnx/tree/main/examples/valkey
