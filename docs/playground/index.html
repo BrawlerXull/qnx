@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
-<title>qnxport playground: will this C/C++ build on QNX 8.0?</title>
+<title>qnxport playground: will this C/C++ port to QNX 8.0?</title>
 <style>
 :root{--bg:#fbfbfa;--fg:#1d1d1f;--mute:#5f5f66;--text:#3a3a40;--line:#e6e6e3;--card:#fff;--code:#f4f4f2;--err:#c4302b;--warn:#985800;--info:#2f6fb3;--good:#1a7741;--sel:#fde7e5;--bar-h:56px;
   --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;--sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,sans-serif}
@@ -51,7 +51,7 @@ textarea:focus-visible{box-shadow:inset 0 0 0 2px var(--info);border-radius:0}
 .help{color:var(--text);margin:6px 0 0}.help a{color:var(--info)}.note{font-size:13px;color:var(--mute);margin-top:4px}
 .fix{margin-top:8px}.fix button{font-size:13px;padding:3px 10px;border-color:var(--good);color:var(--good)}
 .error{color:var(--err)}.warning{color:var(--warn)}.info{color:var(--info)}
-.empty{color:var(--mute);padding:24px 0}.empty b{color:var(--good)}
+.empty{color:var(--mute);padding:24px 0}.empty.ok{padding:4px 0 14px}.empty b{color:var(--good)}
 footer{padding:9px 20px;border-top:1px solid var(--line);color:var(--mute);font-size:12.5px}footer a{color:inherit}
 @media (max-width:860px){
   html,body{height:auto}
@@ -80,7 +80,7 @@ footer{padding:9px 20px;border-top:1px solid var(--line);color:var(--mute);font-
   </div>
 </header>
 <div class="tools">
-  <h1>Will this build on QNX 8.0?</h1>
+  <h1>Will this port to QNX 8.0?</h1>
   <label class="field" for="sample">Example
     <select id="sample">
       <option value="linux">Linux service (epoll, timerfd)</option>
@@ -92,7 +92,7 @@ footer{padding:9px 20px;border-top:1px solid var(--line);color:var(--mute);font-
   <label class="field" for="file">File name
     <input id="file" value="server.c" title="The file name matters: linux.c or src/win/x.c are platform-specific">
   </label>
-  <p class="hint">Edit or paste code; findings update as you type. Click a finding to select it in the editor.</p>
+  <p class="hint">Finds Linux-only code before you compile. Not a compiler: syntax errors are left to qcc. Findings update as you type; click one to select it.</p>
 </div>
 <main>
   <div class="ed"><textarea id="src" spellcheck="false" aria-label="C or C++ source"></textarea></div>
@@ -213,8 +213,8 @@ function render(fs) {
   const sev = [['error', 'errors'], ['warning', 'warnings'], ['info', 'info']];
   let h = `<div class="sum" role="group" aria-label="Show findings by severity"><span>Show</span>` +
     sev.map(([k, label]) => `<button type="button" class="${k}" data-sev="${k}" aria-pressed="${!hidden.has(k)}"><b>${n(k)}</b>${label}</button>`).join('') + '</div>';
-  if (!fs.length) h += '<p class="empty"><b>✓</b> Nothing Linux-specific here. Next step: <code>qnxport build</code>.</p>';
-  else if (fs.every(f => hidden.has(f.severity))) h += '<p class="empty">All findings are filtered out. Turn a severity back on above.</p>';
+  if (!n('error')) h += '<p class="empty ok"><b>✓</b> No known QNX porting problems. This is not a compile: build with qcc (<code>qnxport build</code>) to confirm.</p>';
+  if (fs.length && fs.every(f => hidden.has(f.severity))) h += '<p class="empty">All findings are filtered out. Turn a severity back on above.</p>';
   fs.forEach((f, i) => {
     if (hidden.has(f.severity)) return;
     h += `<div class="f${f.inactive ? ' dim' : ''}" data-i="${i}"><div class="top"><span class="chip ${f.severity}">${f.severity}</span>` +
