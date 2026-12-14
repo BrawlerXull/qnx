@@ -23,6 +23,26 @@
    "evidence": "qnxport"
   }
  ],
+ "QP010": [
+  {
+   "port": "glog",
+   "url": "https://github.com/qnx-ports/glog/blob/a527632506d63fac2eb835dfd742897cea0a056f/src/symbolize.h#L73",
+   "what": "put under a QNX guard `link.h` in src/symbolize.h (qnxport: <elf.h> / <link.h> are under sys/ on QNX)",
+   "evidence": "qnxport"
+  },
+  {
+   "port": "sudo",
+   "url": "https://github.com/qnx-ports/sudo/blob/fa7ba6fa62b9cb56df598ecfc185bd2082570cb2/lib/util/getentropy.c#L70",
+   "what": "changed `link.h` in lib/util/getentropy.c (qnxport: <elf.h> / <link.h> are under sys/ on QNX (behind a feature check))",
+   "evidence": "qnxport"
+  },
+  {
+   "port": "patchelf",
+   "url": "https://github.com/qnx-ports/patchelf/blob/bc3f06b04403d5515c897fbb2323c6e284fd34ff/tests/pad-to-page.c#L9",
+   "what": "changed `elf.h` in tests/pad-to-page.c (qnxport: <elf.h> / <link.h> are under sys/ on QNX)",
+   "evidence": "qnxport"
+  }
+ ],
  "QP018": [
   {
    "port": "apk-tools",
@@ -49,6 +69,20 @@
    "url": "https://github.com/qnx-ports/unbound/blob/e120a59ab72faab731ee22d3d28941557ef14665/compat/getentropy_linux.c#L287",
    "what": "put under a QNX guard `SYS__sysctl` in compat/getentropy_linux.c",
    "evidence": "pattern"
+  }
+ ],
+ "QP027": [
+  {
+   "port": "azure-iot-sdk-c",
+   "url": "https://github.com/qnx-ports/build-files/blob/445c4026dfc3abe0b2314355bb974073829e0484/ports/azure-iot-sdk-c/patches/c-utility.patch#L76",
+   "what": "changed `SOL_TCP` in adapters/socketio_berkeley.c (qnxport: Linux-only flag or constant)",
+   "evidence": "qnxport"
+  },
+  {
+   "port": "vsomeip",
+   "url": "https://github.com/qnx-ports/vsomeip/blob/3e01c2b669c103e68419245a7a54d34359bb830a/implementation/endpoints/include/udp_server_endpoint_impl_receive_op.hpp#L323",
+   "what": "put under a QNX guard `IP_PKTINFO` in implementation/endpoints/include/udp_server_endpoint_impl_receive_op.hpp (qnxport: Linux-only flag or constant)",
+   "evidence": "qnxport"
   }
  ],
  "QP043": [
@@ -137,6 +171,42 @@
    "evidence": "pattern"
   }
  ],
+ "QP052": [
+  {
+   "port": "numpy",
+   "url": "https://github.com/qnx-ports/build-files/blob/445c4026dfc3abe0b2314355bb974073829e0484/ports/ros2/ros2-humble/modules/numpy_vendor/numpy.patch#L25",
+   "what": "changed `endian.h` in numpy/core/include/numpy/npy_endian.h (qnxport: <endian.h> / <byteswap.h> do not exist on QNX (behind a feature check))",
+   "evidence": "qnxport"
+  }
+ ],
+ "QP053": [
+  {
+   "port": "restbed",
+   "url": "https://github.com/qnx-ports/build-files/blob/445c4026dfc3abe0b2314355bb974073829e0484/conan/recipes/restbed/all/patches/restbed-4.8-qnx-fix.patch#L22",
+   "what": "changed `#elif defined(__FreeBSD__) || defined(__NetBSD__) || defined` in source/corvusoft/restbed/detail/socket_impl.cpp (qnxport: Platform list without QNX)",
+   "evidence": "qnxport"
+  },
+  {
+   "port": "libuv",
+   "url": "https://github.com/qnx-ports/libuv/blob/f0b6e4b5dc26de68c60ff526faf9e8bbd20c79f6/test/test-udp-ipv6.c#L29",
+   "what": "changed `#if defined(__FreeBSD__) || defined(__NetBSD__)` in test/test-udp-ipv6.c (qnxport: Platform list without QNX)",
+   "evidence": "qnxport"
+  }
+ ],
+ "QP054": [
+  {
+   "port": "iperf2",
+   "url": "https://github.com/qnx-ports/build-files/blob/445c4026dfc3abe0b2314355bb974073829e0484/conan/recipes/iperf2/all/patches/iperf-2.1.4-qnx-fix.patch#L84",
+   "what": "put under a QNX guard `timeval` in include/Server.hpp (qnxport: struct timeval / fd_set without the header that declares them)",
+   "evidence": "qnxport"
+  },
+  {
+   "port": "webrtc",
+   "url": "https://github.com/qnx-ports/build-files/blob/445c4026dfc3abe0b2314355bb974073829e0484/ports/webrtc/patches/webrtc/0008-changes-for-QNX-in-rtc_base.patch#L370",
+   "what": "put under a QNX guard `timeval` in rtc_base/physical_socket_server.cc (qnxport: struct timeval / fd_set without the header that declares them)",
+   "evidence": "qnxport"
+  }
+ ],
  "QP060": [
   {
    "port": "up-transport-zenoh-cpp",
@@ -211,6 +281,26 @@
    "url": "https://github.com/qnx-ports/build-files/blob/445c4026dfc3abe0b2314355bb974073829e0484/ports/ros2/ros2-humble/qnx_patches/fastrtps.patch#L25",
    "what": "added `fsnotify` in CMakeLists.txt",
    "evidence": "pattern"
+  }
+ ],
+ "QP071": [
+  {
+   "port": "asio",
+   "url": "https://github.com/qnx-ports/build-files/blob/445c4026dfc3abe0b2314355bb974073829e0484/conan/recipes/asio/all/patches/asio-1.29.0-qnx-fix.patch#L25",
+   "what": "changed `SA_RESTART` in asio/include/asio/detail/socket_types.hpp (qnxport: SA_RESTART is not supported on QNX 8.0)",
+   "evidence": "qnxport"
+  },
+  {
+   "port": "boost",
+   "url": "https://github.com/qnx-ports/build-files/blob/445c4026dfc3abe0b2314355bb974073829e0484/ports/boost/asio_1.82.0_qnx.patch#L13",
+   "what": "put under a QNX guard `SA_RESTART` in include/boost/asio/signal_set_base.hpp (qnxport: SA_RESTART is not supported on QNX 8.0)",
+   "evidence": "qnxport"
+  },
+  {
+   "port": "webrtc",
+   "url": "https://github.com/qnx-ports/build-files/blob/445c4026dfc3abe0b2314355bb974073829e0484/ports/webrtc/patches/third_party/0001-changes-in-third_party-for-QNX.patch#L731",
+   "what": "put under a QNX guard `SA_RESTART` in libevent/signal.c (qnxport: SA_RESTART is not supported on QNX 8.0 (behind a feature check))",
+   "evidence": "qnxport"
   }
  ],
  "QP083": [

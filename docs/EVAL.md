@@ -67,6 +67,7 @@ under QP027). Rerun with those rules:
 | hunks, without SuiteSparse (660) | 21 (3%) | 29 (4%) | 41 (6%) | 67 (10%) | 43 (7%) |
 
 After: qnxport flags 88 modified files the baseline misses and the baseline 5 that qnxport misses; at hunk level 37 only qnxport, 13 only the baseline. Dev split (32 ports) 22% any, test split (40 ports) 47% any.
+Build files modified by porters (239) with a finding: 28 (12%), against 25 before. Two files that had matched QP061 earlier only mention `-lpthread` in comments; the rule now skips comments.
 
 **These "after" numbers are not a blind test.** The new rules were chosen from constructs that porters changed in
 this same data (both the dev and the test half), so they measure how much of the mined gap the rules now cover,
@@ -204,10 +205,17 @@ flatbuffers, skalibs, htop, libyaml, osg2vsg. Their numbers are in `tools/eval/r
 
 ## Where qnxport's advice and the porters differ
 
-* **QP061 (`-lpthread`/`-ldl`/`-lrt`).** The suggestion is "prefer `find_package(Threads)` + `Threads::Threads`".
-  Two ports did the opposite on QNX: benchmark wrapped `target_link_libraries(benchmark PRIVATE Threads::Threads)`
-  in `if(NOT QNX)`, and Fast-DDS patched its `FindThreads.cmake` so that `-pthread` is not used on QNX (the check
-  port notes that qcc has no `-pthread` option).
+* **QP061 (`-lpthread`/`-ldl`/`-lrt`).** The suggestion was "prefer `find_package(Threads)` + `Threads::Threads`",
+  and two ports did the opposite: benchmark wrapped `target_link_libraries(benchmark PRIVATE Threads::Threads)`
+  in `if(NOT QNX)`, and Fast-DDS patched its `FindThreads.cmake` so that `-pthread` is not used on QNX (the port
+  notes that qcc has no `-pthread` option). Checking with SDP 8.0 settled it, and the rule changed:
+  `qcc -pthread` and `q++ -pthread` build (with "ignoring '-pthread' as it is unnecessary for qnx"), and
+  `Threads::Threads` and `${CMAKE_DL_LIBS}` resolve to nothing and build. But `-lpthread`, `-ldl`, `-lrt` and
+  `-lutil` fail with "cannot find -l…" on both architectures, as `target_link_libraries(t pthread)` does. QP061 was
+  info ("unnecessary"); it is now an error that also covers `-lutil`. It is downgraded inside `if(APPLE)`,
+  `ifeq ($(uname_S),Linux)`, automake `if LINUX`, Make targets named after an OS and `if(NOT QNX)` branches, and in
+  configure scripts. On the corpus that leaves 5 errors, all real link failures, among them redis's
+  "all other OSes (notably Linux)" branch, which is the branch QNX takes and which broke the Valkey port.
 * **QP050 is silent where porters edited `__linux__` conditions.** QP050 fires only when the file never mentions
   `__QNX__`, and only once per file. In 12 ports the porters added `|| defined(__QNX__)` to an existing Linux
   condition, often in files that already had a QNX branch elsewhere; and in 24 ports they edited conditions that

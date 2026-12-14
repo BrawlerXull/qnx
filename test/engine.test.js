@@ -422,3 +422,19 @@ test('evaluation rules: fixes, regcomp without libregex, CMake platform lists', 
   assert.deepStrictEqual(brief(nativeScanDir(d).findings), []);
   fs.rmSync(d, { recursive: true });
 });
+
+test('project: -lpthread/-ldl/-lrt/-lutil fail to link on QNX 8.0, except in branches QNX never takes', () => {
+  const fs = require('fs'), os = require('os');
+  const d = fs.mkdtempSync(path.join(os.tmpdir(), 'qp-'));
+  fs.writeFileSync(path.join(d, 'a.c'), 'int main(void){return 0;}\n');
+  fs.writeFileSync(path.join(d, 'CMakeLists.txt'), 'project(a C)\nadd_executable(a a.c)\ntarget_link_libraries(a pthread)\n' +
+    'target_link_libraries(a Threads::Threads ${CMAKE_DL_LIBS})\nif(APPLE)\n  target_link_libraries(a dl)\nelseif(UNIX AND NOT APPLE)\n' +
+    '  target_link_libraries(a rt)\nendif()\nif(NOT QNX)\n  target_link_libraries(a util)\nendif()\n');
+  fs.writeFileSync(path.join(d, 'Makefile'), 'LDLIBS = -lm -lpthread\n# LDLIBS += -ldl\nifeq ($(uname_S),Linux)\n  LDLIBS += -ldl -lrt\nelse\n  LDLIBS += -lutil\nendif\n' +
+    'linux:\n\t$(MAKE) all MYLIBS="-ldl"\n');
+  fs.writeFileSync(path.join(d, 'Makefile.am'), 'if LINUX\nx_LDFLAGS += -lutil\nendif\n');
+  const f = nativeScanDir(d).findings.filter(x => x.ruleId === 'QP061').map(x => `${x.file}:${x.line + 1}:${x.severity}`);
+  assert.deepStrictEqual(f.sort(), ['CMakeLists.txt:11:info', 'CMakeLists.txt:3:error', 'CMakeLists.txt:6:info', 'CMakeLists.txt:8:error',
+    'Makefile.am:2:info', 'Makefile:1:error', 'Makefile:4:info', 'Makefile:6:error', 'Makefile:9:info']);
+  fs.rmSync(d, { recursive: true });
+});

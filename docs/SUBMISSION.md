@@ -33,10 +33,11 @@ qnxport is a single C++ binary (also compiled to WebAssembly) that covers the wh
 
 - **Engine (C++17):** a hand-written lexer (comments, line splices, raw strings, header names) and a three-valued (true/false/unknown) `#if` evaluator seeded with QNX's predefined macros and `__has_include`. On top sit rule tables and inference for feature-check guards and platform-specific files. Columns are in UTF-16 so editor squiggles line up. Scanning is parallel; all of systemd (46 MiB) takes about 0.1 s on an M1.
 - **One engine, three binaries:** the same sources build the native CLI, a 130 KB WebAssembly module for VS Code (emscripten), and a QNX aarch64 binary built with qnxport's own `build` command. qnxport, including its MCP server, runs *on* QNX 8.0.
-- **Ground truth instead of memory:** `tools/verify` compiles and links a probe program with qcc for aarch64le and x86_64 for every API claim. It runs path and service checks, and small programs, on the live QNX target. That's 251 checks with 0 mismatches. The verifier repeatedly corrected us:
+- **Ground truth instead of memory:** `tools/verify` compiles and links a probe program with qcc for aarch64le and x86_64 for every API claim. It runs path and service checks, and small programs, on the live QNX target. That's 257 checks with 0 mismatches. The verifier repeatedly corrected us:
   - inotify *does* exist on QNX 8.0 (in libfsnotify), and so do `<malloc.h>`, `/proc/self/cmdline` and `/dev/mqueue`;
   - `syscall()` does not exist at all;
   - qcc rejects `-static-libstdc++`;
+  - `-lpthread`, `-ldl`, `-lrt` and `-lutil` do not just add nothing on QNX 8.0: the libraries do not exist, so the link fails. We had called them harmless (info); the evaluation against real ports made us check, and the rule is now an error;
   - `sysconf(_SC_PHYS_PAGES)` compiles but returns -1. We had recommended it, and we found out by running the codelab on the target.
 - **Target:** `mkqnximage` in the SDP container builds the disk and IFS. QEMU runs on the host, and qnxport manages the key, port forwarding, boot detection and SSH.
 - **Measured on real code:** curl, redis, libuv, nginx and systemd. Feature-check and platform-file inference removed 40 false errors from libuv and redis; the errors that remain are true positives.
@@ -51,12 +52,12 @@ qnxport is a single C++ binary (also compiled to WebAssembly) that covers the wh
 
 ## Accomplishments that we're proud of
 
-- 251 compile, link and run-time checks against QNX SDP 8.0 and a live target, with 0 mismatches.
+- 257 compile, link and run-time checks against QNX SDP 8.0 and a live target, with 0 mismatches.
 - A Linux service ported, built and running on QNX 8.0 in QEMU on a laptop. Then the same service rewritten as an idiomatic QNX pulse-driven server, all captured in a codelab with real output.
 - **Measured against what QNX engineers actually changed.** [EVAL.md](EVAL.md) scans the unpatched upstream source of 72 ports from qnx-ports and checks which of the files the porters modified qnxport flags. Blind, before tuning: 26% of modified C/C++ files at any severity, against 14% for a `__linux__` grep. The misses became nine qcc-checked rules (`<pty.h>`, `<elf.h>`, `<endian.h>`, `struct timeval` without `<sys/time.h>`, `SA_RESTART`, `regcomp` without libregex, …), which raise that to 32%. That second figure is no longer blind, and the doc says so.
 - **Valkey 9.2.2 runs on QNX 8.0.** The Redis fork is built with qcc and serves `GET`, `SET`, Lua `EVAL`, `BGSAVE` and `valkey-benchmark` on the target. The port found 11 problems, and qnxport had missed most of them. Each one became a rule, checked against the SDP and the target: an empty `_XOPEN_SOURCE`, `IOV_MAX`, names QNX headers already use, `FD_SETSIZE` at 256, and a fork-while-holding-a-mutex deadlock that only exists on QNX. qnxport now flags them on the unmodified Valkey source in 37 ms.
 - The tool ports itself: qnxport cross-compiles qnxport, and it runs on QNX, MCP server included.
-- One engine that is identical in the terminal, the editor, CI and on QNX, checked file by file by the test suite (160 tests).
+- One engine that is identical in the terminal, the editor, CI and on QNX, checked file by file by the test suite (161 tests).
 
 ## What we learned
 

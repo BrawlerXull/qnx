@@ -220,6 +220,12 @@ PROBES = [
     ("QP061", "present", "dlopen() without -ldl", call(["dlfcn.h"], "dlopen")),
     ("QP061", "present", "pthread_create() without -lpthread", call(["pthread.h"], "pthread_create")),
     ("QP061", "present", "timer_create() without -lrt", call(["time.h"], "timer_create")),
+    ("QP061", "missing", "-lpthread (no libpthread)", inc("stdio.h"), {"libs": ["-lpthread"]}),
+    ("QP061", "missing", "-ldl (no libdl)", inc("stdio.h"), {"libs": ["-ldl"]}),
+    ("QP061", "missing", "-lrt (no librt)", inc("stdio.h"), {"libs": ["-lrt"]}),
+    ("QP061", "missing", "-lutil (no libutil)", inc("stdio.h"), {"libs": ["-lutil"]}),
+    ("QP061", "present", "-pthread (accepted and ignored)", call(["pthread.h"], "pthread_create"), {"libs": ["-pthread"]}),
+    ("QP061", "present", "forkpty() without -lutil", call(["unix.h"], "forkpty")),
     ("QP064", "missing", "qcc -static-libstdc++", inc("stdio.h"), {"libs": ["-static-libstdc++"]}),
     ("QP064", "missing", "qcc -static-libgcc", inc("stdio.h"), {"libs": ["-static-libgcc"]}),
     # ---------------------------------------------------------------- found while writing the codelab

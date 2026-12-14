@@ -8,7 +8,7 @@ cc: targets available in /root/qnx800/host/linux/x86_64/etc/qcc:
 	12.2.0,gcc_ntoaarch64le
 ```
 
-**228 / 228 probes match the rules.**
+**234 / 234 probes match the rules.**
 
 | Rule | Probe | Result on QNX 8.0 |
 |---|---|---|
@@ -182,6 +182,12 @@ cc: targets available in /root/qnx800/host/linux/x86_64/etc/qcc:
 | QP061 | `dlopen() without -ldl` | ✅ available |
 | QP061 | `pthread_create() without -lpthread` | ✅ available |
 | QP061 | `timer_create() without -lrt` | ✅ available |
+| QP061 | `-lpthread (no libpthread)` | ✅ absent on QNX |
+| QP061 | `-ldl (no libdl)` | ✅ absent on QNX |
+| QP061 | `-lrt (no librt)` | ✅ absent on QNX |
+| QP061 | `-lutil (no libutil)` | ✅ absent on QNX |
+| QP061 | `-pthread (accepted and ignored)` | ✅ available |
+| QP061 | `forkpty() without -lutil` | ✅ available |
 | QP064 | `qcc -static-libstdc++` | ✅ absent on QNX |
 | QP064 | `qcc -static-libgcc` | ✅ absent on QNX |
 | QP020 | `<sys/syscall.h>` | ✅ absent on QNX |

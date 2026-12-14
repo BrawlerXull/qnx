@@ -41,7 +41,7 @@ These are listed in the order the build hit them. "Detected" means a `qnxport sc
 
 | # | Symptom | Change | qnxport |
 |---|---|---|---|
-| 1 | `src/Makefile` has no QNX branch, so QNX gets the Linux link line: `cannot find -ldl`, `cannot find -lrt`, and no `-lsocket` | Add an `ifeq ($(uname_S),QNX)` branch: `-lsocket`, `-rdynamic`, no `-ldl/-lrt/-pthread` | -ldl/-lrt: detected, QP061 (info). The missing `-lsocket`: not detected |
+| 1 | `src/Makefile` has no QNX branch, so QNX gets the Linux link line: `cannot find -ldl`, `cannot find -lrt`, and no `-lsocket` | Add an `ifeq ($(uname_S),QNX)` branch: `-lsocket`, `-rdynamic`, no `-ldl/-lrt/-pthread` | -ldl/-lrt: detected, QP061 (info then; an error since the evaluation confirmed the libraries do not exist). The missing `-lsocket`: not detected |
 | 2 | `src/fmacros.h` does `#define _XOPEN_SOURCE` with no value on non-Linux. QNX `<sys/platform.h>`: `#error This version of XOPEN_SOURCE is not supported` | Use `_XOPEN_SOURCE 700` on `__QNX__` | Not detected |
 | 3 | With only `_XOPEN_SOURCE 700`, QNX hides its extensions: `asprintf` is implicitly declared in valkey-benchmark | `#define _QNX_SOURCE` on `__QNX__` (QNX's counterpart of `_GNU_SOURCE`) | Not detected (QP050 on fmacros.h is generic) |
 | 4 | `networking.c`: `'IOV_MAX' undeclared`. QNX `<limits.h>` runs `#undef IOV_MAX` | `src/config.h`: on QNX include `<limits.h>` and `<sys/uio.h>`, then `#define IOV_MAX UIO_MAXIOV` (1024, same as Linux) | Not detected |
@@ -70,7 +70,7 @@ the SDP headers and the live target by `tools/verify` (see [docs/VERIFIED.md](..
 | 10 | QP089 warning, `FD_SETSIZE` is 256 (on `ae_select.c`'s `setsize >= FD_SETSIZE`) | `FD_SETSIZE == 256`; `-DFD_SETSIZE=4096` is honoured |
 | 11 | QP091 warning, `fork()` in a file that locks mutexes | Program run on QNX: the child cannot unlock a mutex the parent held |
 
-`qnxport scan` on the unmodified 9.2.2 tag now reports **16 errors, 16 warnings** (was 4 and 10). `qnxport fix` proposes 8 edits;
+`qnxport scan` on the unmodified 9.2.2 tag now reports **24 errors, 16 warnings** (was 4 and 10). Eight of the errors are QP061: `-ldl`, `-lrt` or `-lpthread` on a path QNX takes, including `src/Makefile:240` (problem 1 above) and the CMake build's `elseif (UNIX)` branch. `qnxport fix` proposes 8 edits;
 `qnxport fix --rule=QP083,QP090` gives the exact `fmacros.h` change this port made by hand:
 
 ```diff

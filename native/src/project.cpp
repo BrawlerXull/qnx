@@ -198,6 +198,64 @@ void silentChecks(const std::vector<BuildFile>& files, std::vector<Finding>& out
   }
 }
 
+/** Tracks CMake if()/else() and Make ifeq/else blocks, to tell whether a line sits in a branch QNX never takes. */
+struct BranchTracker {
+  struct Frame { std::string cond; bool negated; };
+  std::vector<Frame> stack;
+  std::string target;  // Make: the rule whose recipe this line belongs to
+  static std::string lower(std::string t) { for (auto& c : t) c = char(std::tolower(static_cast<unsigned char>(c))); return t; }
+  void feed(const std::string& raw, bool cmake) {
+    const size_t b = raw.find_first_not_of(" \t");
+    if (b == std::string::npos) return;
+    const std::string l = lower(raw.substr(b));
+    auto starts = [&](const char* w) {
+      const size_t n = std::char_traits<char>::length(w);
+      return l.compare(0, n, w) == 0 && (l.size() == n || !(std::isalnum(static_cast<unsigned char>(l[n])) || l[n] == '_'));
+    };
+    if (cmake) {
+      if (starts("if")) stack.push_back({l, false});
+      else if (starts("elseif") && !stack.empty()) stack.back() = {l, false};
+      else if (starts("else") && !stack.empty()) stack.back().negated = !stack.back().negated;
+      else if (starts("endif") && !stack.empty()) stack.pop_back();
+    } else {
+      if (raw[0] != '\t') {  // a recipe line keeps its rule; anything else ends it
+        target.clear();
+        const size_t c = l.find(':');
+        if (c != std::string::npos && c > 0 && (c + 1 >= l.size() || (l[c + 1] != '=' && l[c + 1] != ':')) && l.find('=') > c &&
+            l.find('$') > c && l[0] != '.')
+          target = l.substr(0, c);
+      }
+      if (starts("if")) stack.push_back({l, false});  // automake: if LINUX ... else ... endif
+      else if (starts("ifeq") || starts("ifdef")) stack.push_back({l, false});
+      else if (starts("ifneq") || starts("ifndef")) stack.push_back({l, true});
+      else if (starts("else") && !stack.empty()) {
+        const std::string rest = l.substr(4);
+        if (rest.find("ifeq") != std::string::npos || rest.find("ifdef") != std::string::npos) stack.back() = {rest, false};
+        else if (rest.find("ifneq") != std::string::npos || rest.find("ifndef") != std::string::npos) stack.back() = {rest, true};
+        else stack.back().negated = !stack.back().negated;
+      } else if (starts("endif") && !stack.empty()) stack.pop_back();
+    }
+  }
+  /** True when an enclosing branch is for another OS (if(APPLE), ifeq ($(uname_S),Linux)) or excludes QNX. */
+  bool excludesQnx() const {
+    for (const auto& f : stack) {
+      const bool qnx = f.cond.find("qnx") != std::string::npos;
+      const bool neg = f.cond.find("not ") != std::string::npos || f.cond.find('!') != std::string::npos;
+      if (qnx) { if (f.negated != (f.cond.find("not qnx") != std::string::npos || f.cond.find("not (qnx") != std::string::npos)) return true; continue; }
+      if (f.negated || neg) continue;
+      if (namesOtherOs(f.cond)) return true;
+    }
+    return !target.empty() && namesOtherOs(target);
+  }
+  static bool namesOtherOs(const std::string& t) {
+    for (const char* os : {"linux", "apple", "darwin", "macos", "osx", "freebsd", "netbsd", "openbsd", "dragonfly", "bsd", "aix", "hpux",
+                           "win32", "windows", "msvc", "mingw", "cygwin", "android", "sunos", "solaris", "illumos", "haiku", "emscripten", "ios"})
+      for (size_t p = t.find(os); p != std::string::npos; p = t.find(os, p + 1))
+        if (wordAt(t, p, std::char_traits<char>::length(os))) return true;
+    return false;
+  }
+};
+
 void buildRules(const std::vector<BuildFile>& files, const FileResult* socketUser, const std::string& socketFile, const LibUse& inotify,
                 const LibUse& regex, std::vector<Finding>& out) {
   // QP065: inotify used but libfsnotify never linked
@@ -229,6 +287,11 @@ void buildRules(const std::vector<BuildFile>& files, const FileResult* socketUse
     }
   }
   silentChecks(files, out);
+  // a project target called util (add_library(util ...)) is not libutil
+  const bool utilTarget = std::any_of(files.begin(), files.end(), [](const BuildFile& b) {
+    for (const char* d : {"add_library(util", "add_library( util", "add_executable(util"}) if (b.text.find(d) != std::string::npos) return true;
+    return false;
+  });
   for (const auto& b : files) {
     if (b.name == "config.sub") {  // QP063
       if (b.text.find("nto-qnx") == std::string::npos && b.text.find("qnx") == std::string::npos)
@@ -236,22 +299,43 @@ void buildRules(const std::vector<BuildFile>& files, const FileResult* socketUse
       continue;
     }
     const bool cmake = b.name == "CMakeLists.txt" || (b.name.size() > 6 && b.name.compare(b.name.size() - 6, 6, ".cmake") == 0);
+    BranchTracker branches;
+    const bool autoconf = b.name == "configure" || b.name == "configure.ac" || b.name == "configure.in" ||
+                          (b.name.size() > 3 && b.name.compare(b.name.size() - 3, 3, ".m4") == 0);
     int ln = 0;
     size_t start = 0;
     while (start <= b.text.size()) {
       size_t nl = b.text.find('\n', start);
       std::string line = b.text.substr(start, nl == std::string::npos ? std::string::npos : nl - start);
-      // QP061: -lpthread / -ldl / -lrt, or CMake link_libraries(... pthread dl rt)
-      for (const char* lib : {"-lpthread", "-ldl", "-lrt"}) {
+      branches.feed(line, cmake);
+      // QP061: -lpthread / -ldl / -lrt / -lutil, or CMake link_libraries(... pthread dl rt): no such library on QNX 8.0
+      auto qp061 = [&](size_t p, size_t len) {
+        out.push_back(buildFinding("QP061", b.rel, ln, int(p), int(len)));
+        if (branches.excludesQnx()) {
+          out.back().severity = Severity::Info;
+          out.back().note = "inside a build branch QNX does not take (another OS, or NOT QNX)";
+        } else if (autoconf) {
+          out.back().severity = Severity::Info;
+          out.back().note = "configure scripts usually add this for a specific host or after a library check; make sure the QNX host path does not";
+        }
+      };
+      const size_t code = line.find_first_not_of(" \t");
+      const bool comment = code != std::string::npos && (line[code] == '#' || line.compare(code, 3, "dnl") == 0);
+      for (const char* lib : {"-lpthread", "-ldl", "-lrt", "-lutil"}) {
+        if (comment) break;
         size_t p = line.find(lib);
         while (p != std::string::npos && !wordAt(line, p + 1, std::char_traits<char>::length(lib) - 1)) p = line.find(lib, p + 1);
-        if (p != std::string::npos) { out.push_back(buildFinding("QP061", b.rel, ln, int(p), int(std::char_traits<char>::length(lib)))); break; }
+        if (p != std::string::npos && line.rfind("$(filter", p) == std::string::npos) { qp061(p, std::char_traits<char>::length(lib)); break; }
       }
       if (cmake && line.find("link_libraries") != std::string::npos) {
-        for (const char* lib : {"pthread", "dl", "rt"}) {
+        for (const char* lib : {"pthread", "dl", "rt", "util"}) {
+          if (std::string(lib) == "util" && utilTarget) continue;
           for (size_t p = line.find(lib); p != std::string::npos; p = line.find(lib, p + 1)) {
-            if (wordAt(line, p, std::char_traits<char>::length(lib)) && (p == 0 || line[p - 1] != '-')) {
-              out.push_back(buildFinding("QP061", b.rel, ln, int(p), int(std::char_traits<char>::length(lib))));
+            const size_t e = p + std::char_traits<char>::length(lib);
+            // a bare library name, not -lpthread, ${dl}, Threads::Threads or a path
+            if (wordAt(line, p, e - p) && (p == 0 || (line[p - 1] != '-' && line[p - 1] != '{' && line[p - 1] != ':' && line[p - 1] != '/' && line[p - 1] != '.')) &&
+                (e >= line.size() || (line[e] != '}' && line[e] != ':' && line[e] != '/' && line[e] != '.'))) {
+              qp061(p, e - p);
               break;
             }
           }

@@ -33,7 +33,9 @@
     "webrtc"
    ],
    "replacement": "added `|| defined(__QNX__)` (QNX takes the BSD/macOS path) or `&& !defined(__QNX__)` to an exclusion list",
-   "qnxport_rules_on_probe": [],
+   "qnxport_rules_on_probe": [
+    "QP053"
+   ],
    "examples": [
     {
      "port": "abseil-cpp",
@@ -128,7 +130,9 @@
     "picocom"
    ],
    "replacement": "added `#include <sys/select.h>`",
-   "qnxport_rules_on_probe": [],
+   "qnxport_rules_on_probe": [
+    "QP054"
+   ],
    "examples": [
     {
      "port": "libssh2",
@@ -184,7 +188,9 @@
     "sudo"
    ],
    "replacement": "`#include <unix.h>` under `__QNX__`",
-   "qnxport_rules_on_probe": [],
+   "qnxport_rules_on_probe": [
+    "QP005"
+   ],
    "examples": [
     {
      "port": "btop",
@@ -211,7 +217,9 @@
     "webrtc"
    ],
    "replacement": "`<gulliver.h>` or `<net/netbyte.h>` (ENDIAN_* / htole32 etc.), or `<sys/param.h>` for BYTE_ORDER",
-   "qnxport_rules_on_probe": [],
+   "qnxport_rules_on_probe": [
+    "QP052"
+   ],
    "examples": [
     {
      "port": "iperf3",
@@ -239,7 +247,9 @@
     "unbound"
    ],
    "replacement": "`<sys/elf.h>` / `<sys/link.h>`",
-   "qnxport_rules_on_probe": [],
+   "qnxport_rules_on_probe": [
+    "QP010"
+   ],
    "examples": [
     {
      "port": "glog",
@@ -267,7 +277,9 @@
     "webrtc"
    ],
    "replacement": "dropped the flag on QNX and retried on EINTR in a loop",
-   "qnxport_rules_on_probe": [],
+   "qnxport_rules_on_probe": [
+    "QP071"
+   ],
    "examples": [
     {
      "port": "asio",
@@ -294,7 +306,9 @@
     "webrtc"
    ],
    "replacement": "`IPPROTO_TCP` instead of `SOL_TCP`; QNX 7 needed TCP_KEEPALIVE / ENOSYS fallbacks, QNX 8 has TCP_KEEPIDLE",
-   "qnxport_rules_on_probe": [],
+   "qnxport_rules_on_probe": [
+    "QP027"
+   ],
    "examples": [
     {
      "port": "azure-iot-sdk-c",
@@ -361,7 +375,9 @@
     "vsomeip"
    ],
    "replacement": "`IP_RECVDSTADDR` (BSD) on QNX 8",
-   "qnxport_rules_on_probe": [],
+   "qnxport_rules_on_probe": [
+    "QP027"
+   ],
    "examples": [
     {
      "port": "strongswan",
@@ -752,7 +768,9 @@
     "zenoh-pico"
    ],
    "replacement": "added `QNX` to the list",
-   "qnxport_rules_on_probe": [],
+   "qnxport_rules_on_probe": [
+    "QP068"
+   ],
    "examples": [
     {
      "port": "cpuinfo",
@@ -797,7 +815,9 @@
     "metis"
    ],
    "replacement": "`target_link_libraries(... regex)` on QNX",
-   "qnxport_rules_on_probe": [],
+   "qnxport_rules_on_probe": [
+    "QP069"
+   ],
    "examples": [
     {
      "port": "benchmark",

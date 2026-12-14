@@ -66,7 +66,7 @@ qnxport scan .
 
 ```console
 CMakeLists.txt:7:1: warning: `if(UNIX AND NOT APPLE)` is also true on QNX [QP062]
-CMakeLists.txt:9:36: info: Explicit pthread / dl / rt library [QP061]
+CMakeLists.txt:9:36: error: No libpthread / libdl / librt / libutil on QNX 8.0 [QP061]
 sensor_hub.c:11:1: error: Sockets used but libsocket not linked [QP060]
 sensor_hub.c:13:11: error: epoll is Linux-only [QP002]
 sensor_hub.c:14:11: error: syscall() does not exist on QNX [QP020]
@@ -173,7 +173,7 @@ static unsigned long long total_ram(void) {
 #endif
 ```
 
-**CMake (QP062, QP061).** `UNIX` is true when cross-compiling for QNX, so `if(UNIX AND NOT APPLE)` sends `-lrt` to qcc. Say what you mean: `if(CMAKE_SYSTEM_NAME STREQUAL "Linux")`.
+**CMake (QP062, QP061).** `UNIX` is true when cross-compiling for QNX, so `if(UNIX AND NOT APPLE)` sends `-lrt` to qcc, and QNX 8.0 ships no librt: the link fails with `cannot find -lrt`. The same goes for `-lpthread`, `-ldl` and `-lutil`; those functions are in libc. Say what you mean: `if(CMAKE_SYSTEM_NAME STREQUAL "Linux")`.
 
 Scan again:
 

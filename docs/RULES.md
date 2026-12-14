@@ -97,7 +97,7 @@ Severity: **error** = will not build on QNX · **warning** = builds, but behaves
 | Rule | Severity | What | What to do on QNX | Verified |
 |---|---|---|---|---|
 | QP060 | error | Sockets used but libsocket not linked | On QNX the BSD socket API lives in libsocket. Add -lsocket (CMake: `if(CMAKE_SYSTEM_NAME STREQUAL "QNX") target_link_libraries(<tgt> socket) endif()`). | 2/2 checks |
-| QP061 | info | Explicit pthread / dl / rt library | On QNX threads, dlopen and realtime functions are in libc, so these libraries are unnecessary. Prefer CMake find_package(Threads) + Threads::Threads. | 3/3 checks |
+| QP061 | error | No libpthread / libdl / librt / libutil on QNX 8.0 | QNX 8.0 keeps threads, dlopen, realtime and forkpty functions in libc and ships no libpthread, libdl, librt or libutil, so `-lpthread` fails with "cannot find -lpthread". In CMake use `find_package(Threads)` + `Threads::Threads` and `${CMAKE_DL_LIBS}` (both empty on QNX); in Makefiles drop the flag for QNX or use `-pthread`, which qcc accepts and ignores. | 9/9 checks |
 | QP062 | warning | `if(UNIX AND NOT APPLE)` is also true on QNX | This CMake branch is usually meant for Linux, but CMake sets UNIX on QNX too. Test `CMAKE_SYSTEM_NAME STREQUAL "Linux"`, or add a QNX branch first. | — |
 | QP063 | error | config.sub does not recognise QNX | This autotools config.sub predates QNX support, so ./configure --host=aarch64-unknown-nto-qnx8.0.0 fails. Replace config.sub and config.guess with current copies from GNU config. | — |
 | QP064 | error | GCC driver option that qcc rejects | qcc/q++ is not the gcc driver: it fails with `unknown option` on -static-libstdc++ and -static-libgcc. Guard the flag with `if(NOT CMAKE_SYSTEM_NAME STREQUAL "QNX")`. | 2/2 checks |
